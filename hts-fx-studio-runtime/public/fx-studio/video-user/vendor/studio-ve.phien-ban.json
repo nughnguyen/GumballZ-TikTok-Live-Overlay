@@ -1,0 +1,28 @@
+{
+  "phienBan": "126cd7de10b55de8bc27e1cc9a42c3141ab00dfe3e5f3d2a4cde951a99e8d88a",
+  "ngay": "2026-11-18",
+  "kichThuoc": 1038478,
+  "gzip": 273345,
+  "esbuild": "0.28.2",
+  "nguon": [
+    "src/lib/studio/am-thanh.ts",
+    "src/lib/studio/bo-cuc-xuat.ts",
+    "src/lib/studio/chon-chuyen.ts",
+    "src/lib/studio/cum-mac-dinh.ts",
+    "src/lib/studio/cum-vinh-danh.ts",
+    "src/lib/studio/edit.ts",
+    "src/lib/studio/hien-thi.ts",
+    "src/lib/studio/hieu-ung.ts",
+    "src/lib/studio/hinh-ten.ts",
+    "src/lib/studio/mau-chu-may-khach.ts",
+    "src/lib/studio/may-xem.ts",
+    "src/lib/studio/ten-hien-thi.ts",
+    "src/lib/studio/xuat-may-khach.ts",
+    "tools/studio-ve/phong-chu-app.ts",
+    "tools/studio-ve/vao.ts"
+  ],
+  "goi": {
+    "zod": "4.6.7",
+    "mediabunny": "1.61.0"
+  }
+}

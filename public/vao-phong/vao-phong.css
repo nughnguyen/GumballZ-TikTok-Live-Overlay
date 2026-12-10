@@ -1,0 +1,318 @@
+/* Hiệu ứng vào phòng — lớp phủ riêng, nền trong suốt. Vị trí / cỡ đặt bằng
+   biến CSS từ vao-phong.js theo cấu hình. */
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Vùng video: dải đáy cao --vung (35%), mép trên mờ dần trên --mo phần của
+   vùng. Video phủ ngang ("phu", mặc định) hay thu gọn căn giữa ("gon"). */
+.vp-video {
+  --vung: 35%;
+  --mo: 30%;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--vung);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  -webkit-mask-image: linear-gradient(to top, #000 calc(100% - var(--mo)), transparent 100%);
+  mask-image: linear-gradient(to top, #000 calc(100% - var(--mo)), transparent 100%);
+  pointer-events: none;
+}
+
+.vp-video.hien {
+  opacity: 1;
+}
+
+/* Phủ ngang: video rộng bằng khung hình, cắt theo chiều dọc — --y chọn phần
+   nào lộ ra (0% phần trên, 50% giữa, 100% phần dưới — mặc định). */
+.vp-video video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% var(--y, 100%);
+}
+
+/* Thu gọn: cả video nằm trong vùng đáy, căn giữa. */
+.vp-video.gon video {
+  object-fit: contain;
+  object-position: 50% 50%;
+}
+
+/* Một tỷ lệ chung cho MỌI khung (19-10-2026, chủ: "khung và chữ phải đồng bộ").
+   --rong-chuan là bề ngang khung thường 750; khung Hộ vệ 1000 rộng gấp 4/3 nên
+   cùng chiều cao, cùng cỡ chữ. Màn dọc hẹp thì co ĐỀU tất cả (≤ 79vw) để phần
+   hình của khung Hộ vệ — rộng nhất, ~90% hộp ×4/3 — vẫn nằm trong màn hình,
+   chứ không co riêng khung Hộ vệ (làm dải tên của nó mỏng hơn khung khác). */
+:root {
+  --co: 1;
+  --rong-chuan: min(calc(min(100vw, 56.25vh) * 0.95 * var(--co)), 79vw);
+}
+
+/* Video Top (khung Tứ Linh 480×220): rộng ĐÚNG bằng khung chuẩn, căn giữa, neo
+   đáy vùng video — chữ "THẦN LONG" khi đó cao bằng chữ tên trên khung SVGA.
+   Trước đây nó phóng theo bề ngang màn hình (to hơn khung, màn ngang gấp ~1,4). */
+.vp-video video.vp-video-top-ngang {
+  left: 50%;
+  right: auto;
+  width: var(--rong-chuan);
+  max-width: 100%;
+  transform: translateX(-50%);
+  object-fit: contain;
+  object-position: 50% 100%;
+}
+
+/* Khung tên SVGA: căn giữa, đáy cách đáy màn hình --cach. Bề ngang theo cạnh
+   ngắn của khung hình (dọc hay ngang đều cùng cỡ) × --co. */
+.vp-khung {
+  --cach: 30%;
+  --co: 1;
+  --x: 50%;
+  --rong-chuan: min(calc(min(100vw, 56.25vh) * 0.95 * var(--co)), 79vw);
+  --rong-hien-thi: calc(var(--rong-chuan) * var(--co-danh-hieu, 1));
+  /* Phần có hình trong hộp khung (khung Hộ vệ ~90%) — chỉ dùng để giữ khung
+     trong màn hình khi kéo lệch sang hai bên. */
+  --rong-hinh: calc(var(--rong-hien-thi) * var(--ti-le-hinh, 1));
+  position: fixed;
+  left: clamp(calc(var(--rong-hinh) / 2 + 2.5vw), var(--x), calc(97.5vw - var(--rong-hinh) / 2));
+  bottom: var(--cach);
+  width: var(--rong-hien-thi);
+  /* Một px font kế thừa là một đơn vị của khung chuẩn; JS dùng để căn chữ. */
+  font-size: calc(var(--rong-chuan) / 750);
+  aspect-ratio: 750 / 400;
+  transform: translateX(-50%) scale(0.97);
+  transform-origin: 50% 100%;
+  opacity: 0;
+  /* Fade vào / ra nhẹ kèm phóng rất khẽ (12-10-2026). */
+  transition: opacity 0.55s ease, transform 0.55s ease;
+  pointer-events: none;
+}
+
+.vp-khung.cao {
+  aspect-ratio: 750 / 500;
+}
+
+.vp-khung.hien {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+}
+
+/* Chỉ ô chứa phủ kín khung: SVGAPlayer tự co canvas (cỡ gốc 750×400) vào ô
+   chứa bằng transform riêng — ép cỡ canvas bằng CSS là co hai lần, lệch trái. */
+.vp-khung > div {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* SuperFan riêng: theo avatar của khung gốc, không chiếm chỗ bảng tim đội. */
+.vp-khung > #vp-superfan {
+  position: absolute;
+  transform-origin: 0 0;
+  pointer-events: none;
+  z-index: 2;
+}
+#vp-superfan[hidden] { display: none; }
+
+/* Sân xem mẫu riêng: cùng renderer nhưng không có socket hay lượt OBS. */
+.vp-xem-danh-hieu .vp-khung { --rong-chuan: min(68vw, 130vh); bottom:50%; transform:translate(-50%,50%) scale(.97); }
+.vp-xem-danh-hieu .vp-khung.hien { transform:translate(-50%,50%) scale(1); }
+.vp-xem-danh-hieu.vp-review-paused *,.vp-xem-danh-hieu.vp-review-paused *::before,.vp-xem-danh-hieu.vp-review-paused *::after { animation-play-state:paused !important; }
+
+/* Viền highlight + nhãn nhỏ ngoài viền trong khung xem trước của app (chỉ khi
+   đang mở mục Vào phòng) — cùng kiểu nhãn "Lớp phủ · …" của lớp phủ chính,
+   khác màu viền để biết lớp nào là lớp nào. */
+.vp-gioi {
+  position: fixed;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  border: 5px solid #25f4ee;
+  border-radius: 18px;
+  box-shadow: 0 0 0 4px rgba(37, 244, 238, 0.22), inset 0 0 40px rgba(37, 244, 238, 0.12);
+  pointer-events: none;
+}
+
+.vp-gioi span {
+  position: absolute;
+  left: -5px;
+  bottom: calc(100% + 14px);
+  padding: 4px 11px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font: 700 22px/1.2 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+/* Đang sửa (mục Vào phòng mở): viền bắt chuột để kéo; tay nắm đổi cỡ / mép. */
+.vp-sua #vp-gioi-khung {
+  pointer-events: auto;
+  cursor: grab;
+}
+
+.vp-tay {
+  position: absolute;
+  pointer-events: auto;
+  background: #fe2c55;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.vp-tay-co {
+  right: -20px;
+  top: -20px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  cursor: nesw-resize;
+}
+
+.vp-tay-mep {
+  left: 50%;
+  top: -14px;
+  width: 120px;
+  height: 22px;
+  margin-left: -60px;
+  border-radius: 12px;
+  cursor: ns-resize;
+}
+
+/* Vùng video sát đáy: nhãn vào TRONG viền cho khỏi đè lên khung tên phía trên. */
+#vp-gioi-video span {
+  bottom: auto;
+  top: 12px;
+  left: 12px;
+}
+
+.vp-gioi-khung {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  background: rgba(120, 90, 255, 0.1);
+}
+
+.vp-gioi[hidden] {
+  display: none;
+}
+
+/* Khung Hộ vệ: hộp 1000×400 nhưng hình chỉ chiếm ~90% bề ngang. */
+.vp-khung[data-ho-ve="true"] { --ti-le-hinh: 0.9; }
+
+/* ---------- Khung Top 1–4: Tứ Linh (19-10-2026) ----------
+   Cùng chỗ, cùng bề ngang với khung tên chuẩn (--rong-chuan, --x, --cach ở
+   :root), nên chữ "TOP 1" và tên người xem cùng cỡ với chữ trên khung SVGA.
+   Dải tên in sẵn ("THẦN LONG / Đã vào phòng") được che bằng dải cùng màu rồi
+   viết tên + số xu của người xem lên; toạ độ / màu theo từng con (vao-phong.js). */
+.vp-top {
+  position: fixed;
+  left: clamp(calc(var(--rong-chuan) / 2 + 2.5vw), var(--x, 50%), calc(97.5vw - var(--rong-chuan) / 2));
+  bottom: var(--cach, 30%);
+  width: var(--rong-chuan);
+  aspect-ratio: 480 / 220;
+  transform: translateX(-50%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.vp-top.hien { opacity: 1; }
+.vp-top video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.vp-top-ten {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.15cqw;
+  padding: 0 2cqw 0 2.4cqw;
+  border-radius: 0.5cqw;
+  background: linear-gradient(180deg, var(--m1), var(--m2) 50%, var(--m3));
+  box-shadow: 0 0 0.6cqw 0.3cqw var(--m2);
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.vp-top-ten.hien { opacity: 1; }
+.vp-top-ten b, .vp-top-ten span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.12; }
+/* Cùng cỡ chữ với khung SVGA: tên 20,4 / lời chào 14,4 đơn vị của khung 750
+   (hien-thi.js) → 2,72cqw / 1,92cqw bề ngang khung chuẩn. */
+.vp-top-ten b { font-size: var(--co-ten, 2.72cqw); font-weight: 800; color: #fff; text-shadow: 0 0.2cqw 0.3cqw rgba(0, 0, 0, 0.7); }
+.vp-top-ten span { font-size: 1.92cqw; font-weight: 600; color: #ffe9a8; text-shadow: 0 0.15cqw 0.25cqw rgba(0, 0, 0, 0.7); }
+
+/* Khung Top: ảnh đại diện người xem trong vòng linh vật + logo SuperFan + bảng
+   tim đội (19-10-2026, chủ). Ảnh / logo / bảng chỉ hiện khi khung đứng yên. */
+.vp-top-avt {
+  position: absolute;
+  border-radius: 50%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+  box-shadow: 0 0 0 0.25cqw rgba(0, 0, 0, 0.35);
+}
+.vp-top.dung .vp-top-avt[src] { opacity: 1; }
+.vp-top > #vp-superfan { position: absolute; transform-origin: 0 0; pointer-events: none; z-index: 2; }
+
+/* Khung chỉnh băng rôn Lên cấp tim đội (24-10-2026): toạ độ px do vao-phong.js
+   đặt theo đúng .tc-cum-chinh đang hiện; nằm trên sân khấu băng rôn (z 25). */
+.vp-gioi-tc {
+  right: auto;
+  bottom: auto;
+  z-index: 40;
+  background: rgba(255, 92, 160, 0.08);
+  border-color: #ff5ca0;
+}
+.vp-sua-tc #vp-gioi-tc {
+  pointer-events: auto;
+  cursor: grab;
+}
+.vp-gioi-tc span {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+.vp-gioi-tc .vp-tay-co {
+  width: max(30px, 6vw);
+  height: max(30px, 6vw);
+  right: min(-15px, -3vw);
+  top: min(-15px, -3vw);
+  border-width: max(4px, 0.8vw);
+}
+
+/* Tám tay nắm đổi cỡ (24-10-2026) — khung tên + băng rôn, như lớp phủ chính:
+   góc tròn, cạnh thanh dẹt; cỡ theo vw để vẫn bấm trúng khi khung xem trước
+   bị thu nhỏ. */
+.vp-tay-8 {
+  --t: max(30px, 4.6vw);
+  left: 0;
+  top: 0;
+  right: auto;
+  width: var(--t);
+  height: var(--t);
+  margin: 0;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border-width: max(4px, 0.75vw);
+  touch-action: none;
+  z-index: 2;
+}
+.vp-tay-8.canh {
+  width: calc(var(--t) * 1.5);
+  height: calc(var(--t) * 0.62);
+  border-radius: 999px;
+}
+.vp-tay-8.canh[data-hx="-1"],
+.vp-tay-8.canh[data-hx="1"] {
+  width: calc(var(--t) * 0.62);
+  height: calc(var(--t) * 1.5);
+}

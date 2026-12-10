@@ -1,0 +1,1294 @@
+/* Transparent by design: this page is an OBS Browser Source layered over the
+   stream, so only the board itself paints anything. */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Segoe UI", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- Tone màu ----------
+   Every colour the board paints comes from these tokens, so a new tone is a
+   block of variables rather than a second copy of the stylesheet. The theme is
+   set as data-theme on <html> by likeboard.js.
+
+   Default: Tím Ngân Hà. */
+:root {
+  /* Panel body and the iridescent rim around it */
+  --panel-top: rgba(104, 78, 178, 0.22);
+  --panel-bottom: rgba(60, 44, 124, 0.2);
+  --edge-1: #ffd6ec;
+  --edge-2: #c3b6ff;
+  --edge-3: #a9e8ff;
+  --edge-4: #ffe6b0;
+
+  --divider: rgba(255, 255, 255, 0.3);
+  --sparkle: rgba(255, 255, 255, 0.85);
+  --sparkle-warm: rgba(255, 214, 236, 0.8);
+
+  --text: #ffffff;
+  --text-dim: #efe4ff;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 4px rgba(0, 0, 0, 0.55);
+
+  /* Podium rings. Rank 1 is gold and glows; the others take the rim colours. */
+  --rank1-ring: conic-gradient(from 210deg, #ffe9a8, #ffc94a, #ffb02e, #ffe9a8);
+  --rank1-glow: rgba(255, 200, 74, 0.85);
+  --rank23-ring: conic-gradient(from 200deg, #ffd6ec, #cbb9ff, #a9e8ff, #ffd6ec);
+  --rank2-ring: var(--rank23-ring);
+  --rank3-ring: var(--rank23-ring);
+  --row-ring: #e9c877;
+  --avatar-empty: rgba(255, 255, 255, 0.88);
+
+  /* Progress bar */
+  --bar-track: rgba(255, 255, 255, 0.26);
+  --bar-1: #ffe9a8;
+  --bar-2: #ff9ec9;
+  --bar-3: #fff4fb;
+  --bar-glow: rgba(255, 214, 140, 0.6);
+
+  /* Vua Tap Tap card — dark on every tone, so the gold crown always reads */
+  --card-top: rgba(18, 16, 42, 0.93);
+  --card-bottom: rgba(28, 20, 52, 0.93);
+  --chip-border: rgba(255, 214, 130, 0.75);
+  --chip-text: #ffe6a6;
+  --card-desc: #ffe4f2;
+}
+
+/* Hồng Pha Lê */
+:root[data-theme="hong"] {
+  --panel-top: rgba(233, 183, 226, 0.22);
+  --panel-bottom: rgba(150, 110, 195, 0.2);
+  --divider: rgba(255, 255, 255, 0.55);
+  --sparkle: rgba(255, 255, 255, 0.95);
+  --sparkle-warm: rgba(255, 240, 250, 0.9);
+  --text-dim: #fff3fb;
+  /* A pale panel needs a heavier outline or white text dissolves into it. */
+  --shadow: 0 1px 3px rgba(60, 22, 82, 0.9), 0 0 4px rgba(60, 22, 82, 0.7);
+  /* A pale panel needs the opposite treatment on the bar: a light track and a
+     pastel fill were within a shade of each other and the progress vanished. */
+  --bar-track: rgba(92, 48, 124, 0.26);
+  --bar-1: #ffd76a;
+  --bar-2: #ff6fb3;
+  --bar-3: #fff0f8;
+}
+
+/* Xanh Đại Dương */
+:root[data-theme="xanh"] {
+  --panel-top: rgba(84, 165, 232, 0.22);
+  --panel-bottom: rgba(26, 92, 168, 0.2);
+  --divider: rgba(255, 255, 255, 0.42);
+  --text-dim: #eaf6ff;
+  --sparkle-warm: rgba(220, 240, 255, 0.85);
+  --bar-track: rgba(255, 255, 255, 0.32);
+}
+
+/* Portrait proportions: narrow and tall, so it sits in a vertical strip of the
+   stream rather than a wide block. */
+/* Chỗ đứng trên khung hình không còn nằm ở đây: bảng nằm trong một khối .khoi
+   của Lớp phủ màn hình, và khối đó được đặt vị trí, phóng to thu nhỏ theo cấu
+   hình người dùng kéo thả — xem lop-phu.css / lop-phu.js. Mặc định vẫn là góc
+   dưới phải, cách mép 16px, y như trước. */
+.board {
+  position: relative;
+  width: 250px;
+  padding: 10px 12px 12px;
+  border-radius: 22px;
+  /* Sparkles ride in the background stack rather than in a pseudo-element,
+     which would otherwise paint over the content. The rim is drawn separately
+     below — see .board::before. */
+  background:
+    radial-gradient(2px 2px at 14% 9%, var(--sparkle), transparent 60%),
+    radial-gradient(1.5px 1.5px at 82% 14%, var(--sparkle-warm), transparent 60%),
+    radial-gradient(2px 2px at 91% 41%, var(--sparkle), transparent 60%),
+    radial-gradient(1.5px 1.5px at 8% 47%, var(--sparkle-warm), transparent 60%),
+    radial-gradient(2px 2px at 22% 78%, var(--sparkle), transparent 60%),
+    radial-gradient(1.5px 1.5px at 88% 84%, var(--sparkle-warm), transparent 60%),
+    radial-gradient(1.5px 1.5px at 52% 96%, var(--sparkle), transparent 60%),
+    linear-gradient(168deg, var(--panel-top), var(--panel-bottom));
+  backdrop-filter: blur(9px) saturate(1.15);
+  -webkit-backdrop-filter: blur(9px) saturate(1.15);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  color: var(--text);
+  text-shadow: var(--shadow);
+  animation: board-in 0.45s ease;
+}
+
+.board[hidden] {
+  display: none;
+}
+
+/* Viền cầu vồng.
+   A `border-box` gradient layer fills the *whole* card, not just the border
+   ring. That was invisible while the panel above it was opaque, but at 20% the
+   rim gradient washed across the entire board and every tone came out looking
+   the same pastel rainbow. Masking a ring out of a full-size gradient is the
+   only way to keep a gradient rim over a see-through panel. */
+.board::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 3px; /* rim thickness */
+  background: linear-gradient(
+    135deg,
+    var(--edge-1),
+    var(--edge-2) 28%,
+    var(--edge-3) 52%,
+    var(--edge-4) 76%,
+    var(--edge-1)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ---------- Title ---------- */
+.title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-bottom: 7px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--divider);
+}
+
+.title-text {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(70, 30, 90, 0.5), 0 3px 7px rgba(0, 0, 0, 0.45);
+}
+
+.title-heart {
+  font-size: 13px;
+  animation: beat 1.4s ease-in-out infinite;
+}
+
+/* ---------- Podium (top 3) ---------- */
+.podium {
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-end;
+  gap: 4px;
+  margin-bottom: 9px;
+  min-height: 66px;
+}
+
+.podium-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 33%;
+  transition: opacity 0.3s ease;
+}
+
+.podium-slot.empty {
+  opacity: 0;
+}
+
+/* The ring is the wrapper's own background showing through a padded gap, which
+   is how it can be a gradient; a border on the <img> could only be flat. */
+.podium-avatar-wrap {
+  position: relative;
+  line-height: 0;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--rank23-ring);
+}
+
+.podium-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+  /* Nearly opaque: the ring sits *behind* the photo, so a see-through
+     placeholder would let the gradient bleed up and swallow the ring. */
+  background: var(--avatar-empty);
+}
+
+.podium-medal {
+  position: absolute;
+  right: -3px;
+  bottom: -1px;
+  font-size: 15px;
+  line-height: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+.podium-slot.rank-2 .podium-avatar-wrap {
+  background: var(--rank2-ring);
+}
+
+.podium-slot.rank-3 .podium-avatar-wrap {
+  background: var(--rank3-ring);
+}
+
+.podium-slot.rank-1 .podium-avatar-wrap {
+  background: var(--rank1-ring);
+  box-shadow: 0 0 14px var(--rank1-glow);
+}
+
+.podium-slot.rank-1 .podium-avatar {
+  width: 48px;
+  height: 48px;
+}
+
+.podium-slot.rank-1 .podium-medal {
+  font-size: 17px;
+}
+
+.podium-name {
+  font-size: 11px;
+  font-weight: 700;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podium-likes {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Lên hạng ----------
+   Fires only when a different viewer takes over this step of the podium, so it
+   reads as "someone just climbed" rather than as background motion. */
+.podium-slot.level-up {
+  animation: level-up 0.75s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.podium-slot.level-up .podium-avatar-wrap::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 2px solid #fff3b0;
+  animation: ring-burst 0.75s ease-out;
+  pointer-events: none;
+}
+
+.podium-slot.level-up .podium-medal {
+  animation: medal-pop 0.75s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+@keyframes level-up {
+  0% {
+    transform: translateY(7px) scale(0.9);
+    filter: brightness(1.7);
+  }
+  55% {
+    transform: translateY(-4px) scale(1.07);
+  }
+  100% {
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes ring-burst {
+  from {
+    opacity: 0.95;
+    transform: scale(0.72);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.65);
+  }
+}
+
+@keyframes medal-pop {
+  0% {
+    transform: scale(0.4) rotate(-25deg);
+  }
+  60% {
+    transform: scale(1.35) rotate(8deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+
+/* ---------- Rank list ---------- */
+.list-window {
+  height: 160px; /* 5 rows — the tall half of the portrait layout */
+  overflow: hidden;
+  position: relative;
+  mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 10%, #000 90%, transparent);
+}
+
+/* Translated by JS to auto-scroll when there are more rows than fit. */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: transform 0.6s ease;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 2px;
+  border-radius: 8px;
+}
+
+.row.row-enter {
+  animation: row-enter 0.5s ease;
+}
+
+/* A quieter cousin of the podium animation: rows change order constantly, so
+   this only marks moving *up*, and only with a light sweep. */
+.row.rank-up {
+  animation: rank-up 0.9s ease;
+}
+
+@keyframes row-enter {
+  from {
+    opacity: 0;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rank-up {
+  0% {
+    background: rgba(255, 235, 170, 0.42);
+    transform: translateY(4px);
+  }
+  60% {
+    background: rgba(255, 235, 170, 0.18);
+    transform: none;
+  }
+  100% {
+    background: transparent;
+  }
+}
+
+.medal {
+  width: 18px;
+  text-align: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.row-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--row-ring);
+  background: var(--avatar-empty);
+  flex-shrink: 0;
+}
+
+.row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row-likes {
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-hint {
+  padding: 14px 4px;
+  text-align: center;
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* ---------- Progress ---------- */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--bar-1), var(--bar-2) 65%, var(--bar-3));
+  box-shadow: 0 0 8px var(--bar-glow);
+  transition: width 0.7s ease;
+}
+
+.total {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.goal-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 5px;
+}
+
+.goal-text {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.heart {
+  font-size: 16px;
+  animation: beat 1.4s ease-in-out infinite;
+}
+
+.heart-right {
+  animation-delay: 0.7s;
+}
+
+/* ---------- Đạt mục tiêu ---------- */
+.board.goal-hit .progress-fill {
+  background: linear-gradient(90deg, #fff3b0, #ffd166, #ff8fc0);
+  box-shadow: 0 0 14px rgba(255, 219, 130, 0.95);
+}
+
+.board.goal-hit .progress-track {
+  animation: goal-shake 0.6s ease;
+}
+
+.board.goal-hit .total,
+.board.goal-hit .goal-text {
+  color: #fff6c9;
+}
+
+.board.goal-hit .goal-text {
+  animation: goal-pop 0.9s cubic-bezier(0.2, 1.4, 0.4, 1);
+  display: inline-block;
+}
+
+.board.goal-hit .heart {
+  animation-duration: 0.45s;
+}
+
+@keyframes goal-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-2px);
+  }
+  75% {
+    transform: translateX(2px);
+  }
+}
+
+@keyframes goal-pop {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Milestone card ----------
+   Anchored to the bottom of the board rather than its centre: the rows below
+   the podium are the part that can be covered without hiding information the
+   card itself is about.
+
+   The panel stays dark on every tone on purpose — the crown artwork is bright
+   gold, and gold only reads as gold against something dark. */
+.milestone {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  width: 176px;
+  padding: 4px 8px 10px;
+  border-radius: 20px;
+  border: 2.5px solid transparent;
+  background:
+    radial-gradient(1.5px 1.5px at 16% 16%, var(--sparkle), transparent 60%),
+    radial-gradient(1.5px 1.5px at 86% 24%, var(--sparkle-warm), transparent 60%),
+    radial-gradient(1.5px 1.5px at 12% 72%, var(--sparkle-warm), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 66%, var(--sparkle), transparent 60%),
+    linear-gradient(170deg, var(--card-top), var(--card-bottom)) padding-box,
+    linear-gradient(140deg, var(--edge-1), var(--edge-3) 40%, var(--edge-2) 70%, var(--edge-4)) border-box;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+  text-align: center;
+  opacity: 0;
+  transform: translate(-50%, 10px) scale(0.78);
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.5, 1);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.milestone.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* The crown artwork is a PNG with a transparent opening; the avatar is a plain
+   circle layered underneath it. The offsets below are measured from the file
+   itself — the opening is centred at 49.5% / 51.4% and is 48% of the artwork
+   wide — so the photo lands inside the ring instead of being eyeballed. */
+.milestone-frame {
+  position: relative;
+  width: 108px;
+  height: 108px;
+  margin: 0 auto -2px;
+}
+
+.milestone-crown {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 9px rgba(0, 0, 0, 0.55));
+  animation: crown-float 2.4s ease-in-out infinite;
+}
+
+.milestone-avatar {
+  position: absolute;
+  left: 49.5%;
+  top: 51.4%;
+  /* Slightly wider than the 48% opening on purpose: the photo's own round edge
+     then tucks under the gold ring instead of drawing a second rim inside it. */
+  width: 52%;
+  height: 52%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  object-fit: cover;
+  /* Shows through the ring when TikTok gives us no photo, so the opening never
+     looks like a hole punched in the card. */
+  background: radial-gradient(circle at 50% 35%, #ffd7e6, #e79ec0);
+}
+
+.milestone-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.milestone-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  max-width: 96px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.milestone-mult {
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--chip-text);
+  background: rgba(255, 190, 70, 0.15);
+  border: 1.5px solid var(--chip-border);
+  border-radius: 99px;
+  padding: 1px 8px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.milestone-desc {
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--card-desc);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+
+@keyframes crown-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.18);
+  }
+}
+
+@keyframes board-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---------- Hoàng Kim ----------
+   The ornate tone. Everything above is driven by the same tokens; what this
+   block adds on top is the gold frame furniture — corner filigree, the inner
+   hairline, the framed list panel and the ruby hearts — which the other tones
+   keep switched off. */
+:root[data-theme="hoangkim"] {
+  /* Much denser than the other tones, and deliberately so: navy at 20% over a
+     warm stream turns olive, and the fine gold line work needs a dark ground to
+     read as gold at all. */
+  --panel-top: rgba(20, 42, 92, 0.85);
+  --panel-bottom: rgba(6, 15, 40, 0.9);
+
+  --edge-1: #f6e3a6;
+  --edge-2: #c9a227;
+  --edge-3: #fff3c4;
+  --edge-4: #a07c22;
+
+  --divider: rgba(232, 200, 120, 0.38);
+  --sparkle: rgba(255, 230, 160, 0.8);
+  --sparkle-warm: rgba(255, 205, 110, 0.6);
+
+  --text: #fff8e7;
+  --text-dim: #ecd9a4;
+  --shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 4px rgba(0, 0, 0, 0.65);
+
+  --rank1-ring: conic-gradient(from 215deg, #fff3c4, #f0c65a, #b8860b, #ffeaa8, #f0c65a);
+  --rank1-glow: rgba(255, 199, 88, 0.9);
+  --rank2-ring: conic-gradient(from 200deg, #ffffff, #cfd6dd, #8c98a6, #eef2f6);
+  --rank3-ring: conic-gradient(from 200deg, #d97a6a, #8c1c1c, #5e1010, #c25b4a);
+  --row-ring: #d9b45c;
+  --avatar-empty: rgba(226, 212, 178, 0.8);
+
+  --bar-track: rgba(0, 0, 0, 0.45);
+  --bar-1: #8a6a1e;
+  --bar-2: #f0c65a;
+  --bar-3: #fff3c4;
+  --bar-glow: rgba(255, 205, 110, 0.75);
+
+  --card-top: rgba(10, 20, 40, 0.95);
+  --card-bottom: rgba(4, 10, 24, 0.96);
+  --chip-border: rgba(240, 198, 90, 0.85);
+  --chip-text: #ffe6a6;
+  --card-desc: #ff9ec9;
+
+  --orn: #e3c169;
+  --gem: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath d='M12 21C1.5 12.5 2 6 7 4c3-1.2 5 1.2 5 2.8 0-1.6 2-4 5-2.8 5 2 5.5 8.5-5 17z' fill='%23b8102a' stroke='%23f0c65a' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+
+/* ---------- Hoa văn khung ---------- */
+.ornaments {
+  display: none;
+}
+
+:root[data-theme="hoangkim"] .ornaments {
+  display: block;
+}
+
+.orn {
+  position: absolute;
+  fill: none;
+  stroke: var(--orn);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.65));
+  pointer-events: none;
+}
+
+/* One drawing, flipped into the other three corners. */
+.orn-corner {
+  width: 26px;
+  height: 26px;
+}
+
+.orn-tl {
+  top: 2px;
+  left: 2px;
+}
+
+.orn-tr {
+  top: 2px;
+  right: 2px;
+  transform: scaleX(-1);
+}
+
+.orn-bl {
+  bottom: 2px;
+  left: 2px;
+  transform: scaleY(-1);
+}
+
+.orn-br {
+  bottom: 2px;
+  right: 2px;
+  transform: scale(-1);
+}
+
+.orn-mid {
+  width: 64px;
+  height: 13px;
+  left: 50%;
+  margin-left: -32px;
+}
+
+.orn-top {
+  top: -2px;
+}
+
+.orn-bottom {
+  bottom: -2px;
+  transform: scaleY(-1);
+}
+
+.orn-gem {
+  fill: #b8102a;
+  stroke: #f0c65a;
+  stroke-width: 1.3;
+}
+
+/* Hairline inside the gold rim — the double-line look of a carved frame. */
+:root[data-theme="hoangkim"] .board::after {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgba(232, 200, 120, 0.35);
+  border-radius: 16px;
+  pointer-events: none;
+}
+
+:root[data-theme="hoangkim"] .title-text {
+  font-family: "Times New Roman", Georgia, "Songti SC", serif;
+  font-size: 17px;
+  background: linear-gradient(180deg, #fff6cf, #f0c65a 55%, #c9a227);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.85));
+}
+
+/* Ruby hearts replace the emoji: the glyph is collapsed and the gem drawn in
+   its place, so the beat animation and the layout stay exactly as they were. */
+:root[data-theme="hoangkim"] .title-heart,
+:root[data-theme="hoangkim"] .heart {
+  position: relative;
+  font-size: 0;
+  width: 15px;
+  height: 14px;
+}
+
+:root[data-theme="hoangkim"] .title-heart::before,
+:root[data-theme="hoangkim"] .heart::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--gem) center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
+}
+
+:root[data-theme="hoangkim"] .heart {
+  width: 17px;
+  height: 16px;
+}
+
+/* The list sits in its own framed panel. */
+:root[data-theme="hoangkim"] .list-frame {
+  position: relative;
+  padding: 5px 4px 3px;
+  border: 1px solid rgba(232, 200, 120, 0.4);
+  border-radius: 12px;
+  background: rgba(4, 10, 24, 0.3);
+}
+
+:root[data-theme="hoangkim"] .goal-text {
+  color: #ffe6a6;
+}
+
+:root[data-theme="hoangkim"] .progress-track {
+  border: 1px solid rgba(232, 200, 120, 0.45);
+  height: 9px;
+}
+
+:root[data-theme="hoangkim"] .total {
+  color: #ffe6a6;
+}
+
+/* Double frame on the card, and a gem sitting on its top edge. */
+:root[data-theme="hoangkim"] .milestone {
+  border-radius: 14px;
+}
+
+:root[data-theme="hoangkim"] .milestone::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(232, 200, 120, 0.42);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+:root[data-theme="hoangkim"] .milestone::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 15px;
+  height: 14px;
+  margin-left: -7.5px;
+  background: var(--gem) center / contain no-repeat;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+/* ---------------------------------------------------------------------------
+   Khung phượng cho hạng 1
+   ---------------------------------------------------------------------------
+   Thay vòng gradient tròn bằng khung Spine đã bake (APNG tự chạy). Khung nằm
+   ĐÈ LÊN ảnh: lỗ khung đúng bằng đường kính ảnh, nên vành trong ôm sát mép ảnh
+   giống hệt khung avatar của TikTok.
+   Khung rộng gấp 2.38 lần ảnh nên nó tràn ra ngoài bục — đó là chủ ý, phần tràn
+   là lửa và tia sáng gần như trong suốt. overflow phải để visible và không
+   được để nó ăn chuột hay che huy hiệu.
+   --------------------------------------------------------------------------- */
+.podium-slot.rank-1 {
+  /* Chỉnh cỡ cả cụm ở đúng một chỗ: ảnh và khung đều tính từ biến này.
+     Vành trong không tròn đều: bán kính chạy từ 70 tới 115 (đo trên ảnh gốc
+     460px), vì nó là lửa và lông vũ chứ không phải một đường tròn. Muốn hết
+     khoảng hở thì ảnh phải với tới chỗ vành lùi xa nhất — tỉ lệ 2.09. Ở chỗ
+     vành nhô vào, vành sẽ đè lên mép ảnh, và đó là điều đúng: khung avatar
+     TikTok cũng phủ lên mép ảnh chứ không đặt cạnh nhau. */
+  --top1-avatar: 46px;
+}
+
+.podium-slot.rank-1 .podium-avatar-wrap {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+.podium-slot.rank-1 .podium-avatar {
+  width: var(--top1-avatar);
+  height: var(--top1-avatar);
+}
+
+.podium-slot.rank-1 .podium-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--top1-avatar) * 2.12);
+  height: calc(var(--top1-avatar) * 2.12);
+  transform: translate(-50%, -50%);
+  background: url("/shared/frames/top1-anim.png") center / contain no-repeat;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Huy hiệu phải nổi trên khung, nếu không cánh phượng nuốt mất vương miện. */
+.podium-slot.rank-1 .podium-medal {
+  z-index: 3;
+}
+
+/* Bục hạng 1 cần chỗ để khung không đè lên mặt hai người bên cạnh. */
+#podium .podium-slot.rank-1 {
+  width: 40%;
+}
+#podium .podium-slot.rank-2,
+#podium .podium-slot.rank-3 {
+  width: 30%;
+}
+
+/* ===========================================================================
+   Hồng Pha Lê — bộ khung dựng từ artwork
+   ---------------------------------------------------------------------------
+   Ba tone kia vẽ hoàn toàn bằng CSS. Tone này thì không: tim, sao và ba vòng
+   podium là hình thật, cắt ra từ tờ UI người dùng đưa (public/likeboard/skin/).
+   Nghệ thuật đó vẽ trên nền đen tuyền nên alpha được dựng lại từ độ sáng — xem
+   scratchpad/slice.js.
+
+   Chỉ những mảnh KHÔNG co giãn được mới dùng ảnh: vòng huy chương kèm vương
+   miện, huy hiệu lục giác, quả tim gắn ở mép. Còn khung, thanh tiêu đề, hàng
+   danh sách và thanh tiến độ vẫn là CSS — chúng phải giãn theo nội dung và theo
+   cỡ overlay, mà ảnh thì không làm được việc đó mà vẫn nét.
+   =========================================================================== */
+
+:root[data-theme="hong"] {
+  --panel-top: rgba(232, 158, 200, 0.30);
+  --panel-bottom: rgba(146, 92, 148, 0.30);
+  --divider: rgba(255, 214, 236, 0.30);
+  --text-dim: #ffeaf6;
+
+  --row-ring: rgba(255, 199, 227, 0.85);
+  --avatar-empty: rgba(255, 236, 246, 0.9);
+
+  --bar-track: rgba(96, 48, 96, 0.45);
+  --bar-1: #ffb3da;
+  --bar-2: #ff5fae;
+  --bar-3: #ffe3f2;
+  --bar-glow: rgba(255, 105, 180, 0.65);
+
+  --hong-line: rgba(255, 196, 226, 0.55);
+  --hong-glow: rgba(255, 122, 190, 0.55);
+  --hong-panel: rgba(150, 98, 145, 0.30);
+}
+
+/* Khung: hồng phát sáng, bỏ hẳn viền cầu vồng. Ánh sáng toả ra NGOÀI mép (hai
+   lớp box-shadow) mới là thứ làm nó trông như đèn neon chứ không như một cái
+   hộp có viền. */
+:root[data-theme="hong"] .board {
+  padding: 13px 12px 12px;
+  border-radius: 26px;
+  background:
+    url("/likeboard/skin/spark-a.png") no-repeat 6% 30% / 13px,
+    url("/likeboard/skin/spark-b.png") no-repeat 93% 24% / 10px,
+    url("/likeboard/skin/spark-b.png") no-repeat 8% 72% / 9px,
+    url("/likeboard/skin/spark-a.png") no-repeat 95% 66% / 11px,
+    url("/likeboard/skin/spark-b.png") no-repeat 50% 97% / 9px,
+    linear-gradient(168deg, var(--panel-top), var(--panel-bottom));
+  box-shadow:
+    0 0 20px var(--hong-glow),
+    0 0 54px rgba(255, 110, 180, 0.20),
+    0 8px 28px rgba(0, 0, 0, 0.4);
+}
+
+:root[data-theme="hong"] .board::before {
+  padding: 2px;
+  background: linear-gradient(158deg, #ffe1f1, #ff8fc6 38%, #ffb9de 68%, #ffe9f5);
+}
+
+/* Chùm tim và sao ở hai góc trên.
+   Dùng lại đúng lớp .ornaments đã có sẵn trong HTML thay vì thêm thẻ mới: nó
+   nằm đúng chỗ, đúng thứ tự chồng lớp, và các tone khác vẫn tắt nó như cũ. Mỗi
+   góc là nhiều ảnh xếp trong MỘT lớp nền, nên cả chùm chỉ tốn một phần tử. */
+:root[data-theme="hong"] .ornaments {
+  display: block;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+:root[data-theme="hong"] .orn {
+  display: none; /* hoa văn vàng, chỉ thuộc về tone Hoàng Kim */
+}
+:root[data-theme="hong"] .ornaments::before,
+:root[data-theme="hong"] .ornaments::after {
+  content: "";
+  position: absolute;
+  top: -16px;
+  height: 52px;
+  filter: drop-shadow(0 2px 6px rgba(170, 30, 105, 0.45));
+}
+:root[data-theme="hong"] .ornaments::before {
+  left: -14px;
+  width: 78px;
+  background:
+    url("/likeboard/skin/heart-lg.png") no-repeat 0 12px / 38px,
+    url("/likeboard/skin/heart-pair.png") no-repeat 30px 0 / 26px,
+    url("/likeboard/skin/heart-sm.png") no-repeat 54px 20px / 20px;
+}
+:root[data-theme="hong"] .ornaments::after {
+  right: -14px;
+  width: 82px;
+  background:
+    url("/likeboard/skin/star-lg.png") no-repeat 44px 2px / 38px,
+    url("/likeboard/skin/heart-sm.png") no-repeat 22px 22px / 21px,
+    url("/likeboard/skin/star-sm.png") no-repeat 2px 4px / 20px;
+}
+
+/* Thanh tiêu đề: một viên hồng trong suốt, không còn gạch chân */
+:root[data-theme="hong"] .title {
+  padding: 5px 12px;
+  margin: 0 0 10px;
+  border: 1px solid var(--hong-line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 148, 203, 0.55), rgba(255, 96, 170, 0.38));
+  box-shadow: 0 2px 10px rgba(255, 80, 165, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Podium: ba vòng là hình thật ---------- */
+/* Ảnh vòng đã gồm cả huy hiệu lục giác và vương miện, nên huy chương emoji phải
+   tắt — không thì có hai cái số hạng chồng lên nhau. */
+:root[data-theme="hong"] .podium {
+  min-height: 96px;
+  gap: 1px;
+}
+:root[data-theme="hong"] .podium-medal {
+  display: none;
+}
+
+/* Lỗ giữa vòng đo được ở tâm 49,5% / 59,5% và rộng ~81% bề ngang ảnh (xem
+   slice.js). Ảnh đại diện đặt đúng vào đó, nhỏ hơn lỗ một chút để không đè lên
+   vành. */
+:root[data-theme="hong"] .podium-avatar-wrap {
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  width: 64px;
+  height: 76px;
+}
+:root[data-theme="hong"] .podium-avatar-wrap::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ring-img) no-repeat center / contain;
+  /* Vành nằm TRÊN ảnh đại diện, đúng như khung avatar của TikTok: mép trong của
+     vành phủ lên rìa ảnh chứ không đặt cạnh nhau. Lỗ giữa vành trong suốt nên
+     mặt người vẫn hiện đủ. */
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Hạng 1 đã có sẵn khung phượng hoàng (.podium-slot.rank-1 .podium-avatar-wrap::before
+   ở khối "top1" phía trên) dùng chung cho mọi tone. Luật đó có ĐỘ ƯU TIÊN BẰNG
+   luật này, nên nó không bị thay hẳn mà trộn vào: nền là vòng hồng, còn
+   width/height/transform vẫn của khung phượng — vòng bị đẩy lệch gần 49px và to
+   sai cỡ. Phải ghi đè đủ cả bốn thuộc tính đó thì hạng 1 mới nằm đúng chỗ. */
+:root[data-theme="hong"] .podium-slot.rank-1 .podium-avatar-wrap::before {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+:root[data-theme="hong"] .podium-avatar {
+  position: absolute;
+  left: 49.5%;
+  top: 59.5%;
+  transform: translate(-50%, -50%);
+  width: 50px;
+  height: 50px;
+  z-index: 1;
+}
+:root[data-theme="hong"] .podium-slot.rank-1 .podium-avatar-wrap {
+  --ring-img: url("/likeboard/skin/rank1.png");
+  width: 70px;
+  height: 81px;
+}
+:root[data-theme="hong"] .podium-slot.rank-2 .podium-avatar-wrap {
+  --ring-img: url("/likeboard/skin/rank2.png");
+}
+:root[data-theme="hong"] .podium-slot.rank-3 .podium-avatar-wrap {
+  --ring-img: url("/likeboard/skin/rank3.png");
+}
+:root[data-theme="hong"] .podium-slot.rank-1 .podium-avatar {
+  width: 55px;
+  height: 55px;
+}
+
+/* Vòng sáng "vừa lên hạng" phải ôm lấy cái LỖ chứ không ôm cả khung ảnh — khung
+   giờ là hình chữ nhật đứng nên inset sẽ cho ra hình bầu dục. Đặt bằng left/top
+   tính sẵn ra pixel, vì ring-burst đã chiếm mất transform để phóng to. */
+:root[data-theme="hong"] .podium-slot.level-up .podium-avatar-wrap::after {
+  inset: auto;
+  left: 2px;
+  top: 15px;
+  width: 60px;
+  height: 60px;
+  border-color: #ffd9ee;
+}
+:root[data-theme="hong"] .podium-slot.rank-1.level-up .podium-avatar-wrap::after {
+  width: 66px;
+  height: 66px;
+}
+
+:root[data-theme="hong"] .podium-name {
+  font-size: 11px;
+}
+
+/* ---------- Danh sách: một tấm bo tròn, chia dòng bằng gạch mảnh ---------- */
+:root[data-theme="hong"] .list-frame {
+  padding: 3px 7px;
+  border: 1px solid rgba(255, 202, 232, 0.20);
+  border-radius: 15px;
+  background: var(--hong-panel);
+}
+:root[data-theme="hong"] .list {
+  gap: 0;
+}
+:root[data-theme="hong"] .row {
+  height: 30px;
+  padding: 0 2px;
+  border-radius: 0;
+  border-bottom: 1px solid rgba(255, 222, 241, 0.13);
+}
+:root[data-theme="hong"] .row:last-child {
+  border-bottom: none;
+}
+:root[data-theme="hong"] .row-avatar {
+  width: 23px;
+  height: 23px;
+  border-width: 1.5px;
+}
+
+/* ---------- Tiến độ và mục tiêu ---------- */
+:root[data-theme="hong"] .progress-track {
+  height: 9px;
+  border: 1px solid rgba(255, 190, 224, 0.25);
+}
+:root[data-theme="hong"] .total {
+  font-size: 17px;
+  color: #fff2d6;
+  text-shadow: 0 2px 0 rgba(120, 40, 90, 0.45), 0 3px 8px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme="hong"] .goal-row {
+  margin-top: 7px;
+  padding: 4px 12px;
+  border: 1px solid var(--hong-line);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 148, 203, 0.42), rgba(255, 96, 170, 0.30));
+}
+
+/* Quả tim hai bên dùng đúng hình trong bộ artwork thay cho emoji — emoji đổi
+   hình theo từng hệ điều hành, còn hình thì ở máy nào cũng như nhau. Giữ nguyên
+   nhịp đập vì nó nằm ở .heart / .title-heart. */
+:root[data-theme="hong"] .goal-row .heart {
+  width: 17px;
+  height: 15px;
+  font-size: 0;
+  background: url("/likeboard/skin/heart-sm.png") no-repeat center / contain;
+  flex-shrink: 0;
+}
+:root[data-theme="hong"] .title-heart {
+  width: 13px;
+  height: 12px;
+  font-size: 0;
+  background: url("/likeboard/skin/heart-sm.png") no-repeat center / contain;
+  flex-shrink: 0;
+}
+
+/* ---------- Mẫu Rồng Vàng (28-09-2026, trả phí "bxh-rong-vang") ----------
+   Cả bảng là một canvas 1024×1536 (dragon-leaderboard/leaderboard.js): rồng,
+   cờ, khung vàng ruby, ba bậc Top, danh sách, thanh mục tiêu — dữ liệu vẽ lên
+   canvas. Bảng DOM ẩn đi, chỉ giữ thẻ Vua Tap Tap nổi phía trên. */
+.rong-canvas {
+  display: none;
+}
+:root[data-theme="rongvang"] .board {
+  width: 300px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+:root[data-theme="rongvang"] .board::before,
+:root[data-theme="rongvang"] .board::after {
+  display: none;
+}
+:root[data-theme="rongvang"] .board > :not(.rong-canvas):not(.milestone) {
+  display: none !important;
+}
+:root[data-theme="rongvang"] .rong-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Khung xem trước, chưa mua: nhãn khoá trên đầu bảng (OBS đang hiện Tím). */
+:root.rong-khoa[data-theme="rongvang"] .board::after {
+  content: "🔒 Chưa mua — trên OBS đang hiện Tím Ngân Hà";
+  display: block;
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 1.5%;
+  z-index: 5;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(10, 6, 12, 0.78);
+  color: #ffe27a;
+  font: 700 12px/1.3 "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+
+/* Halloween: artwork surrounds the live DOM; the content stays readable. */
+:root[data-theme="halloween"] {
+  --text-dim:#ffe1b8; --divider:rgba(255,160,61,.36);
+  --rank1-ring:conic-gradient(#fff0b0,#ff8b22,#923bc9,#ffd87b,#fff0b0);
+  --rank1-glow:rgba(255,140,40,.65);
+  --rank23-ring:conic-gradient(#c793ff,#71309b,#ffbc72,#c793ff);
+  --row-ring:#c18bf3; --avatar-empty:rgba(53,25,68,.9);
+  --bar-track:rgba(176,114,228,.22); --bar-1:#ffbd63; --bar-2:#ff782b; --bar-3:#d893ff; --bar-glow:#ff882b;
+}
+:root[data-theme="halloween"] .board {
+  width:300px; min-height:450px; padding:91px 48px 72px;
+  border-radius:0; background:url('/likeboard/halloween/board-halloween.png') center / 100% 100% no-repeat;
+  box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none;
+  isolation:isolate; filter:drop-shadow(0 3px 7px rgba(28,8,42,.75));
+}
+:root[data-theme="halloween"] .board::before {
+  inset:85px 43px 65px; z-index:-1; padding:0; border-radius:12px;
+  background:linear-gradient(180deg,rgba(25,10,39,.94),rgba(17,7,24,.9));
+  mask:none; -webkit-mask:none;
+}
+:root[data-theme="halloween"] .board::after,
+:root[data-theme="halloween"] .ornaments { display:none; }
+:root[data-theme="halloween"] .title {
+  position:absolute; top:10.4%; left:20%; width:60%; height:5.6%; margin:0; padding:0; border:0; gap:4px;
+}
+:root[data-theme="halloween"] .title-text { color:#ffdfa8; font-size:14px; letter-spacing:.15px; text-shadow:0 1px 3px #110518; }
+:root[data-theme="halloween"] .title-heart { font-size:0; }
+:root[data-theme="halloween"] .title-heart::after {content:'🎃'; font-size:12px;}
+:root[data-theme="halloween"] .podium { margin-bottom:12px; }
+:root[data-theme="halloween"] .list-frame { background:rgba(91,41,115,.16); border:1px solid rgba(218,141,65,.32); border-radius:8px; padding:3px; }
+:root[data-theme="halloween"] .row-name { font-size:11px; }
+:root[data-theme="halloween"] .row-likes { color:#ffce82; font-size:11px; }
+:root[data-theme="halloween"] .goal-text {font-size:11px;color:#e1c4ff;}
+:root[data-theme="halloween"] .total {color:#ffce82;font-size:13px;}
+:root[data-theme="halloween"] .heart {font-size:0;}
+:root[data-theme="halloween"] .heart::after {content:'🎃';font-size:12px;}
+:root[data-theme="halloween"] .progress-fill {animation:halloween-embers 3s ease-in-out infinite;}
+@keyframes halloween-embers {50% {filter:brightness(1.28);}}
+@media (prefers-reduced-motion:reduce) { :root[data-theme="halloween"] .progress-fill {animation:none;} }
+
+/* Rank height is independent of names/score lengths and the score counter animation. */
+:root .podium{align-items:flex-start;padding-top:8px}
+:root .podium-slot{min-width:0;flex-shrink:1}
+:root .podium-slot.rank-2,:root .podium-slot.rank-3{padding-top:22px}
+:root .podium-name,:root .podium-likes{box-sizing:content-box;line-height:1.25;height:1.25em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0}

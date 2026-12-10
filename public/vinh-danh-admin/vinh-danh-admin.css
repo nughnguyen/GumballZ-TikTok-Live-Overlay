@@ -1,0 +1,174 @@
+/* Khung vinh danh — mục cài (26-10-2026). */
+.vd-ds {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+.vd-the-o {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-2, rgba(255, 255, 255, 0.03));
+  overflow: hidden;
+}
+.vd-the-o.mo {
+  border-color: rgba(254, 44, 85, 0.55);
+  box-shadow: 0 0 0 1px rgba(254, 44, 85, 0.2);
+}
+.vd-the-o.tat .vd-mo,
+.vd-the-o.tat .vd-tt {
+  opacity: 0.5;
+}
+.vd-the-dau {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+.vd-mo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  flex: 0 1 auto;
+  background: none;
+  border: 0;
+  color: var(--ink-strong, #fff);
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.vd-mo b {
+  font-size: 13.5px;
+}
+.vd-mo small {
+  font-size: 11px;
+  color: var(--ink-soft, #a0a0ad);
+}
+.vd-tt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--ink, #ddd);
+}
+.vd-tt img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.vd-tt span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vd-cho {
+  color: var(--ink-soft, #a0a0ad);
+  font-style: italic;
+}
+.vd-sua {
+  border-top: 1px solid var(--line);
+  padding: 4px 12px 12px;
+}
+.vd-sua .input {
+  min-width: 0;
+}
+.vd-nhan-o {
+  width: 120px;
+}
+.vd-khung-luoi {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+.vd-khung-o {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ink, #ddd);
+  cursor: pointer;
+}
+.vd-khung-o img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+.vd-khung-o small {
+  font-size: 10px;
+  line-height: 1.2;
+  text-align: center;
+}
+.vd-khung-o.chon {
+  border-color: #fe2c55;
+  box-shadow: 0 0 0 2px rgba(254, 44, 85, 0.35);
+}
+.vd-chan {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+/* Khung xem trước: ở mục Khung vinh danh, lớp phủ chính và lớp Vào phòng ẩn. */
+.lp-xem.chi-vinh-danh #preview,
+.lp-xem.chi-vinh-danh #preview-vp {
+  visibility: hidden;
+}
+.lp-xem-vd {
+  pointer-events: none;
+}
+
+/* ---------- Phần sửa thẻ: lưới đều cho cả hai chế độ (28-10-2026) ----------
+   Chủ: "chuyển qua Bằng tay thì lệch, không cân đối". Mọi điều khiển phủ hết cột
+   phải, cùng cao 38px; dòng hai ô chia đôi đều; nút chọn chia đôi. */
+.vd-sua .lp-dong {
+  grid-template-columns: minmax(92px, 30%) minmax(0, 1fr);
+  gap: 10px;
+}
+.vd-sua .lp-dong > :last-child {
+  justify-self: stretch;
+  min-width: 0;
+}
+.vd-sua .lp-dong .input,
+.vd-sua .lp-dong select.input {
+  width: 100%;
+  height: 38px;
+  box-sizing: border-box;
+}
+.vd-sua .lp-hang {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.vd-sua .lp-hang > :only-child {
+  grid-column: 1 / -1;
+}
+.vd-sua .vd-nhan-o {
+  width: 100%;
+}
+.vd-sua .lp-seg {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+.vd-sua .lp-seg button {
+  height: 38px;
+  padding: 0 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.vd-sua .lp-truot {
+  width: 100%;
+}

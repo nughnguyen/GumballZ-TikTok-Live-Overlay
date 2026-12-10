@@ -1,0 +1,122 @@
+{
+  "version": 4,
+  "id": "vd-05",
+  "name": "Tử Phượng Ma Thuật",
+  "canvas": {
+    "width": 1024,
+    "height": 1024
+  },
+  "pixel_format": "RGBA8",
+  "avatar": {
+    "center_x": 512,
+    "center_y": 532,
+    "nominal_radius": 210,
+    "diameter": 420,
+    "fully_transparent_safe_radius": 153,
+    "note": "Draw a circular avatar of nominal radius 210 UNDER the frame. The original crown/bottom jewel may cover its edge; this original artwork is intentionally preserved."
+  },
+  "nameplate": {
+    "x": 172,
+    "y": 723,
+    "width": 680,
+    "height": 190
+  },
+  "name_text": {
+    "x": 356,
+    "y": 790,
+    "width": 312,
+    "height": 64,
+    "center_x": 512,
+    "center_y": 822.0,
+    "image_key": "name",
+    "auto_fit": true
+  },
+  "complete": "vd-05-hoan-chinh.png",
+  "upper_reference": "vd-05-khung-tren.png",
+  "layers_bottom_to_top": [
+    {
+      "file": "vd-05-vong.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-05-canh-trai.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-05-canh-phai.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-05-vuong-mien.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-05-de.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-05-bang-ten.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "source": {
+    "file": "vd-05-anh-goc.png",
+    "sha256": "ad2b64956879a57526f8d39c3f6c69029f1297f64aed23179bff8118a52c0243",
+    "circle_fit": [
+      627.0315486017141,
+      647.2950446664042,
+      321.6698676020663
+    ]
+  },
+  "source_to_canvas": {
+    "scale_x": 0.6528432444278192,
+    "scale_y": 0.6528432444278192,
+    "translate_x": 102.64668945225719,
+    "translate_y": 109.41780293793454,
+    "rotation_degrees": 0,
+    "shear": 0
+  },
+  "geometry_policy": "One common uniform affine for the ENTIRE original frame. No radial warp, independent part scaling, mirroring or repositioning.",
+  "recomposite_different_pixels": 0,
+  "preview_text_is_not_in_png": true,
+  "svga": {
+    "file": "vd-05.svga",
+    "format": "SVGA 2.0",
+    "fps": 30,
+    "frames": 90,
+    "duration_seconds": 3,
+    "motion": "fixed original geometry; only jewel-glint alpha changes",
+    "dynamic_name": {
+      "imageKey": "name",
+      "width": 312,
+      "height": 64,
+      "x": 356,
+      "y": 790
+    },
+    "embedded_upper_and_nameplate_exact": true
+  },
+  "nameplate_attach": {
+    "ring_bottom_opaque_y": 786,
+    "plate_top_opaque_y": 774,
+    "overlap_px": 12,
+    "order": "nameplate above upper artwork"
+  }
+}

@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GumballZ Live · Chùa Công Đức</title>
+<link rel="stylesheet" href="/shared/theme.css?v=20261029-donate">
+<link rel="stylesheet" href="/chua-overlay/font/font.css">
+<link rel="stylesheet" href="/donate-admin/donate.css?v=20261110-logo">
+<link rel="stylesheet" href="/chua-admin/chua.css?v=20261110-logo">
+<script src="/shared/icon.js"></script>
+<script src="/shared/tim-qua.js?v=20261110"></script>
+<script src="/shared/kho-qua.js?v=20261110-tim"></script>
+<script src="/chua-admin/chua.js?v=20261110-ng" defer></script>
+</head>
+<body>
+<!-- Mục "Chùa Công Đức" (04-11-2026, lần 3 — chủ): trò riêng, tách khỏi Donate. Mốc / danh hiệu / tên chùa lưu trên web
+     (/api/donate/config {congDuc}); bật trò, vị trí khung trên OBS sống trong app (/api/chua). -->
+<main class="donate-page chua-page">
+  <!-- Lần 4 (04-11-2026, chủ): mục con "Trò chơi nâng cấp" của Donate — đầu trang là poster lớn. Mua / chọn bộ Chùa
+       chỉ còn ở Trang Donate (một chỗ); ở đây một dải nhắc dẫn sang. -->
+  <header class="tc-poster cd-dau">
+    <img class="tc-anh" src="/donate-admin/poster-chua.webp" alt="">
+    <div class="tc-chu">
+      <span class="tc-nhan">🎮 Donate · Trò chơi nâng cấp</span>
+      <h1 data-video-huong-dan="tro-choi-nang-cap">Chùa Công Đức</h1>
+      <p>Quà TikTok (1 xu = 1 KC) thành công đức của chùa — có thể cộng thêm donate chuyển khoản. Mỗi món quà là một nghi lễ trên live. Điểm tính theo năm âm lịch, Tết về 0.</p>
+      <div class="readiness" id="readiness">Đang kiểm tra…</div>
+    </div>
+    <!-- 08-11-2026 (chủ): ưu đãi trọn đời có hạn theo tài khoản — đếm ngược tới goi.uuDaiDen (web tính). -->
+    <div class="cd-sale" id="cd-sale" hidden>
+      <div class="cd-sale-chu">
+        <span class="cd-sale-nhan">🔥 ƯU ĐÃI CÓ HẠN</span>
+        <b>Trọn đời chỉ <span id="sale-kc">30</span> KC</b>
+        <small>Giá gốc <s id="sale-goc">989 KC</s> · giảm <span id="sale-giam">97</span>% · chỉ dành cho tài khoản của bạn</small>
+      </div>
+      <div class="cd-sale-dem" aria-label="Thời gian còn lại">
+        <span><b id="sale-ngay">0</b><i>ngày</i></span>
+        <span><b id="sale-gio">00</b><i>giờ</i></span>
+        <span><b id="sale-phut">00</b><i>phút</i></span>
+        <span><b id="sale-giay">00</b><i>giây</i></span>
+      </div>
+      <button class="btn cd-sale-mua" id="sale-mua" type="button">Mua ngay</button>
+    </div>
+  </header>
+  <p class="cd-luu-y">🎮 Trò chơi giải trí trên livestream: công đức là điểm ảo đổi từ KC/xu, không phải quyên góp từ thiện hay hoạt động tôn giáo.</p>
+  <div id="notice" role="status" class="notice" hidden></div>
+  <p class="cd-canh" id="canh-bo" hidden><span id="canh-bo-chu"></span> <a class="btn btn-primary btn-sm" href="/donate-admin/#chon-bo-chua">Chọn bộ Chùa ở Trang Donate →</a></p>
+
+  <!-- Bố cục 07-11-2026 (chủ: "sắp xếp lại cho logic"): CỘT TRÁI = chơi thế nào (theo thứ tự cài đặt: gói → chùa →
+       OBS → quà → công trình → mini game → luật → tình trạng); CỘT PHẢI = trông ra sao trên live (xem trước, cỡ/ẩn từng
+       khung trong một bảng gọn, lưới nút thử, âm lượng). Giữ nguyên mọi id — chua.js không đổi cách tìm phần tử. -->
+  <div class="donate-layout">
+    <div class="donate-form-col">
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">01</span><div><h2>Gói trò chơi</h2><p>Miễn phí 15 ngày, sau đó mua theo ngày, 30 ngày hoặc trọn đời bằng KC. Gồm luôn bộ giao diện Donate Chùa.</p></div></div>
+        <div class="cd-goi">
+          <div class="cd-goi-dau"><span id="goi-nhan" class="cd-nhan"></span><button class="text-button" id="goi-lam-moi" type="button">Kiểm tra lại</button></div>
+          <p id="goi-chu" class="cd-goi-chu">Đang kiểm tra quyền dùng…</p>
+          <button id="goi-dung-thu" class="btn btn-primary cd-dung-thu" type="button" hidden>🎁 Dùng thử miễn phí 15 ngày</button>
+          <div class="cd-goi-ds" id="goi-ds"></div>
+        </div>
+        <div class="dn-bat" id="bat-hop">
+          <label class="dn-tro" title="Bật / tắt trò Chùa Công Đức trên máy này"><input type="checkbox" id="bat-tro"><i></i></label>
+          <div><b id="bat-chu">Trò đang bật</b><small id="bat-phu">Ghi công đức từ quà TikTok và hiện lớp phủ chùa</small></div>
+        </div>
+      </section>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">02</span><div><h2>Chùa của bạn</h2><p>Cách nhận công đức, tên và ảnh hiện trên chùa.</p></div></div>
+        <!-- 06-11-2026 (chủ — TikTok làm khó link chuyển khoản): hai chế độ chơi, lưu trên web (congDuc.cheDo). -->
+        <div class="cd-che-do" id="che-do" role="radiogroup" aria-label="Chế độ chơi">
+          <button type="button" role="radio" data-che-do="qua" aria-checked="false"><b>🎁 Chỉ quà TikTok</b><small>Không cần trang donate hay SePay. Quà tặng trong live thành công đức, có nghi lễ và giọng đọc cảm ơn.</small><i>Dễ nhất</i></button>
+          <button type="button" role="radio" data-che-do="qua-donate" aria-checked="false"><b>🎁 + 💸 Quà + Donate</b><small>Thêm donate chuyển khoản qua trang donate bộ Chùa (cần kết nối SePay).</small></button>
+        </div>
+        <p class="cd-nhac-sepay" id="che-do-sepay" hidden>💡 Chế độ Quà + Donate: trang Donate cần dùng <b>bộ Chùa</b> và <b>kết nối SePay thành công</b> thì tiền chuyển khoản mới tự ghi công đức. <a href="/donate-admin/#sepay-setup" class="btn btn-primary btn-sm">Kết nối SePay →</a></p>
+        <!-- 06-11-2026 (chủ — cá nhân hoá): tên chùa Idol tự đặt (web congDuc.tenChua) + ảnh Idol trên chùa (app). -->
+        <div class="cd-ca-nhan">
+          <div class="cd-anh-xem" id="anh-xem" title="Ảnh hiện trên chùa"><span>🏯</span></div>
+          <div class="cd-ca-nhan-than">
+            <label class="cd-ten-o"><span>Tên chùa</span><input id="ten-chua" maxlength="40" placeholder="Chùa …" autocomplete="off"></label>
+            <div class="cd-anh-chon" id="anh-nguon" role="radiogroup" aria-label="Ảnh trên chùa">
+              <button type="button" role="radio" data-nguon="tu-dong">Ảnh của tôi (Donate / TikTok)</button>
+              <button type="button" role="radio" data-nguon="rieng">Ảnh riêng</button>
+              <button type="button" role="radio" data-nguon="tat">Không ảnh</button>
+            </div>
+            <input type="file" id="anh-tep" accept="image/*" hidden>
+            <p class="hint" id="anh-chu">Ảnh tròn gắn trên chùa ở tiến độ, công trình buổi live và hiệu ứng nâng cấp.</p>
+          </div>
+        </div>
+        <label class="check-row"><input id="tham-gia" type="checkbox" checked> <span>Tham gia <b>Top 50 chùa</b> — hiện trên dải xếp hạng đầu trang donate của mọi Idol</span></label>
+        <span class="tu-luu" id="tu-luu" role="status"></span>
+      </section>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">03</span><div><h2>Đưa lên OBS</h2><p>Một nguồn Browser / Link riêng cho Chùa, cùng cỡ với nguồn Lớp phủ. Bấm <b>Chèn vào OBS</b> là app tự tạo.</p></div></div>
+        <label for="obs-url">URL Chùa Công Đức cho OBS</label>
+        <div class="copy-row"><input id="obs-url" readonly><button id="chep-url" class="btn btn-ghost btn-sm" type="button">Sao chép</button></div>
+        <p class="hint">Dải Top của lớp phủ <b>Donate</b> (bộ Chùa) cũng hiện điểm KC mùa với hoa sen — không cần thêm gì.</p>
+      </section>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">04</span><div><h2>Quà tặng trên live</h2><p>Mỗi món quà TikTok là một nghi lễ; các quà Idol chọn là "Tạo Nghiệp".</p></div></div>
+        <label class="check-row"><input id="nghi-le" type="checkbox" checked> <span><b>Nghi lễ theo quà</b> — dưới 5 xu thắp nhang · 5–99 dâng hoa sen · 100–999 khắc bia công đức · từ 1.000 đại lễ giữa màn</span></label>
+        <label class="cd-chon cd-dong"><span>🔊 Giọng chùa đọc cảm ơn</span><select id="doc-tu">
+          <option value="0">Tắt</option><option value="30">Quà từ 30 xu</option><option value="100">Quà từ 100 xu</option><option value="300">Quà từ 300 xu</option><option value="1000">Quà từ 1.000 xu</option>
+        </select></label>
+        <p class="hint">Giọng càng to quà càng trang nghiêm (chú tiểu nhí → Phật tổ). Từ <b>1.000 xu</b> gọi đích danh người tặng; quà nhỏ hơn đọc câu cảm ơn chung.</p>
+        <div class="cd-nhom">
+          <label class="check-row"><input id="nghiep-bat" type="checkbox" checked> <span><b>😼 Tạo Nghiệp</b> — các quà để <b>phá</b> công trình buổi live (1 xu xây = 1 xu phá)</span></label>
+          <div class="ng-khoi" id="nghiep-khoi">
+            <!-- 10-11-2026 (chủ): chọn HÌNH THỨC trước, rồi chỉ hiện phần của hình thức đó. -->
+            <div class="ng-dong"><span class="ng-nhan">Hình thức</span>
+              <span class="ng-hinh-thuc" id="nghiep-hinh-thuc" role="radiogroup" aria-label="Hình thức Tạo Nghiệp">
+                <button type="button" role="radio" data-ht="qua" aria-checked="true">🎁 Theo quà tặng</button>
+                <button type="button" role="radio" data-ht="muc" aria-checked="false">💰 Theo mức quà</button>
+                <button type="button" role="radio" data-ht="ca-hai" aria-checked="false">Cả hai</button>
+              </span></div>
+            <div class="ng-dong" id="nghiep-dong-qua"><span class="ng-nhan">Quà tặng</span>
+              <div class="ng-qua" id="nghiep-qua-ds"></div>
+              <button id="nghiep-chon" class="btn btn-ghost btn-sm" type="button">🎁 Chọn quà trong kho</button></div>
+            <div class="ng-dong" id="nghiep-dong-muc"><span class="ng-nhan">Mức giá một món</span>
+              <span class="ng-khoang">từ <input id="nghiep-tu" class="input" type="number" min="0" step="1" inputmode="numeric"> đến <input id="nghiep-den" class="input" type="number" min="0" step="1" inputmode="numeric" placeholder="không giới hạn"> xu</span></div>
+          </div>
+          <p class="hint"><span id="nghiep-giai-thich">Tặng đúng một món đã chọn (theo mã quà) là quà phá.</span> Combo càng to phá càng mạnh: 😼 mèo cào (dưới 10 xu) · 🌪️ gió lốc (10–99) · ⚡ sét (100–999) · ☄️ thiên thạch (từ 1.000). Quà Tạo Nghiệp không cộng công đức mùa.</p>
+        </div>
+      </section>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">05</span><div><h2>Công trình buổi live</h2><p>Xu quà của buổi xây dần một ngôi chùa: nền móng 100 · cổng tam quan 500 · chính điện 1.500 · tháp chuông 4.000 · tượng Phật 10.000 · <b>hoàn thiện 25.000 xu</b>.</p></div></div>
+        <div class="cd-ct-dong"><p class="hint" id="ct-trang-thai">Buổi này: chưa có quà.</p><button id="buoi-moi" class="btn btn-ghost btn-sm" type="button">↺ Bắt đầu buổi mới</button></div>
+        <p class="hint">Xong mỗi phần có hiệu ứng ghi công người tặng. Nghỉ quá 3 giờ không có quà là tự sang buổi mới.</p>
+      </section>
+
+      <section class="card dn-card" id="su-phu">
+        <div class="card-heading"><span class="section-number">06</span><div><h2>Sư phụ trên live</h2><p>Phần của Idol: hứa làm gì đó khi cả phòng xây xong mỗi phần chùa — người xem góp quà để Idol phải làm.</p></div></div>
+        <div class="idol-nhom-ten">🙏 Lời hứa theo công trình <small class="hint">— để trống mốc nào thì mốc đó không hứa</small></div>
+        <div class="cd-hua-ds" id="hua-ds"></div>
+        <div class="cd-hua-cho" id="hua-cho" hidden></div>
+        <p class="hint">Nút <b>Đã làm</b> cũng có trên <b>Bảng điều khiển</b> nổi cạnh OBS — bấm được khi đang live.</p>
+      </section>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">07</span><div><h2>Mini game miễn phí</h2><p>Không cần tặng quà — để phòng live vui và đông bình luận (không cộng điểm KC).</p></div></div>
+        <label class="check-row"><input id="xin-xam" type="checkbox" checked> <span>🎋 Bình luận có chữ <b>“xin xăm”</b> (viết liền, không dấu, “xin quẻ”, “rút quẻ” đều được) → rút một quẻ vui giữa màn; đông người thì xếp hàng 7 giây một quẻ, mỗi người 10 phút một lần</span></label>
+        <label class="check-row"><input id="den-hoa" type="checkbox" checked> <span>🪷 <b>Thả đèn hoa đăng</b> khi theo dõi, chia sẻ live, hoặc bình luận <b>“cầu an + điều ước”</b></span></label>
+        <p class="hint">🪵 Thả tim luôn làm mõ gõ "+1 công đức" (chỉnh tiếng / ẩn ở bảng khung bên phải).</p>
+      </section>
+
+      <!-- Luật cố định cho mọi chùa (chỉ xem) — thu gọn mặc định cho đỡ chiếm chỗ. -->
+      <details class="card dn-card cd-luat">
+        <summary class="card-heading"><span class="section-number">08</span><div><h2>Luật chơi cố định</h2><p>Mốc công đức, danh hiệu theo hạng, cấp chùa của mùa — giống nhau ở mọi chùa. Bấm để xem.</p></div></summary>
+        <div class="idol-nhom-ten">💰 Mốc công đức (donate chuyển khoản)</div>
+        <div class="cd-ds" id="cd-muc"></div>
+        <div class="idol-nhom-ten">🏅 Danh hiệu theo hạng (Top 1–7 của mùa)</div>
+        <div class="cd-ds" id="cd-danhHieu"></div>
+        <div class="idol-nhom-ten">🏯 Cấp chùa của mùa (theo KC)</div>
+        <div class="cd-du-an" id="cd-du-an"></div>
+        <p class="hint" id="mua-chu"></p>
+      </details>
+
+      <section class="card dn-card">
+        <div class="card-heading"><span class="section-number">▶</span><div><h2>Tình trạng ghi công đức</h2><p>Quà gom lại gửi máy chủ mỗi 5 giây; mất mạng thì giữ lại, có mạng gửi tiếp — không làm chậm hiệu ứng.</p></div></div>
+        <div class="status-list">
+          <div><span>Quà chờ gửi</span><strong id="st-hang-doi">—</strong></div>
+          <div><span>Gửi lần cuối</span><strong id="st-gui">—</strong></div>
+          <div id="st-bo-hop" hidden><span>Quà đã bỏ</span><strong id="st-bo" class="loi">—</strong></div>
+          <div><span>Xác minh ID TikTok</span><strong id="st-xac-minh">—</strong></div>
+          <div><span>Bảng công đức</span><strong id="st-hoi">—</strong></div>
+          <div><span>Lớp phủ OBS</span><strong id="st-obs">—</strong></div>
+        </div>
+        <div class="controls"><button id="dong-bo" class="btn btn-ghost btn-sm" type="button">Kiểm tra lại</button></div>
+        <!-- 04-11-2026 khuya (chủ): thí chủ khai ID TikTok nhưng chưa bình luận mã → Idol đối chiếu rồi bấm Gộp. -->
+        <div class="cd-cho" id="cd-cho" hidden>
+          <div class="idol-nhom-ten">🔗 Chờ xác minh ID TikTok <button class="text-button" id="cho-lam-moi" type="button">Tải lại</button></div>
+          <p class="hint">Thí chủ đã khai ID TikTok nhưng chưa bình luận mã xác minh trong live. Thấy đúng người (cùng tên với người tặng quà) thì bấm <b>Gộp</b> — điểm quà xu của ID đó cộng vào tài khoản thí chủ.</p>
+          <div id="cho-ds" class="cd-cho-ds"></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="donate-preview-col" aria-label="Xem trước lớp phủ chùa trên live">
+      <!-- 04-11-2026 (chủ): dùng CHUNG khung với Trang Donate — hai chế độ xem như bên đó; "Idol thấy" gộp lớp phủ
+           donate (dải Top + khung cảm ơn) và lớp phủ Chùa, kéo dời được cả hai (public/shared/khung-gop.js). -->
+      <div class="view-switch" id="view-switch" role="tablist" aria-label="Chế độ xem trước">
+        <button type="button" role="tab" data-view="viewer" aria-selected="false">📱 Người xem thấy</button>
+        <button type="button" role="tab" data-view="idol" aria-selected="true">🎥 Idol thấy</button>
+      </div>
+      <div id="view-viewer" hidden>
+        <div class="preview-head"><strong>Người xem sẽ thấy (bộ Chùa)</strong><button type="button" class="tai-lai-khung" id="tai-lai-khung" title="Tải lại khung xem trước">↻</button></div>
+        <div class="phone">
+          <iframe id="page-preview" title="Xem trước trang donate bộ Chùa"></iframe>
+          <div class="phone-offline" id="preview-offline" hidden>Chưa tải được khung xem trước.<br>Kiểm tra mạng rồi bấm ↻.</div>
+        </div>
+        <p class="hint">Sửa tên, ảnh, mức tiền… ở <a href="/donate-admin/">Trang Donate</a> — khung này hiện đúng cấu hình đã lưu.</p>
+      </div>
+      <div id="view-idol">
+      <!-- 10-11-2026 (chủ): khung xem trước ĐỨNG YÊN (.cd-xem), phần chỉnh cuộn riêng (.cd-dieu-khien) — chỉnh cỡ / thử
+           hiệu ứng lúc nào cũng thấy khung bên cạnh; cột phải không còn trôi theo trang. -->
+      <div class="cd-xem">
+      <div class="preview-head">
+        <strong>Idol thấy trên live</strong>
+        <span class="idol-ratio" id="idol-ratio" role="radiogroup" aria-label="Khung hình">
+          <button type="button" data-ratio="doc" aria-checked="true" role="radio">Dọc 9:16</button>
+          <button type="button" data-ratio="ngang" aria-checked="false" role="radio">Ngang 16:9</button>
+        </span>
+      </div>
+      <div class="idol-stage doc" id="idol-stage">
+        <div class="idol-clip"><iframe id="chua-live" title="Lớp phủ Chùa Công Đức (xem trước)" tabindex="-1"></iframe></div>
+        <div class="idol-handle" id="h-bang" tabindex="0" aria-label="Bảng công đức — kéo để di chuyển">
+          <span class="idol-tip">Bảng công đức · kéo để dời</span><i class="card-scale" data-co="1" title="Kéo để đổi cỡ"></i>
+        </div>
+        <div class="idol-handle" id="h-tienDo" tabindex="0" aria-label="Tiến độ chùa — kéo để di chuyển">
+          <span class="idol-tip">Tiến độ chùa · kéo để dời</span><i class="card-scale" data-co="1" title="Kéo để đổi cỡ"></i>
+        </div>
+        <div class="idol-handle" id="h-moGo" tabindex="0" aria-label="Mõ gõ theo thả tim — kéo để di chuyển">
+          <span class="idol-tip">Mõ thả tim · kéo để dời</span><i class="card-scale" data-co="1" title="Kéo để đổi cỡ"></i>
+        </div>
+        <div class="idol-handle" id="h-ho" tabindex="0" aria-label="Hồ sen thả đèn hoa đăng — kéo để di chuyển">
+          <span class="idol-tip">Hồ sen thả đèn · kéo lên / xuống</span><i class="card-scale" data-co="1" title="Kéo để đổi cỡ"></i>
+        </div>
+        <div class="idol-handle" id="h-congTrinh" tabindex="0" aria-label="Công trình buổi live — kéo để di chuyển">
+          <span class="idol-tip">Công trình buổi live · kéo để dời</span><i class="card-scale" data-co="1" title="Kéo để đổi cỡ"></i>
+        </div>
+        <div class="idol-handle" id="h-top50" tabindex="0" aria-label="Thanh Top 50 chùa — kéo để di chuyển">
+          <span class="idol-tip">Top 50 chùa · kéo để dời · góc phải để kéo dài / ngắn</span><i class="card-scale" data-co="1" title="Kéo để đổi bề ngang"></i>
+        </div>
+      </div>
+      <p class="hint" id="xem-truoc-chu">Chỉ lớp phủ Chùa (dải Top và khung cảm ơn của Donate chỉnh ở Trang Donate). Kéo các khung để dời. Số thật khi máy chủ đã có; chưa có thì hiện dữ liệu mẫu.</p>
+      </div>
+      <div class="cd-dieu-khien">
+
+      <div class="idol-nhom-ten">🎛️ Các khung trên live <small>kéo trong khung xem trước để dời</small></div>
+      <div class="kh-bang">
+        <div class="kh-dong"><span class="kh-ten" title="Bảng công đức">📜 Bảng</span><input type="range" id="co-bang" min="40" max="200" step="5" value="100" aria-label="Cỡ bảng công đức"><output id="co-bang-so">100%</output><label class="kh-an"><input id="an-bang" type="checkbox"> Ẩn</label></div>
+        <label class="kh-phu cd-chon"><span>Bảng hiện</span><select id="noi-dung-bang">
+          <option value="tim">Top gõ mõ — tap tay (1 tim = 1 công đức)</option>
+          <option value="cong-duc">Top công đức (quà tặng)</option>
+          <option value="tu-dong">Tự động (chỉ quà → Top công đức · có donate → Top gõ mõ)</option>
+          <option value="xen">Luân phiên cả hai (12 giây)</option>
+        </select></label>
+        <div class="kh-dong"><span class="kh-ten" title="Tiến độ chùa">🏯 Tiến độ</span><input type="range" id="co-tienDo" min="40" max="200" step="5" value="100" aria-label="Cỡ tiến độ chùa"><output id="co-tienDo-so">100%</output><label class="kh-an"><input id="an-tienDo" type="checkbox"> Ẩn</label></div>
+        <div class="kh-dong"><span class="kh-ten" title="Công trình buổi live">🏗️ Công trình</span><input type="range" id="co-congTrinh" min="40" max="200" step="5" value="100" aria-label="Cỡ công trình buổi live"><output id="co-congTrinh-so">100%</output><label class="kh-an"><input id="an-congTrinh" type="checkbox"> Ẩn</label></div>
+        <div class="kh-dong"><span class="kh-ten" title="Mõ gõ khi thả tim">🪵 Mõ</span><input type="range" id="co-moGo" min="40" max="200" step="5" value="100" aria-label="Cỡ mõ"><output id="co-moGo-so">100%</output><label class="kh-an"><input id="an-moGo" type="checkbox"> Ẩn</label></div>
+        <label class="kh-phu check-row"><input id="tieng-moGo" type="checkbox" checked> Có tiếng gõ mõ khi thả tim</label>
+        <div class="kh-dong"><span class="kh-ten" title="Hồ sen thả đèn hoa đăng">🪷 Đèn hoa đăng</span><input type="range" id="co-ho" min="40" max="200" step="5" value="100" aria-label="Cỡ đèn hoa đăng"><output id="co-ho-so">100%</output><label class="kh-an"><input id="an-ho" type="checkbox"> Ẩn</label></div>
+        <div class="kh-dong"><span class="kh-ten" title="Thanh chạy Top 50 chùa của mùa (ảnh đại diện trang donate, Top 1–3 nổi bật)">🏆 Top 50 chùa</span><input type="range" id="co-top50" min="40" max="200" step="5" value="100" aria-label="Cỡ chữ thanh Top 50 chùa"><output id="co-top50-so">100%</output><label class="kh-an"><input id="an-top50" type="checkbox"> Ẩn</label></div>
+        <div class="kh-dong kh-phu"><span class="kh-ten" title="Bề ngang thanh Top 50 chùa so với màn hình">↔ Bề ngang</span><input type="range" id="rong-top50" min="30" max="100" step="1" value="80" aria-label="Bề ngang thanh Top 50 chùa"><output id="rong-top50-so">80%</output><span></span></div>
+        <p class="hint" id="top50-chu" hidden></p>
+      </div>
+
+      <div class="idol-nhom-ten">✨ Hiệu ứng trên live <small>bấm tên để thử · kéo thanh để đổi cỡ riêng từng hiệu ứng</small></div>
+      <div class="kh-bang hu-bang-co">
+        <div class="kh-dong hu-co"><button id="thu-nghi-le" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Đại lễ khi tặng quà lớn (thẻ nhỏ thắp nhang / dâng hoa đi theo cỡ Mõ)">🙏 Dâng quà</button><input type="range" id="co-hu-nghi-le" data-hu="nghi-le" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Dâng quà"><output id="co-hu-nghi-le-so">100%</output><button class="hu-md" type="button" data-hu-md="nghi-le" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-danh-hieu" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Thăng chức — cuộn sắc phong">🎉 Lên danh hiệu</button><input type="range" id="co-hu-danh-hieu" data-hu="danh-hieu" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Lên danh hiệu"><output id="co-hu-danh-hieu-so">100%</output><button class="hu-md" type="button" data-hu-md="danh-hieu" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-nang-cap" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Chùa lên cấp mới của mùa">🏯 Nâng cấp chùa</button><input type="range" id="co-hu-nang-cap" data-hu="nang-cap" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Nâng cấp chùa"><output id="co-hu-nang-cap-so">100%</output><button class="hu-md" type="button" data-hu-md="nang-cap" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-cong-trinh" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Xong một phần công trình buổi live (cả lời hứa / đã làm)">🏗️ Xong công trình</button><input type="range" id="co-hu-cong-trinh" data-hu="cong-trinh" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Xong công trình"><output id="co-hu-cong-trinh-so">100%</output><button class="hu-md" type="button" data-hu-md="cong-trinh" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-tao-nghiep" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Phá công trình — bậc lớn giữa màn">😼 Tạo Nghiệp</button><input type="range" id="co-hu-tao-nghiep" data-hu="tao-nghiep" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Tạo Nghiệp"><output id="co-hu-tao-nghiep-so">100%</output><button class="hu-md" type="button" data-hu-md="tao-nghiep" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-xin-xam" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Ống xăm + quẻ">🎋 Xin xăm</button><input type="range" id="co-hu-xin-xam" data-hu="xin-xam" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Xin xăm"><output id="co-hu-xin-xam-so">100%</output><button class="hu-md" type="button" data-hu-md="xin-xam" title="Về cỡ gốc 100%">↺</button></div>
+        <div class="kh-dong hu-co"><button id="thu-combo-mo" class="btn btn-ghost btn-sm hu-thu" type="button" title="Thử: Thẻ combo cạnh mõ">🔥 Combo gõ mõ</button><input type="range" id="co-hu-combo-mo" data-hu="combo-mo" min="40" max="160" step="5" value="100" aria-label="Cỡ hiệu ứng Combo gõ mõ"><output id="co-hu-combo-mo-so">100%</output><button class="hu-md" type="button" data-hu-md="combo-mo" title="Về cỡ gốc 100%">↺</button></div>
+      </div>
+      <div class="cd-thu cd-thu-luoi cd-thu-nho">
+        <button id="thu-loi-hua" class="btn btn-ghost btn-sm" type="button">🙏 Lời hứa</button>
+        <button id="thu-den" class="btn btn-ghost btn-sm" type="button">🪷 Thả đèn</button>
+        <button id="thu-go-mo" class="btn btn-ghost btn-sm" type="button">🪵 Gõ mõ</button>
+      </div>
+      <p class="hint">Bấm tên: thử ở đây và nguồn OBS, không đổi điểm thật. Kéo thanh cỡ: tự lưu khi thả tay và chạy thử CHỈ trong khung xem trước.</p>
+
+      <div class="idol-nhom-ten">🔊 Âm lượng trên OBS <small>100% là mức gốc · tự lưu khi thả tay</small></div>
+      <div class="ticker-size">
+        <label for="am-hieuUng">Chuông / mõ hiệu ứng</label><input type="range" id="am-hieuUng" min="0" max="200" step="5" value="100"><output id="am-hieuUng-so">100%</output>
+        <label for="am-mo">Tiếng gõ mõ thả tim</label><input type="range" id="am-mo" min="0" max="200" step="5" value="100"><output id="am-mo-so">100%</output>
+        <label for="am-giong">Giọng đọc cảm ơn quà</label><input type="range" id="am-giong" min="0" max="200" step="5" value="100"><output id="am-giong-so">100%</output>
+      </div>
+      </div>
+      </div>
+    </aside>
+  </div>
+</main>
+<script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+<script src="/shared/video-huong-dan.js?v=5"></script>
+</body>
+</html>

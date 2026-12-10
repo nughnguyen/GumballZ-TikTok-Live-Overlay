@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTS FX Studio</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="stylesheet" href="studio.css">
+<!-- Thiết kế hiệu ứng video User (video-user/*, tiền tố lớp vu-) -->
+<link rel="stylesheet" href="video-user/phong/phong.css">
+<link rel="stylesheet" href="video-user/vu-chung.css">
+<link rel="stylesheet" href="video-user/vu-danh-sach.css">
+<link rel="stylesheet" href="video-user/vu-tao-moi.css">
+<link rel="stylesheet" href="video-user/vu-du-an.css">
+<link rel="stylesheet" href="video-user/vu-sua.css">
+<link rel="stylesheet" href="video-user/vu-sua-bo-cuc.css">
+<link rel="stylesheet" href="video-user/vu-xem-tron.css">
+<link rel="stylesheet" href="video-user/vu-sua-nhac.css">
+</head>
+<body class="che-do-don-gian">
+<header id="thanh-tren">
+  <div class="logo" title="Về trang chủ">HTS <b>FX</b> Studio</div>
+  <button id="nut-trang-chu" class="phu" title="Về Cửa hàng hiệu ứng">← Cửa hàng</button>
+  <div class="bo-dang-mo">
+    <input id="ten-bo" spellcheck="false" title="Tên hiệu ứng">
+    <span id="trang-thai-luu" class="nhan-nho">Đã lưu</span>
+  </div>
+  <div class="phai">
+    <label class="ngang nho cong-tac" title="Hiện đủ mốc, toạ độ, tab OBS, kho món đồ, cách kích hoạt khác"><input type="checkbox" id="cong-tac-chuyen-gia"> <span class="chu-dai">Chế độ chuyên gia</span><span class="chu-ngan">Chuyên gia</span></label>
+    <span class="tn-cho" data-tn-cho></span>
+    <button id="tk-nut" class="phu" hidden>Đăng nhập</button>
+    <span id="chi-phi" class="nhan-nho chi-chuyen-gia" title="Tiền AI đã tiêu hôm nay (ước tính theo token)">AI hôm nay: 0 KC</span>
+    <span id="obs-nhan" class="nhan">OBS: …</span>
+    <button id="hoan-tac" class="phu" title="Hoàn tác (Ctrl/⌘ + Z)">↶</button>
+    <button id="lam-lai" class="phu" title="Làm lại (Ctrl/⌘ + Shift + Z)">↷</button>
+    <button id="nut-luu" class="phu" title="Ctrl/⌘ + S">Lưu</button>
+    <button id="nut-obs-chay">▶ Chạy trên OBS</button>
+    <button id="nut-obs-dung" class="phu" title="Tắt hiệu ứng đang chạy, trả camera về như cũ">■ Dừng hiệu ứng</button>
+    <button id="nut-chay-ngam" class="phu" hidden title="Lúc live: đóng cửa sổ cho nhẹ máy, hiệu ứng vẫn chạy trên OBS. Mở lại bằng biểu tượng FX dưới khay.">🌙 Chạy ngầm</button>
+  </div>
+</header>
+
+<div id="bo-cuc">
+  <!-- ===== Bên trái: tab ===== -->
+  <aside id="ben-trai" class="khung-ben">
+    <nav class="tabs">
+      <button data-tab="ai" class="dang">✨ Trợ lý AI</button>
+      <button data-tab="co-san">🧰 Thêm nhanh</button>
+      <button data-tab="tao-hinh">🎨 Vẽ hình</button>
+      <button data-tab="thu-vien" class="chi-chuyen-gia">🖼 Món đồ</button>
+      <button data-tab="bo">📦 Hiệu ứng</button>
+      <button data-tab="cua-hang" class="chi-chuyen-gia" title="Mua hiệu ứng của người khác bằng KC, tải về dùng ngay">🛒 Cửa hàng</button>
+      <button data-tab="obs" class="chi-chuyen-gia">🎥 OBS</button>
+    </nav>
+
+    <section data-tab="ai" class="tab dang">
+      <div id="ai-chua-khoa" class="canh-bao-hop" hidden></div>
+      <div id="ai-chinh" class="buoc ai-chinh">
+        <div class="buoc-so">✎</div>
+        <div class="buoc-noi-dung">
+          <h3>Nhờ AI sửa hiệu ứng đang mở <span class="phu-de" id="ai-chinh-ten"></span></h3>
+          <textarea id="ai-chinh-yeu-cau" rows="3" placeholder="Ví dụ: cho vụ nổ to hơn, idol bay xa lâu hơn 1 giây rồi mới lóe sao, thêm tiếng boing lúc rơi xuống"></textarea>
+          <div id="goi-y-chinh" class="chips"></div>
+          <button id="ai-chinh-nut" class="rong">✎ AI sửa hiệu ứng</button>
+          <div id="ai-chinh-kq" hidden></div>
+        </div>
+      </div>
+      <div class="buoc">
+        <div class="buoc-so">1</div>
+        <div class="buoc-noi-dung">
+          <h3>Ý tưởng mới <span class="phu-de">tạo hiệu ứng mới</span></h3>
+          <textarea id="y-tuong" rows="4" placeholder="Ví dụ: Khi một chiếc dép bay tới màn hình thì má idol bị sưng lên rồi xẹp lại"></textarea>
+          <div id="goi-y-y-tuong" class="chips"></div>
+          <button id="ai-phan-tich" class="rong">✨ AI nghĩ hiệu ứng</button>
+        </div>
+      </div>
+      <div id="ai-kich-ban" class="buoc" hidden>
+        <div class="buoc-so">2</div>
+        <div class="buoc-noi-dung">
+          <h3>AI đề xuất thế này</h3>
+          <div id="kb-noi-dung"></div>
+          <div class="hang">
+            <button id="kb-dung">Dùng đề xuất này</button>
+            <button id="kb-bo" class="phu">Bỏ</button>
+          </div>
+        </div>
+      </div>
+      <div id="ai-duyet-hinh" class="buoc">
+        <div class="buoc-so">3</div>
+        <div class="buoc-noi-dung">
+          <h3>Vẽ hình &amp; chọn hình</h3>
+          <div id="ds-tao-hinh"><p class="mo nho">Chưa có món đồ nào cần vẽ.</p></div>
+        </div>
+      </div>
+      <div class="buoc">
+        <div class="buoc-so">4</div>
+        <div class="buoc-noi-dung">
+          <h3>Chỉnh lúc xuất hiện &amp; chạy thử</h3>
+          <p class="mo nho">Kéo mốc ◆ để đổi lúc xuất hiện, kéo món đồ để đổi chỗ. Bấm <b>▶ Chạy trên OBS</b> để xem thật.</p>
+          <button id="nut-duyet" class="rong phu">✔ Xong, dùng hiệu ứng này</button>
+          <button id="nut-gan-qua-ai" class="rong phu" title="Chọn quà TikTok nào thì chạy hiệu ứng này">🎁 Gắn vào quà TikTok</button>
+        </div>
+      </div>
+    </section>
+
+    <section data-tab="co-san" class="tab"><div id="ds-co-san"></div></section>
+
+    <section data-tab="tao-hinh" class="tab">
+      <div id="th-chua-khoa" class="canh-bao-hop" hidden>Chưa bật vẽ hình AI trên máy này — công cụ vẽ hình tạm tắt.</div>
+      <h3>Loại hình</h3>
+      <div id="th-loai" class="nut-nhom">
+        <button data-v="element" class="dang" title="Một vật thể, nền trong suốt — bay trên màn hình">🧩 Món đồ</button>
+        <button data-v="khung" title="Phủ toàn màn hình, phần giữa trong suốt — vẫn thấy idol">🖼 Khung phủ</button>
+        <button data-v="nen" title="Ảnh nền đặc toàn màn hình — che camera, dùng cho cảnh chuyển ngắn">🌄 Ảnh nền</button>
+      </div>
+      <h3>Tỉ lệ</h3>
+      <div id="th-ti-le" class="nut-nhom">
+        <button data-v="1:1" class="dang">Vuông</button><button data-v="2:3">Dọc 2:3</button><button data-v="3:2">Ngang 3:2</button>
+      </div>
+      <h3>Mô tả</h3>
+      <textarea id="th-mo-ta" rows="4" placeholder="Tả hình muốn vẽ — tiếng Việt hay tiếng Anh đều được"></textarea>
+      <div id="th-goi-y" class="chips"></div>
+      <h3>Ảnh tham chiếu <span class="phu-de">không bắt buộc · tối đa 4 · bấm để chọn</span></h3>
+      <div id="th-tham-chieu" class="luoi-nho"></div>
+      <div class="hang">
+        <select id="th-chat-luong"></select>
+        <select id="th-so-luong" style="max-width:64px"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+      </div>
+      <button id="th-ve" class="rong">🎨 Vẽ</button>
+      <h3>Kho hình đã vẽ <span class="phu-de">rê chuột để dùng</span></h3>
+      <div id="th-kho" class="luoi-anh"></div>
+    </section>
+
+    <section data-tab="thu-vien" class="tab">
+      <div class="hang">
+        <label class="nut-tai phu">⬆ Tải ảnh / âm thanh<input type="file" id="tai-anh" multiple accept="image/png,image/webp,image/gif,image/svg+xml,image/jpeg,audio/*" hidden></label>
+        <button id="them-element" class="phu">+ Món đồ trống</button>
+      </div>
+      <p class="mo nho">Hoặc <b>kéo thả</b> tệp từ máy, hình từ trang web, hay dán <b>⌘V / Ctrl+V</b>. Thả lên khung hình = đặt đúng chỗ đó; thả xuống dòng thời gian = chèn đúng giây đó.</p>
+      <div id="ds-element" class="luoi-element"></div>
+    </section>
+
+    <section data-tab="bo" class="tab">
+      <button id="bo-moi" class="rong phu">+ Hiệu ứng trống</button>
+      <div class="hang">
+        <button id="bo-xuat" class="phu" style="flex:1" title="Đóng gói hiệu ứng đang mở thành một tệp .htsfx để tặng / giao">⬇ Xuất ra tệp</button>
+        <label class="nut-tai phu" style="flex:1;text-align:center" title="Mở hiệu ứng người khác gửi">⬆ Mở tệp hiệu ứng (.htsfx)<input type="file" id="bo-nhap" accept=".htsfx" hidden></label>
+      </div>
+      <p class="mo nho">Kéo thả tệp <b>.htsfx</b> vào cửa sổ cũng mở được.</p>
+      <button id="bo-dang-ban" class="rong" title="Gửi hiệu ứng đang mở lên cửa hàng HTS để người khác mua bằng KC — bạn nhận 50% mỗi lượt mua">🏷 Bán hiệu ứng này</button>
+      <div id="ds-bo" class="ds-bo"></div>
+      <h3>Hiệu ứng tôi đang bán</h3>
+      <div id="ch-cua-toi" class="ch-cua-toi"><p class="mo nho">Mở mục này để xem hiệu ứng bạn đang bán.</p></div>
+    </section>
+
+    <section data-tab="cua-hang" class="tab">
+      <form id="ch-tim" class="hang">
+        <input id="ch-q" placeholder="Tìm hiệu ứng…" maxlength="80" style="flex:1">
+        <button class="phu">Tìm</button>
+        <button type="button" id="ch-lam-moi" class="icon" title="Tải lại cửa hàng">↻</button>
+      </form>
+      <p id="ch-vi" class="mo nho"></p>
+      <div id="ch-ds" class="ch-ds"></div>
+      <button id="ch-them" class="rong phu" hidden>Xem thêm</button>
+    </section>
+
+    <section data-tab="obs" class="tab">
+      <h3>Cài đặt OBS</h3>
+      <div id="cai-obs" class="cai-obs"><p class="mo nho">Đang kiểm tra OBS…</p></div>
+      <h3>Kết nối</h3>
+      <label>Địa chỉ kết nối OBS (WebSocket) <input id="obs-url" placeholder="ws://127.0.0.1:4455"></label>
+      <label>Mật khẩu <input id="obs-mk" type="password" autocomplete="off"></label>
+      <button id="obs-luu" class="rong">Lưu &amp; nối lại</button>
+      <p class="mo nho">Thường không cần điền tay — bấm <b>⚡ Tự kết nối OBS</b> ở trên. Điền tay: OBS → <b>Tools → WebSocket Server Settings</b> → <i>Show Connect Info</i>.</p>
+      <p id="obs-loi" class="loi"></p>
+      <h3>Camera của bạn trong OBS</h3>
+      <div class="hang"><select id="nguon"><option value="">— chọn nguồn —</option></select><button id="lam-moi" class="phu" title="Đọc lại danh sách">↻</button></div>
+      <p id="plugin" class="nho"></p>
+      <button id="chen" class="rong phu">Đưa lớp hiệu ứng vào OBS</button>
+      <button id="chen-lop-sau" class="rong phu" title="Nguồn trình duyệt nằm NGAY DƯỚI camera — để vẽ bối cảnh phía sau người">Đưa lớp nền phía sau người vào OBS (dưới camera)</button>
+      <p id="plugin-tach" class="nho"></p>
+      <button id="chen-mat-mau" class="rong phu" title="Chưa cắm camera: chèn khuôn mặt mẫu vào OBS làm camera idol để thử">Chưa có camera? Chèn mặt mẫu để thử</button>
+      <p class="mo nho">Đường link lớp hiệu ứng: <code id="url-fx"></code></p>
+      <button id="chup" class="rong phu" title="Chỉ lấy hình nguồn camera idol (không dính widget khác), đặt đúng chỗ như trong OBS. Chọn nguồn camera là tự lấy.">📷 Lấy lại hình camera từ OBS</button>
+    </section>
+  </aside>
+
+  <!-- ===== Giữa: xem trước ===== -->
+  <main id="giua">
+    <div id="san-xem">
+      <div id="khung-xem">
+        <canvas id="cv-sau"></canvas>
+        <canvas id="cv-nen"></canvas>
+        <canvas id="cv-tren"></canvas>
+      </div>
+    </div>
+    <div id="dieu-khien">
+      <button id="ve-dau" class="icon" title="Về đầu (Home)">⏮</button>
+      <button id="phat" class="icon to" title="Phát / dừng (Space)">▶</button>
+      <span id="thoi-gian">0:00.00 / 0:00.00</span>
+      <label class="ngang nho"><input type="checkbox" id="lap" checked> Lặp</label>
+      <span class="gian"></span>
+      <label class="ngang nho" title="Khung xem trước lấy hình camera từ OBS liên tục để thấy idol chuyển động. Tự thưa lại khi OBS đang live."><input type="checkbox" id="truc-tiep" checked> OBS trực tiếp</label>
+      <span id="nhan-truc-tiep" class="nho"></span>
+      <label class="ngang nho chi-chuyen-gia"><input type="checkbox" id="hien-diem" checked> Hiện vị trí trên mặt</label>
+    </div>
+  </main>
+
+  <!-- ===== Phải: thuộc tính ===== -->
+  <aside id="ben-phai" class="khung-ben">
+    <div id="cot-chinh-nhanh" class="chi-don-gian"></div>
+    <div id="thuoc-tinh"></div>
+  </aside>
+
+  <!-- ===== Dưới: dòng thời gian ===== -->
+  <section id="dong-tg">
+    <div id="cn-bang-khoa" class="chi-chuyen-gia" hidden></div>
+    <div id="dtg-cong-cu">
+      <button id="them-track-el" class="phu nho">+ Món đồ</button>
+      <button id="them-track-sk" class="phu nho">+ Âm thanh &amp; sự kiện</button>
+      <button id="them-track-ft" class="phu nho chi-chuyen-gia">+ Bộ lọc camera</button>
+      <button id="them-track-cam" class="phu nho chi-chuyen-gia" title="Dời / phóng / xoay camera">+ Chuyển động camera</button>
+      <button id="them-kf" class="phu nho chi-chuyen-gia" title="Thêm mốc ở chỗ đang xem (K)">◆ Thêm mốc</button>
+      <span class="gian"></span>
+      <label class="ngang nho chi-chuyen-gia" title="Phóng to / thu nhỏ dòng thời gian">🔍 <input type="range" id="zoom" min="60" max="600" value="180"></label>
+    </div>
+    <div id="dtg-than">
+      <div id="dtg-nhan"></div>
+      <div id="dtg-cuon">
+        <div id="dtg-noi">
+          <canvas id="thuoc"></canvas>
+          <div id="dtg-lan"></div>
+          <div id="dau-phat"><div class="nam"></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="thong-bao"></div>
+
+<!-- Trang Cửa hàng (phủ kín cửa sổ, z 41), màn chọn tính năng (z 42), màn video User (z 43)
+     và màn thiết lập lần đầu (che toàn màn, z 45) -->
+<div id="trang-chu" hidden></div>
+<div id="chon-tinh-nang" hidden></div>
+<div id="video-user" hidden></div>
+<div id="thiet-lap-lan-dau" hidden></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/noi-suy.js"></script>
+<script src="/shared/mat-mau.js"></script>
+<script src="/shared/mau-filter.js"></script>
+<script src="/shared/chinh-nhanh.js"></script>
+<script src="/shared/am-tong-hop.js"></script>
+<script src="/shared/ve-lop-phu.js"></script>
+<script src="chung.js"></script>
+<script src="che-do.js"></script>
+<script src="tai-khoan.js"></script>
+<script src="xem-truoc.js"></script>
+<script src="dong-thoi-gian.js"></script>
+<script src="thuoc-tinh.js"></script>
+<script src="tro-ly-ai.js"></script>
+<script src="tao-hinh.js"></script>
+<script src="gumballz-bridge.js"></script>
+<script src="studio.js"></script>
+<script src="chinh-nhanh-ui.js"></script>
+<script src="quay-bia.js"></script>
+<script src="thiet-lap-lan-dau.js"></script>
+<script src="trang-chu.js"></script>
+<script src="keo-tha.js"></script>
+<script src="co-san.js"></script>
+<script src="cua-hang.js"></script>
+<script src="gan-qua.js"></script>
+<script src="mua-3-buoc.js"></script>
+<!-- video User: vendor/studio-ve.js KHÔNG nạp sẵn — FX.vu.napVe() nạp lười khi mở trình sửa -->
+<script src="video-user/vu-chung.js"></script>
+<script src="video-user/vu-danh-sach.js"></script>
+<script src="video-user/vu-tao-moi.js"></script>
+<script src="video-user/vu-du-an.js"></script>
+<script src="video-user/vu-sua.js"></script>
+<script src="video-user/vu-sua-xem.js"></script>
+<script src="video-user/vu-sua-thu-vien.js"></script>
+<script src="video-user/vu-sua-thuoc-tinh.js"></script>
+<script src="video-user/vu-sua-bo-cuc.js"></script>
+<script src="video-user/vu-sua-dong-thoi-gian.js"></script>
+<script src="video-user/vu-xuat.js"></script>
+<!-- Đợt 3: hình tên ghép khung · xem trọn video · âm thanh AI · thêm + cắt nhạc -->
+<script src="video-user/vu-hinh-ten.js"></script>
+<script src="video-user/vu-xem-tron.js"></script>
+<script src="video-user/vu-am-thanh-ai.js"></script>
+<script src="video-user/vu-sua-nhac.js"></script>
+<script src="video-user/vu-cao-trao.js"></script>
+<script src="video-user/vu-chon-nhac.js"></script>
+<!-- cuối cùng: định nghĩa lại FX.sauKhoiDong -->
+<script src="chon-tinh-nang.js"></script>
+<script src="cap-nhat.js"></script>
+</body>
+</html>

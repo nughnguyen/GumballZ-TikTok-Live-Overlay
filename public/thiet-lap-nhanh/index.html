@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GumballZ Live · Thiết lập nhanh</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <link rel="stylesheet" href="/thiet-lap-nhanh/thiet-lap-nhanh.css?v=20261127" />
+  <script src="/shared/icon.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="h-full min-h-full">
+  <!-- Thiết lập nhanh (23-11-2026, chủ): MỘT nút cài một lượt mọi thứ miễn phí để khách mới dùng được ngay.
+       Máy chủ: POST /api/cloud/thiet-lap-nhanh (server/thiet-lap-nhanh.js) + /api/tro-choi {mau} + /api/obs/chen. -->
+  <main id="tln">
+    <div class="tln-trang">
+      <header class="tln-dau">
+        <div class="tln-bt">⚡</div>
+        <div>
+          <h1>Thiết lập nhanh</h1>
+          <p class="mo">Một nút — app tự cài hết những thứ <b>miễn phí</b> có sẵn để bạn lên live dùng được ngay. Bấm lại lúc nào cũng được: cái đã có sẽ được giữ nguyên.</p>
+        </div>
+      </header>
+
+      <!-- 27-11-2026 (chủ): máy đã có cài đặt → báo rõ, chỉ cài phần còn thiếu, không đụng luật / trò chơi / OBS đang có. -->
+      <section class="tln-the tln-canh-bao" id="tln-da-co" hidden></section>
+
+      <section class="tln-the">
+        <ol class="tln-ds" id="tln-ds">
+          <li data-buoc="hieu-ung"><i>1</i><div><b>Hiệu ứng quà miễn phí theo mốc xu</b>
+            <span class="mo">Tải các hiệu ứng 0đ trong Cửa hàng và gắn sẵn theo giá quà:</span>
+            <span class="tln-moc"><em>1–4 xu</em><em>5–9 xu</em><em>10–19 xu</em><em>20–29 xu</em><em>30–98 xu</em><em>99+ xu</em></span></div><s></s></li>
+          <li data-buoc="am-thanh"><i>2</i><div><b>10 âm thanh cho Stream Deck</b>
+            <span class="mo">👏 Vỗ tay · 🤣 Cười rần rần · 😮 Wow · 🥁 Ba-dum-tss · ✅ Ting ting · ❌ Sai rồi · 🥁 Trống dồn · 😗 Huýt sáo · 💥 Bùm · 🦗 Dế kêu</span></div><s></s></li>
+          <li data-buoc="tim-doi"><i>3</i><div><b>Hiệu ứng vào phòng cho Tim đội</b>
+            <span class="mo">Tải bộ 10 Video User miễn phí, tạo sẵn luật “Tim đội”. Chạy khi có gói <b>Tính năng nâng cao</b> (hoặc đang dùng thử).</span></div><s></s></li>
+          <li data-buoc="tro-choi"><i>4</i><div><b>Trò chơi đếm giờ “Nhốt tù”</b>
+            <span class="mo">Quà nhốt idol vào tù, quà khác bảo lãnh trừ giờ. Cảnh tù do <b>GumballZ Studio</b> dựng trong OBS (mở Studio + OBS trước để có cảnh).</span></div><s></s></li>
+          <li data-buoc="obs"><i>5</i><div><b>Đưa lên OBS</b>
+            <span class="mo">Tự chèn lớp hiệu ứng quà, lớp vào phòng và đồng hồ trò chơi vào cảnh đang phát (cần OBS đang mở và đã nối).</span></div><s></s></li>
+        </ol>
+        <div class="tln-nut"><button id="tln-cai" type="button">⚡ Cài tất cả</button><span id="tln-chu" class="mo"></span></div>
+      </section>
+
+      <section class="tln-the" id="tln-kq" hidden></section>
+    </div>
+  </main>
+  <script src="/thiet-lap-nhanh/thiet-lap-nhanh.js?v=20261127"></script>
+  <script src="/shared/sidebar.js?v=20261127-tln"></script>
+</body>
+</html>

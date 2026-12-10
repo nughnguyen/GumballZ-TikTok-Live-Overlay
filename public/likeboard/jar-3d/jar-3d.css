@@ -1,0 +1,6 @@
+.jar-3d{position:relative;width:100%;aspect-ratio:1/1;isolation:isolate}
+.jar-3d__image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:2;pointer-events:none}
+.jar-3d__content{position:absolute;inset:35% 14% 14%;z-index:1;overflow:hidden;border-radius:8% 8% 14% 14%}
+.jar-3d__title{position:absolute;display:flex;align-items:center;justify-content:center;z-index:3;font-weight:900;line-height:1.2;white-space:nowrap;color:var(--jar-text-color);pointer-events:none;text-align:center}
+.jar-3d__title>svg{display:block;width:100%;height:100%;overflow:visible}
+.jar-3d__title[data-custom-color=true]{color:var(--jar-text-color)}

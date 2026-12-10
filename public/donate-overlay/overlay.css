@@ -1,0 +1,364 @@
+:root{color-scheme:dark;font-family:'Be Vietnam Pro',Segoe UI,sans-serif;color:#f5f5fc;--coral:#ff6f80;--cyan:#75e7e0;--purple:#a99aff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:transparent}body{overflow:hidden}button{font:inherit}.effect-shell{width:min(560px,100%);position:relative}.effect-shell>.effect{transform-origin:top center}.stage{height:100vh;min-height:0;display:grid;place-items:center;padding:54px 28px}.effect{position:relative;isolation:isolate;width:min(560px,100%);padding:25px 28px 19px;border-radius:28px;background:linear-gradient(150deg,rgba(23,28,49,.98),rgba(12,16,31,.97));border:1px solid #9299c82d;box-shadow:0 20px 80px #0007;overflow:hidden;animation:arrive .6s cubic-bezier(.2,.8,.2,1)}[hidden]{display:none!important}.effect-aura{position:absolute;z-index:-1;width:360px;height:280px;left:calc(50% - 180px);top:60px;border-radius:50%;background:radial-gradient(ellipse,#8762ed23,transparent 70%);pointer-events:none}.donor-head{display:flex;align-items:center;gap:13px}.donor-avatar{width:47px;height:47px;flex-shrink:0;display:grid;place-items:center;background:linear-gradient(135deg,#ff9b86,#c886e9);color:#28213a;border-radius:16px;font-size:21px;font-weight:800;box-shadow:0 3px 24px #ff6f8020}.donor-name{font-weight:700;margin:0;font-size:16px;max-width:250px;overflow-wrap:anywhere}.donor-caption{font-size:11px;color:#b6b8ce;margin:5px 0 0}.donor-amount{margin-left:auto;color:#ffe0c0;font-size:17px;font-weight:800;white-space:nowrap}.scene{height:220px;position:relative;display:grid;place-items:center;margin-top:13px}.donor-message{color:#d1d1e3;font-size:21px;font-weight:700;line-height:1.45;text-align:center;overflow-wrap:anywhere;max-width:480px;margin:14px auto;padding:10px 16px;border-radius:16px;background:color-mix(in srgb,currentColor 10%,transparent);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}.donor-message:empty{display:none}.effect-footer{display:flex;justify-content:space-between;gap:12px;font-size:10px;color:#898ca8;margin-top:21px}.effect-footer>span:first-child{text-transform:uppercase;letter-spacing:1.7px;color:#afb0cd}.time-track{height:3px;background:#ffffff0c;margin:17px -28px -19px}.time-track>div{height:100%;width:100%;background:linear-gradient(90deg,var(--coral),var(--purple),var(--cyan));transform-origin:left}.result{text-align:center;font-size:20px;font-weight:800;color:#fff0d1;line-height:1.5;margin:3px 0 5px;animation:arrive .4s ease}.tiny-label{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:12px;color:#b8b7d0}.preview-chrome{position:fixed;top:22px;left:28px;right:28px;display:flex;align-items:center;justify-content:space-between;z-index:5;font-size:10px;letter-spacing:1.6px}.preview-mark{display:flex;align-items:center;gap:10px;color:#a9a9c7}.live-dot{width:7px;height:7px;background:#79e4c6;border-radius:50%;box-shadow:0 0 15px #79e4c655}.demo-pill{background:#ffb97516;border:1px solid #ffb97533;border-radius:6px;padding:4px 6px;font-size:8px;color:#ffc998;letter-spacing:1px}.audio-toggle{padding:8px 11px;border:1px solid #ffffff20;border-radius:8px;background:#ffffff07;color:#c8c9e0;font-size:10px;cursor:pointer;letter-spacing:0}.audio-toggle[aria-pressed=true]{color:var(--cyan);border-color:#75e7e040}.preview-bottom{position:fixed;bottom:21px;left:28px;right:28px;display:flex;justify-content:space-between;font-size:9px;color:#6c718e;gap:12px}.is-preview{background:radial-gradient(ellipse at 50% 35%,#272346 0,#121629 46%,#0c1020 100%);min-height:100vh}.is-preview:before{content:'';position:fixed;inset:0;pointer-events:none;background-image:radial-gradient(#aaa1eb28 .75px,transparent .75px);background-size:25px 25px;mask-image:radial-gradient(ellipse,#0008,transparent 75%)}.idle{text-align:center}.idle-orbit{position:relative;display:grid;place-items:center;width:120px;height:120px;border:1px solid #bcb2ed17;border-radius:50%;margin:0 auto 25px;transform:rotate(-12deg)}.idle-orbit:before{content:'';position:absolute;inset:15px;border:1px solid #bcb2ed20;border-radius:50%}.idle-orbit>span{font-size:48px;line-height:1;color:#ff8d9e;filter:drop-shadow(0 0 25px #ff789a66);animation:breathe 3s ease-in-out infinite}.idle-orbit i{position:absolute;color:var(--cyan);right:-4px;top:20px;font-size:19px;font-style:normal}.idle-orbit b{position:absolute;color:var(--purple);bottom:6px;left:4px;font-weight:400}.idle h1{font-size:24px;line-height:1.55;letter-spacing:-.7px;color:#e4e2f3;font-weight:600;margin:0 0 12px}.idle p{font-size:12px;color:#9493b1;margin:0 0 30px}.idle-caption{font-size:8px;color:#636881;letter-spacing:2.6px}.thank-heart{font-size:112px;color:#ff8aa2;line-height:1;filter:drop-shadow(0 8px 30px #ff78984d);animation:heart-pulse 1.2s ease-in-out infinite}.floating-heart{position:absolute;color:#ffb4ca;animation:float-heart 3s ease-in-out infinite;font-size:22px;left:var(--x);top:var(--y);animation-delay:var(--d)}.thank-glow{position:absolute;inset:24px 28%;border-radius:50%;border:1px solid #ff9aba25;animation:ripple 2s ease-out infinite}.voice-art{display:flex;align-items:center;gap:7px;height:100px}.voice-art i{display:block;width:9px;height:var(--h);background:linear-gradient(#94f2de,#97a3f4);border-radius:10px;animation:wave .9s ease-in-out infinite alternate;animation-delay:var(--d)}.voice-bubble{position:absolute;left:14%;top:28px;font-size:23px;color:var(--cyan);transform:rotate(-15deg)}.mystery-box{width:125px;height:110px;position:relative;background:linear-gradient(130deg,#ad85fa,#6747a8);border-radius:9px;margin-top:23px;box-shadow:inset -12px -8px 15px #2d1a462e,0 13px 35px #936cf433;animation:box-wiggle 1.1s ease-in-out infinite}.mystery-box:before{content:'';position:absolute;left:49px;top:0;width:25px;height:110px;background:linear-gradient(90deg,#ffd1ac,#ffb893)}.box-lid{position:absolute;left:-7px;top:-16px;width:139px;height:30px;border-radius:6px;background:linear-gradient(120deg,#bc9af9,#9874d4);border-bottom:3px solid #644891;transition:transform .7s,opacity .7s}.box-lid:before{content:'';position:absolute;left:56px;width:26px;height:27px;background:#ffd0ac}.box-bow{position:absolute;top:-63px;left:25px;font-size:63px;line-height:1;color:#ffc4a9;transform:rotate(-10deg);transition:transform .7s,opacity .7s}.box-star{position:absolute;inset:-48px -25px;display:grid;place-items:center;font-size:100px;color:#ffe3a6;opacity:0;transform:scale(.1);filter:drop-shadow(0 0 28px #ffd78a88);transition:transform .7s,opacity .7s}.revealed .mystery-box{animation:none}.revealed .box-lid,.revealed .box-bow{transform:translateY(-90px) rotate(-20deg);opacity:0}.revealed .box-star{transform:translateY(-40px) scale(1);opacity:1}.duck-race{width:100%;padding:0 3%;position:relative}.duck-lane{height:46px;border-bottom:1px solid #89d8ec24;position:relative;background:linear-gradient(180deg,transparent,#71d6dd08)}.duck-lane:after{content:'';position:absolute;right:8%;top:0;height:100%;border-left:2px dashed #c6d5ef50}.racing-duck{position:absolute;left:8%;top:3px;font-size:26px;line-height:1;transform:translateY(0);transition:left 1.4s cubic-bezier(.2,.6,.2,1);animation:duck-bob .5s ease-in-out infinite alternate}.racing-duck:after{content:attr(data-name);position:absolute;bottom:-13px;left:50%;transform:translateX(-50%);font-size:8px;color:#c4cfe2;white-space:nowrap;max-width:100px;overflow:hidden;text-overflow:ellipsis}.duck-lane:nth-child(2) .racing-duck{filter:hue-rotate(310deg);animation-delay:-.2s}.duck-lane:nth-child(3) .racing-duck{filter:hue-rotate(130deg);animation-delay:-.1s}.duck-lane.finished .racing-duck{filter:drop-shadow(0 0 12px #ffd28688)}.dice-group{display:flex;gap:20px;perspective:500px}.die{width:84px;height:84px;border-radius:19px;background:linear-gradient(140deg,#fbf9ff,#b9bddb);color:#403c67;box-shadow:inset 3px 3px 0 #fff,0 15px 28px #0003,8px 8px 0 #707299;font-size:66px;display:grid;place-items:center;line-height:1;animation:dice-roll .6s ease-in-out infinite;transform:rotate(-8deg)}.die:nth-child(2){animation-delay:-.2s;transform:rotate(8deg)}.die:nth-child(3){animation-delay:-.4s}.revealed .die{animation:dice-land .5s ease-out;transform:rotate(0)}.wheel-wrap{width:190px;height:190px;position:relative}.wheel{width:100%;height:100%;border-radius:50%;border:7px solid #d8c7ff;box-shadow:0 0 0 4px #65559c,0 8px 34px #b185ef33;position:relative}.wheel-label{position:absolute;left:50%;top:50%;font-size:9px;font-weight:700;color:#24203f;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-61px) rotate(calc(-1 * var(--angle)));max-width:47px;text-align:center;line-height:1.25;overflow:hidden;max-height:24px}.wheel-hub{position:absolute;inset:calc(50% - 21px);width:42px;height:42px;border-radius:50%;background:#29243f;display:grid;place-items:center;font-size:21px;color:#ffe1af;border:4px solid #e3cdff;box-shadow:0 2px 12px #0004}.wheel-pointer{position:absolute;z-index:2;top:-9px;left:calc(50% - 11px);width:22px;height:26px;background:#fff1cc;clip-path:polygon(0 0,100% 0,50% 100%);filter:drop-shadow(0 2px 2px #0005)}.quiz-art{width:100%;padding:0 7px;align-self:center}.quiz-question{font-size:16px;font-weight:600;text-align:center;line-height:1.65;margin:0 0 16px;overflow-wrap:anywhere}.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:8px}.quiz-option{border:1px solid #b1a8d32c;background:#a39ed50a;color:#bcb9d2;padding:9px 12px;border-radius:10px;font-size:11px;line-height:1.4;transition:background .3s,border-color .3s}.quiz-option.correct{border-color:#76e5c888;background:#76e5c819;color:#a5f4df}.claw-machine{position:relative;width:235px;height:190px;border:3px solid #b39ce65e;border-radius:12px 12px 18px 18px;background:linear-gradient(#af97ff07,#a987ff12);overflow:hidden;box-shadow:0 0 0 7px #a78be70a}.claw-top{position:absolute;left:0;right:0;top:0;height:15px;background:#8c74c8}.claw-cable{position:absolute;height:80px;width:3px;left:50%;top:15px;background:#dfd5f5;animation:claw-down 3.4s ease-in-out infinite}.claw-hook{position:absolute;bottom:-13px;left:-17px;font-size:36px;line-height:1;transform:rotate(180deg);color:#e8dbfc}.claw-toys{position:absolute;bottom:8px;left:8px;right:8px;display:flex;justify-content:center;gap:7px;font-size:32px;line-height:1}.claw-prize{position:absolute;left:calc(50% - 19px);bottom:8px;font-size:38px;transition:transform 1s,opacity .5s}.revealed .claw-cable{animation:none;height:40px}.revealed .claw-machine.success .claw-prize{transform:translateY(-82px);filter:drop-shadow(0 0 15px #ffd48b)}.revealed .claw-machine.failed .claw-prize{transform:rotate(18deg)}
+@keyframes arrive{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}@keyframes breathe{50%{transform:scale(1.1)}}@keyframes heart-pulse{50%{transform:scale(1.12)}}@keyframes ripple{from{transform:scale(.8);opacity:.8}to{transform:scale(1.7);opacity:0}}@keyframes float-heart{0%,100%{transform:translateY(10px) rotate(-12deg);opacity:.4}50%{transform:translateY(-16px) rotate(12deg);opacity:1}}@keyframes wave{to{height:calc(var(--h) * .3);opacity:.5}}@keyframes box-wiggle{0%,60%,100%{transform:rotate(0)}70%{transform:rotate(-5deg)}80%{transform:rotate(5deg)}}@keyframes duck-bob{to{transform:translateY(-4px) rotate(-5deg)}}@keyframes dice-roll{0%{transform:rotateX(0) rotateZ(-10deg)}50%{transform:rotateX(25deg) rotateZ(12deg)}100%{transform:rotateX(0) rotateZ(-10deg)}}@keyframes dice-land{from{transform:translateY(-28px) rotate(20deg)}70%{transform:translateY(6px)}to{transform:none}}@keyframes claw-down{0%,100%{height:40px}50%{height:115px}}
+@media(max-width:520px){.stage{padding:58px 15px}.effect{padding:20px 19px 16px;border-radius:22px}.donor-avatar{width:39px;height:39px;font-size:17px}.donor-head{gap:10px}.donor-name{font-size:13px;max-width:150px}.donor-amount{font-size:14px}.donor-caption{font-size:9px}.scene{height:205px}.preview-chrome{left:17px;right:17px;top:16px;letter-spacing:.8px}.preview-bottom{left:17px;right:17px;font-size:8px;bottom:13px}.preview-bottom>span:last-child{max-width:125px;text-align:right}.time-track{margin:16px -19px -16px}.donor-message{font-size:17px}.idle h1{font-size:21px}.result{font-size:17px}.die{width:65px;height:65px;font-size:54px}.dice-group{gap:14px}.quiz-question{font-size:14px}.quiz-option{font-size:10px}.donor-head>div:nth-child(2){min-width:0}.donor-name{max-width:100%;word-break:break-word}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.wheel{will-change:auto}}
+
+.opened-caption{font-size:9px;letter-spacing:2px;text-align:center;color:#d1b4fc;margin-bottom:13px}.mystery-content{animation:arrive .5s ease-out}.scene:has(.mystery-content){height:auto;min-height:220px;padding-top:12px;padding-bottom:8px}
+
+.playback-paused .effect,.playback-paused .effect *,.playback-paused .effect *:before,.playback-paused .effect *:after{animation-play-state:paused!important}
+
+/* Dải top donate chạy ngang. Màu + hình trang trí theo kiểu (.tk-*) ở ticker-themes.css;
+   con cá thay chữ "đ". Mỗi kiểu có thêm một nét hình riêng ở cuối file. */
+/* Cỡ: --s (0,6–2). scale() trước translateX để dịch đúng nửa bề rộng nhìn thấy; bề rộng đã chia cho --s ở overlay.js. */
+.ticker{--s:1;position:fixed;z-index:5;transform-origin:0 0;transform:scale(var(--s)) translateX(-50%);display:flex;align-items:center;height:52px;padding:4px;border-radius:99px;background:var(--tk-bg);border:3px solid var(--tk-border);box-shadow:0 0 0 2px var(--tk-glow),0 10px 26px var(--tk-shadow);font-family:'Be Vietnam Pro','Nunito',Segoe UI,sans-serif;animation:ticker-bob 3.6s ease-in-out infinite}
+@keyframes ticker-bob{50%{transform:scale(var(--s)) translateX(-50%) translateY(-3px)}}
+.ticker-label{position:relative;flex-shrink:0;height:100%;display:flex;align-items:center;gap:6px;padding:0 16px 0 12px;border-radius:99px;font-size:14px;font-weight:900;letter-spacing:.6px;color:var(--tk-label-ink);background:var(--tk-label);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);white-space:nowrap}
+.ticker-heart{font-style:normal;font-size:16px;animation:ticker-beat 1.2s ease-in-out infinite}
+.ticker-heart::before{content:var(--tk-icon)}
+.ticker-spark{position:absolute;right:4px;top:2px;font-style:normal;font-size:10px;color:#fff6a8;animation:ticker-twinkle 1.8s ease-in-out infinite}
+@keyframes ticker-beat{30%{transform:scale(1.3)}60%{transform:scale(.95)}}
+@keyframes ticker-twinkle{50%{opacity:.2;transform:scale(.6) rotate(25deg)}}
+.ticker-window{flex:1;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.ticker-track{display:flex;width:max-content;animation:ticker-run 30s linear infinite}
+.ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 18px;font-size:16px;white-space:nowrap;color:var(--tk-ink)}
+.ticker-item::after{content:var(--tk-sep);margin-left:14px;color:var(--tk-sep-ink);font-size:13px}
+.ticker-rank{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;border-radius:99px;font-size:13px;font-weight:900;color:#fff;background:var(--tk-rank);box-shadow:inset 0 -2px 0 rgba(0,0,0,.12)}
+.ticker-rank.r1{background:linear-gradient(135deg,#ffe27a,#ffb84d);font-size:15px}
+.ticker-rank.r2{background:linear-gradient(135deg,#e9eef8,#b9c4dc);font-size:15px}
+.ticker-rank.r3{background:linear-gradient(135deg,#ffc9a3,#e99a6a);font-size:15px}
+.ticker-name{font-weight:800;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.ticker-amount{display:inline-flex;align-items:center;gap:4px;padding:2px 8px 2px 10px;border-radius:99px;background:var(--tk-chip);font-weight:900;color:var(--tk-chip-ink);box-shadow:0 2px 0 var(--tk-chip-edge)}
+.ticker-fish{width:24px;height:auto;animation:ticker-fish 1.6s ease-in-out infinite;transform-origin:70% 50%}
+@keyframes ticker-fish{25%{transform:rotate(-10deg) translateY(-1px)}75%{transform:rotate(8deg) translateY(1px)}}
+@keyframes ticker-run{to{transform:translateX(-50%)}}
+/* Mèo hồng: hai tai mèo trên nhãn */
+.ticker.tk-meo .ticker-label{overflow:visible}
+.ticker.tk-meo .ticker-label::before,.ticker.tk-meo .ticker-label::after{content:'';position:absolute;top:-17px;width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid #ff6fa6;filter:drop-shadow(0 -2px 0 #fff)}
+.ticker.tk-meo .ticker-label::before{left:8px;transform:rotate(-16deg)}
+.ticker.tk-meo .ticker-label::after{right:10px;transform:rotate(16deg)}
+/* Biển xanh: bong bóng nổi lên trong dải */
+.ticker.tk-bien{overflow:hidden;isolation:isolate}
+.ticker.tk-bien::before{content:'';position:absolute;z-index:-1;inset:0;border-radius:99px;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.9) 0 2px,transparent 3px) 12% 120%/60px 40px,radial-gradient(circle,rgba(255,255,255,.7) 0 3px,transparent 4px) 55% 120%/90px 46px;animation:ticker-bubbles 4s linear infinite}
+@keyframes ticker-bubbles{to{background-position:12% -40%,55% -60%}}
+/* Đêm sao: viền vàng nét đứt, nền sao trôi chậm */
+.ticker.tk-dem{border-style:dashed;animation:ticker-bob 3.6s ease-in-out infinite,ticker-sky 20s linear infinite}
+@keyframes ticker-sky{to{background-position:340px 0,0 0}}
+/* Matcha kem: hình viên kẹo bo góc vừa, viền chấm như bánh quy */
+.ticker.tk-matcha{border-radius:18px;border-style:dotted;border-width:4px}
+.ticker.tk-matcha .ticker-label{border-radius:14px}
+@media (prefers-reduced-motion:reduce){.ticker,.ticker::before,.ticker-heart,.ticker-spark,.ticker-fish{animation:none!important}.ticker-track{animation-duration:90s!important}}
+
+/* Khung 16:9 trong mục Donate (?chiTop=1): chỉ hiện dải, bỏ chữ chờ và khung xem trước. */
+body.chi-top .preview-chrome,body.chi-top .preview-bottom,body.chi-top #idle,body.chi-top #stage{display:none!important}
+
+/* ---- Khung cảm ơn đặt chỗ được (31-10-2026) ----
+   overlay.js đặt left/top = tâm khung (% khung hình) và --card-s = cỡ đã chọn × hệ số cho vừa khung. */
+.effect-shell{position:fixed;z-index:3;width:560px;transform:translate(-50%,-50%) scale(var(--card-s,1));transform-origin:center}
+.effect-shell>.effect{width:100%}
+/* Màn "Idol thấy" (?mau=1): chỉ còn khung mẫu + dải, không chữ chờ / viền xem trước. */
+body.mau .preview-chrome,body.mau .preview-bottom,body.mau #idle{display:none!important}
+
+/* Kiểu khung: dùng chung bảng màu .tk-* với dải Top. Đêm sao = dáng tối sẵn có. */
+.effect-shell.tk-dem .effect{border-color:#ffe7a340;box-shadow:0 0 0 2px #8f7cff33,0 20px 80px #0007}
+.effect-shell.sang .effect{background:var(--tk-bg);border:4px solid var(--tk-border);box-shadow:0 0 0 3px var(--tk-glow),0 18px 50px var(--tk-shadow);color:var(--tk-ink);border-radius:32px}
+.effect-shell.sang .effect-aura{background:radial-gradient(ellipse,#ffffffaa,transparent 70%)}
+.effect-shell.sang .donor-avatar{background:var(--tk-label);color:var(--tk-label-ink);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.effect-shell.sang .donor-name{color:var(--tk-ink);font-weight:800}
+.effect-shell.sang .donor-caption{color:var(--tk-ink);opacity:.7}
+.effect-shell.sang .donor-amount{background:var(--tk-chip);color:var(--tk-chip-ink);padding:6px 13px;border-radius:99px;box-shadow:0 3px 0 var(--tk-chip-edge)}
+.effect-shell.sang .donor-message{color:var(--tk-ink);font-weight:600}
+.effect-shell.sang .effect-footer,.effect-shell.sang .effect-footer>span:first-child{color:var(--tk-ink);opacity:.72}
+.effect-shell.sang .time-track{background:rgba(0,0,0,.06)}
+.effect-shell.sang .time-track>div{background:var(--tk-label)}
+.effect-shell.sang .result,.effect-shell.sang .quiz-question,.effect-shell.sang .opened-caption{color:var(--tk-ink)}
+.effect-shell.sang .quiz-option{background:#ffffffb8;border-color:var(--tk-chip-edge);color:var(--tk-ink)}
+.effect-shell.sang .quiz-option.correct{background:#dcfbea;border-color:#5cc99b;color:#1d6b4a}
+.effect-shell.sang .thank-heart{color:var(--tk-chip-ink);filter:drop-shadow(0 6px 0 var(--tk-chip-edge))}
+.effect-shell.sang .floating-heart{color:var(--tk-glow)}
+.effect-shell.sang .thank-glow{border-color:var(--tk-glow)}
+.effect-shell.sang .voice-art i{background:var(--tk-label)}
+.effect-shell.sang .voice-bubble{color:var(--tk-chip-ink)}
+/* Biểu tượng nhỏ góc phải mỗi kiểu (✿ 🐾 🫧 🍃) */
+.effect-shell.sang .effect::after{content:var(--tk-sep);position:absolute;right:18px;bottom:30px;font-size:22px;color:var(--tk-sep-ink);opacity:.85;animation:card-float 2.6s ease-in-out infinite}
+@keyframes card-float{50%{transform:translateY(-6px) rotate(8deg)}}
+/* Kẹo ngọt: sao vàng + tim ở hai góc */
+.effect-shell.tk-keo::before,.effect-shell.tk-keo::after{position:absolute;z-index:4;font-size:34px;line-height:1;animation:ticker-twinkle 2s ease-in-out infinite}
+.effect-shell.tk-keo::before{content:'✦';left:-12px;top:-14px;color:#ffd84d;text-shadow:0 0 12px #ffe58f}
+.effect-shell.tk-keo::after{content:'♥';right:-10px;top:-16px;color:#ff7eb6;animation-delay:-1s}
+/* Mèo hồng: hai tai mèo sau khung */
+.effect-shell.tk-meo::before,.effect-shell.tk-meo::after{content:'';position:absolute;z-index:-1;top:-30px;width:0;height:0;border-left:26px solid transparent;border-right:26px solid transparent;border-bottom:42px solid #ff6fa6;filter:drop-shadow(0 -4px 0 #fff)}
+.effect-shell.tk-meo::before{left:46px;transform:rotate(-14deg)}
+.effect-shell.tk-meo::after{right:46px;transform:rotate(14deg)}
+/* Biển xanh: bong bóng nổi trong khung */
+.effect-shell.tk-bien .effect::before{content:'';position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.95) 0 3px,transparent 4px) 10% 120%/80px 60px,radial-gradient(circle,rgba(255,255,255,.75) 0 5px,transparent 6px) 60% 120%/130px 80px;animation:card-bubbles 6s linear infinite}
+@keyframes card-bubbles{to{background-position:10% -60%,60% -90%}}
+/* Matcha kem: bo vừa, viền chấm như bánh quy */
+.effect-shell.tk-matcha .effect{border-radius:24px;border-style:dotted;border-width:5px}
+@media (prefers-reduced-motion:reduce){.effect-shell::before,.effect-shell::after,.effect-shell .effect::before,.effect-shell .effect::after{animation:none!important}}
+
+/* ==== Ba bộ giao diện cho dải Top (31-10-2026) ==== */
+.ticker.tk-trongsuot{background:transparent;box-shadow:0 0 0 1px rgba(255,255,255,.35),0 0 18px rgba(255,255,255,.3)}
+.ticker.tk-trongsuot .ticker-label{border:2px solid #fff;box-shadow:none}
+.ticker.tk-trongsuot .ticker-rank{border:1.5px solid #fff}
+.ticker.tk-trongsuot .ticker-amount{border:1.5px solid rgba(255,255,255,.85);box-shadow:none}
+.ticker.tk-trongsuot :is(.ticker-name,.ticker-amount,.ticker-label){text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 8px rgba(0,0,0,.5)}
+.ticker.tk-dangyeu{border-width:3px;overflow:visible}
+.ticker.tk-dangyeu .ticker-label{overflow:visible;padding-left:46px}
+.ticker.tk-dangyeu .ticker-heart{position:absolute;left:-14px;top:-18px;width:58px;height:58px;background:url(/donate-overlay/dang-yeu/vay-tay.webp) center/contain no-repeat;animation:dy-nhun 2.6s ease-in-out infinite}
+.ticker.tk-dangyeu .ticker-heart::before{content:none}
+.ticker.tk-dangyeu::after{content:'';position:absolute;right:-18px;top:-16px;width:40px;height:37px;background:url(/donate-overlay/dang-yeu/sao-tim.webp) center/contain no-repeat;animation:ticker-twinkle 2.2s ease-in-out infinite}
+
+/* ==== Ba bộ giao diện cho khung cảm ơn + trò chơi ==== */
+/* GumballZ Live: đỏ–đen như app */
+.effect-shell.tk-gumballz-live .effect{background:linear-gradient(150deg,#1b1b21,#0f0f12);border:1px solid rgba(254,44,85,.45);box-shadow:0 0 0 2px rgba(254,44,85,.18),0 20px 80px #0007}
+.effect-shell.tk-gumballz-live .donor-avatar{background:linear-gradient(135deg,#fe2c55,#ff7a5a);color:#fff}
+.effect-shell.tk-gumballz-live .donor-amount{color:#ff8aa0}
+.effect-shell.tk-gumballz-live .time-track>div{background:linear-gradient(90deg,#fe2c55,#ff9f5a)}
+.effect-shell.tk-gumballz-live .thank-heart{color:#fe2c55}
+.effect-shell.tk-gumballz-live .voice-art i{background:linear-gradient(#ff8aa0,#fe2c55)}
+.effect-shell.tk-gumballz-live .quiz-option.correct{border-color:#fe2c55aa;background:#fe2c5522;color:#ffd0da}
+/* Trong suốt: không nền, chỉ khung viền sáng — chữ có bóng để đọc được trên mọi cảnh quay */
+.effect-shell.tk-trongsuot .effect{background:transparent;border:2px solid rgba(255,255,255,.9);box-shadow:0 0 18px rgba(255,255,255,.35),inset 0 0 14px rgba(255,255,255,.12)}
+.effect-shell.tk-trongsuot .effect-aura{display:none}
+.effect-shell.tk-trongsuot .effect *{text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 10px rgba(0,0,0,.55)}
+.effect-shell.tk-trongsuot .donor-avatar{background:transparent;border:2px solid #fff;color:#fff;box-shadow:none}
+.effect-shell.tk-trongsuot :is(.donor-name,.donor-amount,.donor-message,.result,.quiz-question){color:#fff}
+.effect-shell.tk-trongsuot :is(.donor-caption,.effect-footer,.effect-footer>span:first-child){color:rgba(255,255,255,.85)}
+.effect-shell.tk-trongsuot .quiz-option{background:transparent;border:1.5px solid rgba(255,255,255,.8);color:#fff}
+.effect-shell.tk-trongsuot .quiz-option.correct{border-color:#7dffb6;box-shadow:0 0 12px rgba(125,255,182,.5);color:#d8ffe9}
+.effect-shell.tk-trongsuot .thank-heart{color:transparent;-webkit-text-stroke:3px #fff;text-shadow:none!important;filter:drop-shadow(0 0 10px rgba(255,255,255,.6))}
+.effect-shell.tk-trongsuot .voice-art i{background:transparent;border:2px solid #fff}
+.effect-shell.tk-trongsuot .time-track{background:rgba(255,255,255,.15)}
+.effect-shell.tk-trongsuot .time-track>div{background:#fff}
+/* Đáng yêu — Vương quốc Kẹo Mây: bảng màu .tk-dangyeu + ảnh ChatGPT trong dang-yeu/ */
+.effect-shell.tk-dangyeu .effect{background:url(/donate-overlay/dang-yeu/hoa-van.webp) 0 0/160px,linear-gradient(160deg,#fff4fa,#f6edff);border:4px solid #fff;box-shadow:0 0 0 4px #ff9fcb,0 18px 50px rgba(255,105,170,.4);color:#5a2a4a;border-radius:34px}
+.effect-shell.tk-dangyeu .effect-aura{background:radial-gradient(ellipse,#ffffffcc,transparent 70%)}
+.effect-shell.tk-dangyeu .donor-avatar{background:linear-gradient(135deg,#ff7eb6,#b07cff);color:#fff;border:3px solid #fff}
+.effect-shell.tk-dangyeu .donor-name{color:#5a2a4a;font-weight:800}
+.effect-shell.tk-dangyeu .donor-caption{color:#a06f8f}
+.effect-shell.tk-dangyeu .donor-amount{background:#fff;color:#ff4f8b;padding:6px 13px;border-radius:99px;box-shadow:0 3px 0 #ffc2da}
+.effect-shell.tk-dangyeu :is(.donor-message,.result,.quiz-question,.opened-caption){color:#5a2a4a}
+.effect-shell.tk-dangyeu .donor-message{font-weight:600}
+.effect-shell.tk-dangyeu :is(.effect-footer,.effect-footer>span:first-child){color:#a06f8f}
+.effect-shell.tk-dangyeu .quiz-option{background:#ffffffcc;border:2px solid #ffd3e8;color:#5a2a4a}
+.effect-shell.tk-dangyeu .quiz-option.correct{background:#dcfbea;border-color:#5cc99b;color:#1d6b4a}
+.effect-shell.tk-dangyeu .time-track{background:rgba(0,0,0,.06)}
+.effect-shell.tk-dangyeu .time-track>div{background:linear-gradient(90deg,#ff7eb6,#b07cff)}
+.effect-shell.tk-dangyeu .voice-art i{background:linear-gradient(#ff9fcb,#b07cff)}
+/* Mây góc trái trên + thỏ vẫy ở góc phải trên khung */
+.effect-shell.tk-dangyeu::before{content:'';position:absolute;z-index:4;left:-26px;top:-30px;width:150px;height:142px;background:url(/donate-overlay/dang-yeu/may-goc.webp) center/contain no-repeat;pointer-events:none}
+.effect-shell.tk-dangyeu::after{content:'';position:absolute;z-index:4;right:-30px;top:-64px;width:132px;height:132px;background:url(/donate-overlay/dang-yeu/vay-tay.webp) center/contain no-repeat;animation:dy-nhun 2.6s ease-in-out infinite;pointer-events:none}
+/* Trò chơi: thỏ thay cho hình vẽ sẵn */
+.effect-shell.tk-dangyeu .thank-heart{color:transparent;width:210px;height:207px;background:url(/donate-overlay/dang-yeu/linh-vat.webp) center/contain no-repeat;filter:drop-shadow(0 8px 20px rgba(255,105,170,.35))}
+.effect-shell.tk-dangyeu .floating-heart{color:#ff8fc1}
+.effect-shell.tk-dangyeu .scene-voice{grid-template-columns:auto auto;gap:16px}
+.effect-shell.tk-dangyeu .scene-voice::before{content:'';width:170px;height:170px;background:url(/donate-overlay/dang-yeu/micro.webp) center/contain no-repeat;animation:dy-nhun 2.2s ease-in-out infinite}
+.effect-shell.tk-dangyeu .scene-voice .voice-bubble{display:none}
+.effect-shell.tk-dangyeu .scene-quiz{grid-template-columns:110px 1fr;gap:10px}
+.effect-shell.tk-dangyeu .scene-quiz::before{content:'';width:110px;height:112px;background:url(/donate-overlay/dang-yeu/cau-hoi.webp) center/contain no-repeat;animation:dy-nhun 2.4s ease-in-out infinite}
+@keyframes dy-nhun{50%{transform:translateY(-6px) rotate(-3deg)}}
+@media (prefers-reduced-motion:reduce){.effect-shell.tk-dangyeu::after,.ticker.tk-dangyeu .ticker-heart,.ticker.tk-dangyeu::after{animation:none!important}}
+
+/* ==== Năm bộ trả phí 03-11-2026 (.bo-anh do overlay.js gắn cùng .tk-<bộ>): màu --e-* + ảnh --a-* ở ticker-themes.css ==== */
+/* Dải Top: linh vật vẫy tay trên nhãn, hạt của bộ lấp lánh ở đuôi */
+.ticker.bo-anh{border-width:3px;overflow:visible}
+.ticker.bo-anh .ticker-label{overflow:visible;padding-left:48px}
+.ticker.bo-anh .ticker-heart{position:absolute;left:-16px;top:-22px;width:62px;height:62px;background:var(--a-vay) center/contain no-repeat;animation:dy-nhun 2.6s ease-in-out infinite}
+.ticker.bo-anh .ticker-heart::before{content:none}
+.ticker.bo-anh::after{content:'';position:absolute;right:-16px;top:-16px;width:38px;height:38px;background:var(--a-hat) center/contain no-repeat;animation:ticker-twinkle 2.2s ease-in-out infinite}
+.ticker.tk-hoangkim .ticker-label::after,.ticker.tk-hoangkim .ticker-window::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,240,190,.6) 50%,transparent 65%) 0 0/250% 100%;animation:anh-vang 3.4s ease-in-out infinite}
+.ticker.tk-hoangkim .ticker-window{position:relative}
+/* Khung cảm ơn + trò chơi */
+.effect-shell.bo-anh .effect{background:linear-gradient(var(--e-phu),var(--e-phu)),var(--a-hoa-van) 0 0/160px,var(--e-bg);border:4px solid var(--e-vien);box-shadow:0 0 0 4px var(--e-glow),0 18px 50px var(--e-shadow);color:var(--e-ink);border-radius:34px}
+.effect-shell.bo-anh .effect-aura{background:radial-gradient(ellipse,var(--e-aura),transparent 70%)}
+.effect-shell.bo-anh .donor-avatar{background:var(--e-grad);color:#fff;border:3px solid var(--e-vien)}
+.effect-shell.bo-anh .donor-name{color:var(--e-ink);font-weight:800}
+.effect-shell.bo-anh :is(.donor-caption,.effect-footer,.effect-footer>span:first-child){color:var(--e-muted)}
+.effect-shell.bo-anh .donor-amount{background:var(--e-chip);color:var(--e-chip-ink);padding:6px 13px;border-radius:99px;box-shadow:0 3px 0 var(--e-chip-edge)}
+.effect-shell.bo-anh :is(.donor-message,.result,.quiz-question,.opened-caption){color:var(--e-ink)}
+.effect-shell.bo-anh .donor-message{font-weight:600}
+.effect-shell.bo-anh .quiz-option{background:var(--e-option);border:2px solid var(--e-line);color:var(--e-ink)}
+.effect-shell.bo-anh .quiz-option.correct{background:#dcfbea;border-color:#5cc99b;color:#1d6b4a}
+.effect-shell.bo-anh .time-track{background:rgba(127,127,127,.18)}
+.effect-shell.bo-anh .time-track>div{background:var(--e-grad)}
+.effect-shell.bo-anh .voice-art i{background:var(--e-grad)}
+.effect-shell.bo-anh .floating-heart{color:var(--tk-chip-ink)}
+/* Góc trang trí trái trên (đung đưa) + linh vật vẫy tay góc phải trên */
+.effect-shell.bo-anh::before{content:'';position:absolute;z-index:4;left:-28px;top:-30px;width:150px;height:150px;background:var(--a-goc) center/contain no-repeat;pointer-events:none;transform-origin:15% 15%;animation:bo-goc 4.5s ease-in-out infinite}
+.effect-shell.bo-anh::after{content:'';position:absolute;z-index:4;right:-24px;top:-104px;width:128px;height:128px;background:var(--a-vay) center/contain no-repeat;animation:dy-nhun 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes bo-goc{50%{rotate:3deg}}
+/* Trò chơi: linh vật của bộ thay hình vẽ sẵn */
+.effect-shell.bo-anh .thank-heart{color:transparent;width:210px;height:210px;background:var(--a-linh-vat) center/contain no-repeat;filter:drop-shadow(0 8px 20px var(--e-shadow))}
+.effect-shell.bo-anh .scene-voice{grid-template-columns:auto auto;gap:16px}
+.effect-shell.bo-anh .scene-voice::before{content:'';width:170px;height:170px;background:var(--a-micro) center/contain no-repeat;animation:dy-nhun 2.2s ease-in-out infinite}
+.effect-shell.bo-anh .scene-voice .voice-bubble{display:none}
+.effect-shell.bo-anh .scene-quiz{grid-template-columns:110px 1fr;gap:10px}
+.effect-shell.bo-anh .scene-quiz::before{content:'';width:110px;height:110px;background:var(--a-cau-hoi) center/contain no-repeat;animation:dy-nhun 2.4s ease-in-out infinite}
+/* Hiệu ứng riêng: lớp hạt #bo-hat trong khung (overlay.js đặt --x --s --d --t --dx; kiểu ở data-kieu) */
+/* Hạt nằm PHÍA TRƯỚC chữ (03-11, chủ) — nội dung khung không định vị nên z-index 3 là đủ nổi lên trên. */
+.bo-hat{position:absolute;inset:0;z-index:3;overflow:hidden;border-radius:inherit;pointer-events:none}
+.bo-hat[hidden]{display:none}
+.bo-hat span{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--a-hat) center/contain no-repeat;opacity:.85}
+.bo-hat[data-kieu="roi"] span{animation:obs-roi var(--d) linear var(--t) infinite}
+.bo-hat[data-kieu="roi-xoay"] span{animation:obs-roi-xoay var(--d) linear var(--t) infinite}
+.bo-hat[data-kieu="lap-lanh"] span{animation:obs-lap-lanh var(--d) ease-in-out var(--t) infinite}
+@keyframes obs-roi{from{top:-12%;transform:translateX(0) rotate(0)}to{top:108%;transform:translateX(var(--dx)) rotate(240deg)}}
+@keyframes obs-roi-xoay{0%{top:-12%;transform:translateX(0) rotate(0) rotateY(0)}33%{transform:translateX(calc(var(--dx)*.7)) rotate(110deg) rotateY(220deg)}66%{transform:translateX(calc(var(--dx)*-.3)) rotate(220deg) rotateY(440deg)}100%{top:108%;transform:translateX(var(--dx)) rotate(330deg) rotateY(660deg)}}
+@keyframes obs-lap-lanh{0%,100%{transform:scale(.15) rotate(0);opacity:0}50%{transform:scale(1) rotate(90deg);opacity:1}}
+.bo-hat .sao-bang{left:var(--x);top:var(--y);width:170px;height:2px;border-radius:2px;background:linear-gradient(90deg,#fff,rgba(190,170,255,.7) 30%,transparent);box-shadow:0 0 8px #fff;opacity:0;transform:rotate(-30deg);animation:obs-sao-bang 7s ease-in var(--t) infinite}
+@keyframes obs-sao-bang{0%{opacity:0;translate:0 0}3%{opacity:1}14%{opacity:0;translate:-320px 190px}100%{opacity:0;translate:-320px 190px}}
+/* Nét riêng từng bộ */
+.effect-shell.tk-noel .effect{box-shadow:0 0 0 4px #e23b4a,0 0 0 8px #fff,0 18px 50px rgba(178,31,55,.4)}
+.effect-shell.tk-noel .effect::before{content:'';position:absolute;left:0;right:0;top:6px;height:14px;z-index:-1;pointer-events:none;animation:den-nhay 1.6s steps(1) infinite;background:radial-gradient(circle,#ffd23f 0 4px,transparent 5px) 0 0/56px 14px,radial-gradient(circle,#2fbf6a 0 4px,transparent 5px) 18px 0/56px 14px,radial-gradient(circle,#ff5a6e 0 4px,transparent 5px) 37px 0/56px 14px}
+@keyframes den-nhay{50%{filter:brightness(.5) saturate(.6)}}
+.effect-shell.tk-hoangkim .effect::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(105deg,transparent 35%,rgba(255,233,170,.35) 48%,rgba(255,255,255,.55) 50%,rgba(255,233,170,.35) 52%,transparent 65%) 0 0/250% 100%;animation:anh-vang 3.6s ease-in-out infinite}
+@keyframes anh-vang{from{background-position:120% 0}to{background-position:-120% 0}}
+.effect-shell.tk-hoangkim .donor-name{color:#ffe3a1;text-shadow:0 0 12px rgba(232,181,74,.5)}
+.effect-shell.tk-tet::before{animation-duration:3s}
+.effect-shell.tk-tet .donor-name{color:#b3150f}
+@media (prefers-reduced-motion:reduce){.effect-shell.bo-anh::after,.effect-shell.bo-anh::before,.ticker.bo-anh .ticker-heart,.ticker.bo-anh::after,.bo-hat span{animation:none!important}}
+
+/* ==== Trên live KHÔNG nền (03-11-2026, chủ) — mọi bộ: chỉ còn khung viền + chữ + hiệu ứng.
+   Chữ trắng có viền bóng tối để đọc được trên mọi cảnh quay; riêng các ô trong trò chơi (đáp án Đố vui)
+   vẫn có nền. Đặt cuối file và dùng .effect-shell.effect-shell để đè kiểu riêng của từng bộ ở trên. ==== */
+.effect-shell.effect-shell .effect{background:transparent}
+.effect-shell.effect-shell .effect-aura{display:none}
+.effect-shell.effect-shell .effect :is(.donor-name,.donor-caption,.donor-message,.result,.quiz-question,.opened-caption,.tiny-label,.effect-footer,.effect-footer>span){color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7),0 0 16px rgba(0,0,0,.45)}
+.effect-shell.effect-shell .effect .donor-name{font-weight:800}
+.effect-shell.effect-shell .effect .quiz-option{color:#fff;background:rgba(14,12,22,.72);border:1.5px solid rgba(255,255,255,.55);backdrop-filter:blur(6px);text-shadow:none}
+.effect-shell.effect-shell .effect .quiz-option.correct{background:rgba(22,120,80,.82);border-color:#7dffb6;color:#fff}
+/* Viền + quầng sáng theo màu bộ (thay cho bóng đổ to khi còn nền) */
+.effect-shell.tk-gumballz-live .effect{border:2px solid #fe2c55;box-shadow:0 0 0 1px rgba(254,44,85,.35),0 0 22px rgba(254,44,85,.45),inset 0 0 18px rgba(254,44,85,.18)}
+.effect-shell.tk-dangyeu .effect{border:3px solid #fff;box-shadow:0 0 0 3px #ff9fcb,0 0 24px rgba(255,111,174,.6),inset 0 0 18px rgba(255,159,203,.3)}
+.effect-shell.bo-anh .effect{border:3px solid var(--e-vien);box-shadow:0 0 0 3px var(--e-glow),0 0 24px var(--e-glow),inset 0 0 18px var(--e-glow)}
+.effect-shell.tk-noel .effect{box-shadow:0 0 0 3px #e23b4a,0 0 0 6px #fff,0 0 24px rgba(226,59,74,.6)}
+.effect-shell.effect-shell.bo-anh .effect .donor-name,.effect-shell.effect-shell.tk-dangyeu .effect .donor-name{text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7),0 0 18px var(--e-glow,#ff6fae)}
+/* Dải Top: bỏ nền dải, giữ viền + nhãn TOP DONATE + chip số tiền; tên chữ trắng có bóng */
+.ticker.ticker{background:transparent;box-shadow:0 0 0 2px var(--tk-glow),0 0 16px var(--tk-glow)}
+.ticker.ticker .ticker-item{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.65)}
+.effect-shell.effect-shell.tk-gumballz-live .donor-amount,.effect-shell.effect-shell.tk-trongsuot .donor-amount{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.95),0 0 10px rgba(254,44,85,.8)}
+.ticker.ticker.tk-gumballz-live .ticker-amount{color:#fff;background:rgba(254,44,85,.75)}
+
+/* Dải Top khi chưa có ai donate (03-11-2026): chỉ một dòng chữ, nghiêng nhẹ cho khác tên người thật. */
+.ticker-item.ticker-trong .ticker-name{max-width:none;font-style:italic;font-weight:700;opacity:.92}
+
+/* ==== Bộ Chùa (04-11-2026, chủ): số tiền GIỮA khung thành "+50.000 CÔNG ĐỨC" + mức công đức vui (overlay.js loiBo),
+   Phật trên toà sen có hào quang xoay, mõ gõ "+1 công đức" bên trái, cánh sen rơi (#bo-hat). Không nền như mọi bộ. ==== */
+.cong-duc,.mo-obs{display:none}
+.effect-shell.tk-chua .donor-amount{display:none}
+.effect-shell.tk-chua .cong-duc{display:flex;flex-direction:column;align-items:center;margin:12px 0 -4px;text-align:center;animation:cd-vao .7s cubic-bezier(.3,1.6,.5,1) both}
+.effect-shell.tk-chua .cong-duc b{font-size:58px;line-height:1;font-weight:900;letter-spacing:-1px;color:#fff3b8;
+  background:linear-gradient(100deg,#fff6c9 20%,#ffd25a 40%,#fff 50%,#ffd25a 60%,#fff6c9 80%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 2px 0 #8a4a10) drop-shadow(0 0 3px rgba(0,0,0,.9)) drop-shadow(0 0 16px rgba(255,170,40,.85));animation:cd-anh 2.4s linear infinite}
+.effect-shell.tk-chua .cong-duc span{margin-top:2px;font-size:15px;font-weight:900;letter-spacing:6px;color:#ffe08a;text-shadow:0 1px 2px #000,0 0 10px rgba(255,160,40,.9)}
+.effect-shell.tk-chua .cong-duc strong{margin-top:8px;padding:4px 16px;border-radius:99px;font-size:19px;font-weight:900;color:#4a2408;background:linear-gradient(135deg,#fff2c9,#ffc65a);border:2px solid #fff;box-shadow:0 0 0 2px #d9741f,0 0 18px rgba(255,170,40,.8)}
+.effect-shell.tk-chua .cong-duc small{margin-top:6px;font-size:13px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.7)}
+@keyframes cd-vao{from{transform:scale(.3);opacity:0}}
+@keyframes cd-anh{to{background-position:-250% 0}}
+/* Phật + hào quang xoay phía sau */
+.effect-shell.tk-chua .scene-thanks::before{content:'';position:absolute;left:50%;top:50%;width:300px;height:300px;margin:-150px 0 0 -150px;z-index:-1;border-radius:50%;opacity:.7;animation:hao-quang 18s linear infinite;
+  background:repeating-conic-gradient(rgba(255,226,140,.95) 0 5deg,transparent 5deg 15deg);-webkit-mask:radial-gradient(circle,#000 22%,transparent 66%);mask:radial-gradient(circle,#000 22%,transparent 66%)}
+@keyframes hao-quang{to{rotate:360deg}}
+.effect-shell.tk-chua .thank-heart{animation:phat-tho 3s ease-in-out infinite}
+@keyframes phat-tho{50%{transform:translateY(-6px);filter:drop-shadow(0 0 22px rgba(255,200,80,.9))}}
+/* Mõ gõ đều (góc phải dưới, tránh ảnh chú tiểu bên trái của Đố vui / Giọng nói), "+1 công đức" bay lên mỗi nhịp */
+.effect-shell.tk-chua .mo-obs{display:block;position:absolute;z-index:3;right:14px;bottom:56px;width:92px;height:92px;background:var(--a-mo) center/contain no-repeat;transform-origin:50% 85%;animation:mo-go .9s ease-out infinite;pointer-events:none}
+.effect-shell.tk-chua .mo-obs::after{content:'+1 công đức';position:absolute;left:50%;top:-6px;white-space:nowrap;font-size:15px;font-weight:900;color:#fff4c2;text-shadow:0 1px 2px #000,0 0 10px rgba(255,170,40,.95);animation:mo-bay .9s ease-out infinite}
+@keyframes mo-go{0%{transform:scale(1)}12%{transform:scale(1.12,.86) rotate(-5deg)}30%,100%{transform:scale(1)}}
+@keyframes mo-bay{0%{opacity:0;transform:translate(-50%,8px) scale(.6)}15%{opacity:1;transform:translate(-50%,-6px) scale(1.05)}100%{opacity:0;transform:translate(-50%,-52px)}}
+.effect-shell.tk-chua .donor-name{color:#fff}
+@media (prefers-reduced-motion:reduce){.effect-shell.tk-chua :is(.mo-obs,.mo-obs::after,.cong-duc b,.scene-thanks::before){animation:none}}
+.effect-shell.tk-chua .floating-heart{display:none}
+/* Công đức 04-11-2026: huy hiệu danh hiệu theo hạng (chucVu) dưới tên + cạnh tên trên dải Top — chỉ bộ Chùa. */
+.donor-chuc-vu{display:none}
+.effect-shell.tk-chua .donor-chuc-vu:not([hidden]){display:inline-block;margin:3px 0 1px;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:900;line-height:1.4;color:#4a2408;background:linear-gradient(135deg,#fff2c9,#ffc65a);border:1.5px solid #fff;box-shadow:0 0 0 1.5px #d9741f,0 0 10px rgba(255,170,40,.7);text-shadow:none}
+.ticker-chuc-vu{padding:1px 8px;border-radius:99px;font-size:12px;font-weight:900;color:#4a2408;background:linear-gradient(135deg,#fff2c9,#ffc65a);box-shadow:0 0 0 1.5px #d9741f;text-shadow:none}
+.ticker.ticker .ticker-item .ticker-chuc-vu{color:#4a2408;text-shadow:none}
+/* Lần 3 (04-11-2026): dải Top bộ Chùa = điểm KC mùa, hoa sen thay cá, chip vàng ánh hồng sen. */
+.ticker.tk-chua .ticker-kc{gap:5px;padding:2px 9px 2px 5px;background:linear-gradient(135deg,#fff6d6,#ffd36e 55%,#ffb0cf);color:#5a2a06;box-shadow:0 2px 0 #c96a24,0 0 10px rgba(255,190,90,.55)}
+.ticker-sen{width:26px;height:auto;filter:drop-shadow(0 1px 1px rgba(120,40,40,.35));animation:ticker-sen 2.4s ease-in-out infinite;transform-origin:50% 80%}
+.ticker-dia{width:15px;height:15px}
+@keyframes ticker-sen{50%{transform:scale(1.12) rotate(-4deg)}}
+.ticker-tiktok{margin:0 4px 0 -2px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:900;letter-spacing:.3px;color:#fff;background:linear-gradient(90deg,#25f4ee,#fe2c55);text-shadow:0 1px 1px rgba(0,0,0,.4)}
+@media (prefers-reduced-motion:reduce){.ticker-sen{animation:none}}
+
+/* Bộ Chùa: chữ kiểu cổ điển (Playfair Display đóng sẵn, /chua-overlay/font/font.css) cho khung cảm ơn + dải Top (04-11). */
+.effect-shell.tk-chua,.ticker.tk-chua{font-family:'Playfair Chua','Noto Serif',Georgia,serif;font-variant-numeric:lining-nums}
+
+/* 04-11-2026 (chủ): lời nhắn phải đọc được trên live — trước 14px (×cỡ khung 0,8 ≈ 11px trên khung 1080) gần như không thấy. */
+
+/* Dải Top bộ Chùa (07-11-2026, chủ): Ô CHẠY NGANG, khung chùa nhẹ, chú tiểu vẫy tay ở đầu dải, bỏ chữ "BẢNG CÔNG ĐỨC"
+   và nhãn TikTok, chữ không chân to đậm. */
+.ticker.tk-chua{height:auto;min-height:66px;border-radius:12px;padding:5px 6px 5px 0;overflow:visible;
+  font-family:'Be Vietnam Pro','Nunito','Segoe UI',system-ui,sans-serif;
+  background:linear-gradient(180deg,rgba(140,26,14,.92),rgba(96,14,8,.9));border:3px solid #e3b24a;
+  box-shadow:0 0 0 2px rgba(90,20,5,.9),0 0 0 4px rgba(255,211,110,.75),0 0 18px rgba(255,180,70,.45),inset 0 0 0 1px rgba(255,230,170,.35)}
+.ticker.tk-chua::after{content:'';position:absolute;inset:-9px;pointer-events:none;z-index:2;
+  background:url(/donate-overlay/chua/goc-vang-tr.webp) right top/30px auto no-repeat,url(/donate-overlay/chua/goc-vang-br.webp) right bottom/30px auto no-repeat}
+/* Đầu dải: chú tiểu vẫy tay nhô lên khỏi khung (thay chữ nhãn) */
+.ticker.tk-chua .ticker-label{flex:none;width:86px;height:66px;padding:0;margin:-20px 2px -6px -18px;border-radius:0;background:url(/donate-overlay/chua/vay-tay.webp) center bottom/contain no-repeat;box-shadow:none;font-size:0;color:transparent;filter:drop-shadow(0 3px 5px rgba(0,0,0,.5));animation:tk-tieu 2.8s ease-in-out infinite;transform-origin:50% 90%}
+.ticker.tk-chua .ticker-label>*{display:none}
+@keyframes tk-tieu{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg) translateY(-2px)}}
+.ticker.tk-chua .ticker-window{mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 2%,#000 98%,transparent)}
+.ticker-track.ticker-o-chay{display:flex;align-items:stretch;gap:0}
+.ticker-o{flex:none;width:196px;margin:0 4px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 10px;border-radius:9px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,250,235,.97),rgba(255,234,190,.95));border:2px solid #e9b04a;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8)}
+.ticker-o.h1{background:linear-gradient(180deg,#fff7d1,#ffd76a);border-color:#d98a1f;box-shadow:inset 0 0 0 1px #fff,0 0 10px rgba(255,190,60,.7)}
+.ticker-o.trong{width:auto;align-items:center;padding:6px 18px}
+.to-dau{display:flex;align-items:center;gap:6px;min-width:0}
+.to-hang{flex:none;display:grid;place-items:center;min-width:24px;height:24px;padding:0 5px;border-radius:99px;font-size:13px;font-weight:900;color:#fff;background:#b8691c}
+.ticker-o.h1 .to-hang,.ticker-o.h2 .to-hang,.ticker-o.h3 .to-hang{background:none;font-size:20px;padding:0}
+.to-ten{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-weight:900;line-height:1.15;color:#4a1f04;text-shadow:none}
+.ticker-o.trong .to-ten{font-size:16px;font-weight:800}
+.to-duoi{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.to-dh{flex:none;padding:1px 8px;border-radius:99px;font-size:12.5px;font-weight:800;color:#fff;background:linear-gradient(135deg,#c2410c,#9a1f0f)}
+.to-kc{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:17px;font-weight:900;color:#9a3b06;font-variant-numeric:tabular-nums;white-space:nowrap}
+.to-dia{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.ticker.tk-chua .ticker-label{animation:none}}
+/* Ghi đè .bo-anh (dùng chung các bộ trả phí) cho dải Chùa: chú tiểu TO nhô lên khỏi khung, góc vàng phủ đủ khung. */
+.ticker.tk-chua.bo-anh .ticker-label{width:108px;height:96px;padding:0;margin:-36px 0 -10px -30px;overflow:visible}
+.ticker.tk-chua.bo-anh .ticker-heart{display:none}
+.ticker.tk-chua.bo-anh::after{top:-9px;right:-9px;bottom:-9px;left:-9px;width:auto;height:auto;animation:none;
+  background:url(/donate-overlay/chua/goc-vang-tr.webp) right top/30px auto no-repeat,url(/donate-overlay/chua/goc-vang-br.webp) right bottom/30px auto no-repeat}
+
+/* Ô hạng cao "đẳng cấp mà không thô" (07-11-2026): hình nhân vật theo hạng, viền ánh kim nhẹ, danh hiệu mỗi bậc một màu. */
+.ticker-o{position:relative;flex-direction:row;align-items:center;gap:8px;width:214px;padding:5px 10px 5px 6px}
+.to-huy{position:relative;flex:none;width:40px;height:44px;display:grid;place-items:center}
+.to-anh{width:42px;height:46px;object-fit:contain;filter:drop-shadow(0 1px 2px rgba(80,30,0,.35))}
+.to-huy .to-hang{position:absolute;right:-4px;bottom:-2px;min-width:17px;height:17px;padding:0 4px;font-size:10.5px;border:1.5px solid #fff;background:#9a5a1c}
+.ticker-o.h8 .to-huy{width:26px}
+.ticker-o.h8 .to-huy .to-hang{position:static;min-width:24px;height:24px;font-size:12px;border:0}
+.to-than{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+/* Viền ánh kim: Top 1 vàng, Top 2 bạc sâm panh, Top 3 đồng hồng — gradient mảnh, không đặc. */
+.ticker-o.h1{background:linear-gradient(180deg,#fffaf0,#fff0c7);border:2px solid transparent;
+  background-image:linear-gradient(180deg,#fffaf0,#fff0c7),linear-gradient(135deg,#fff1b8,#d4a032 35%,#fff4c9 50%,#b8801f 70%,#ffe08a);background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 0 12px rgba(255,200,90,.55),inset 0 0 0 1px rgba(255,255,255,.9)}
+.ticker-o.h2{border:2px solid transparent;
+  background-image:linear-gradient(180deg,#fdfbf7,#f1ece3),linear-gradient(135deg,#ffffff,#c9c2b4 35%,#fbf8f1 50%,#a8a092 70%,#ece6da);background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 0 8px rgba(230,225,210,.45),inset 0 0 0 1px rgba(255,255,255,.9)}
+.ticker-o.h3{border:2px solid transparent;
+  background-image:linear-gradient(180deg,#fff8f3,#f8e3d6),linear-gradient(135deg,#ffe2cf,#c98a68 35%,#ffeadd 50%,#a8664a 70%,#f2c6ad);background-origin:border-box;background-clip:padding-box,border-box;
+  box-shadow:0 0 8px rgba(230,170,140,.45),inset 0 0 0 1px rgba(255,255,255,.9)}
+.ticker-o.h1 .to-ten{color:#5a3200}
+.ticker-o.h1 .to-kc{color:#8a5a00}
+/* Vệt sáng lướt chậm trên Top 1–3 (mỗi 5 giây một lần, rất nhẹ) */
+.to-sang{position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 48%,transparent 60%);background-size:260% 100%;animation:to-sang 5s ease-in-out infinite}
+.ticker-o.h2 .to-sang{animation-delay:1.2s}.ticker-o.h3 .to-sang{animation-delay:2.4s}
+@keyframes to-sang{0%,60%{background-position:120% 0}100%{background-position:-40% 0}}
+/* Danh hiệu: chữ nhỏ tinh, viền mảnh, mỗi bậc một sắc — không khối màu đậm. */
+.to-dh{padding:1px 8px;border-radius:5px;font-size:11.5px;font-weight:800;letter-spacing:.3px;line-height:1.5;border:1px solid transparent}
+.to-dh.d1{color:#5a3200;background:linear-gradient(180deg,#fff6d0,#f2c858);border-color:#c9922c;box-shadow:inset 0 1px 0 #fffbe8}
+.to-dh.d1::before{content:'✦ ';color:#b07a12}
+.to-dh.d2{color:#ffe7a8;background:linear-gradient(180deg,#b3261c,#7e1410);border-color:#d9a441}
+.to-dh.d3{color:#ffe7a8;background:linear-gradient(180deg,#6d2a5a,#4a1940);border-color:#c99a4a}
+.to-dh.d4,.to-dh.d5{color:#fff3dc;background:linear-gradient(180deg,#8a4a1f,#6a3410);border-color:#c48a4a}
+.to-dh.d6,.to-dh.d7{color:#fff3dc;background:linear-gradient(180deg,#a0663a,#7c4a24);border-color:#d0a070}
+.to-dh.d8{color:#7a4a20;background:#fbe7c4;border-color:#e4bf86}
+@media (prefers-reduced-motion:reduce){.to-sang{animation:none;opacity:0}}
+.ticker-o{width:232px}
+.ticker-o .to-huy .to-hang{background:#9a5a1c;color:#fff;font-size:10.5px;padding:0 4px;box-shadow:none}
+.ticker-o.h1 .to-huy .to-hang{background:linear-gradient(135deg,#ffe9a0,#d9a032);color:#4a2800}
+.ticker-o.h2 .to-huy .to-hang{background:linear-gradient(135deg,#ffffff,#b8b0a2);color:#3d3a33}
+.ticker-o.h3 .to-huy .to-hang{background:linear-gradient(135deg,#ffd9c2,#b8714f);color:#3a1a0a}
+.to-kc{font-size:16px}

@@ -1,0 +1,74 @@
+/* Real transparent artwork layers. Source prompts: tools/logo-layer-prompts.json. */
+.gumballz-brand-loader,html #app-loading .ring{--gumballz-loader-size:112px;--gumballz-motion-time:8s;position:relative;display:inline-block;flex:none;width:var(--gumballz-loader-size);height:var(--gumballz-loader-size);box-sizing:border-box;border:0;border-radius:0;background:url('/shared/loading-logo.png') center/94% auto no-repeat;isolation:isolate;vertical-align:middle;animation:none}
+.gumballz-brand-loader[data-brand-motion],html #app-loading .ring[data-brand-motion]{background:none}
+.gumballz-brand-loader:before,.gumballz-brand-loader:after,html #app-loading .ring:before,html #app-loading .ring:after{content:none;animation:none;border:0}
+html #app-loading .ring,.gumballz-brand-loader--page{--gumballz-loader-size:144px}
+.gumballz-brand-loader--tile{--gumballz-loader-size:54px}.gumballz-brand-loader--small{--gumballz-loader-size:32px}
+.hu-ai-generating .gumballz-brand-loader{--gumballz-loader-size:clamp(82px,16vw,128px);margin-bottom:6px}
+html .is-pending .hu-jar-placeholder{animation:none}
+.gumballz-brand-loader > span,html #app-loading .ring > span,.gumballz-motion-assembly > span{position:absolute;display:block;pointer-events:none;animation-duration:var(--gumballz-motion-time);animation-iteration-count:infinite;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+.gumballz-motion-rocket svg{display:block;width:100%;height:100%;overflow:visible}
+.gumballz-motion-burst{width:2%;height:2%;left:49%;top:43%;border-radius:50%;background:#d5fbff;box-shadow:calc(var(--gumballz-loader-size)*.26) 0 #8aefff,calc(var(--gumballz-loader-size)*-.26) 0 #ac86ff,0 calc(var(--gumballz-loader-size)*.26) #f491dd,0 calc(var(--gumballz-loader-size)*-.26) #b4f5ff,calc(var(--gumballz-loader-size)*.18) calc(var(--gumballz-loader-size)*.18) #9de9ff,calc(var(--gumballz-loader-size)*-.18) calc(var(--gumballz-loader-size)*-.18) #d997ff}
+html .tile-spinner:before,html .tile-spinner:after,html .tile-loading:before,html .tile-loading:after,html .skel:after,html .cv-o:not(.da-co-anh) .cv-anh:after{content:none;animation:none;border:0}
+html .tile-loading{animation:none;background:var(--surface-sunken,#191620);display:grid;place-items:center}
+html .skel{display:grid;place-items:center}
+html .cv-anh > .gumballz-brand-loader{position:absolute;left:50%;top:50%;translate:-50% -50%}
+html .cv-o.da-co-anh .cv-anh > .gumballz-brand-loader{display:none}
+html .nav-ban-nut:not(.dang) > .gumballz-brand-loader{display:none}
+html .nav-ban-nut.dang > .gumballz-icon{display:none;animation:none}
+html .nav-ban-nut > .gumballz-brand-loader{--gumballz-loader-size:24px;order:-1}
+html .tile-spinner:not(.hien) .gumballz-brand-loader span{animation-play-state:paused}
+/* Universe-style staging: diagonal fly-by from a smoke portal, planet reveal, orbit, logo. */
+.gumballz-brand-loader,html #app-loading .ring{--gumballz-motion-time:8s;perspective:650px;overflow:clip;overflow-clip-margin:calc(var(--gumballz-loader-size)*.08)}
+.gumballz-motion-ground{display:none!important}
+.gumballz-motion-smoke{inset:0;z-index:2;animation-name:gumballz-portal}
+.gumballz-motion-smoke i{position:absolute;display:block;left:calc(50% + var(--puff-x));top:calc(62% + var(--puff-y));width:var(--puff-size);height:var(--puff-size);transform:translate(-50%,-50%);border-radius:47% 53% 43% 57%;background:radial-gradient(circle at 36% 28%,#e7dbf18c,transparent 48%),radial-gradient(ellipse at 60% 65%,#393153b3,transparent 66%),radial-gradient(ellipse,var(--puff-color) 12%,#746f9950 54%,transparent 72%);filter:blur(.7px)}
+.gumballz-motion-trail{z-index:3;left:37%;top:36%;width:25%;height:46%;border-radius:50%;background:radial-gradient(ellipse at 50% 20%,#fff 0%,#d8c5ffbb 12%,#f29ddd77 33%,#7d7cda25 52%,transparent 70%);filter:blur(3px);transform-origin:50% 20%;animation-name:gumballz-flyby-trail}
+.gumballz-motion-rocket{width:23%;height:55%;left:38%;top:27%;filter:drop-shadow(-2px 4px 3px #242035aa) drop-shadow(0 0 4px #efe8ff50);animation-name:gumballz-flyby;transform-origin:50% 60%;z-index:5}
+.gumballz-motion-nebula{inset:-8%;background:radial-gradient(ellipse at 25% 55%,#e5b0e077,transparent 40%),radial-gradient(ellipse at 70% 40%,#aba1ff88,transparent 38%),radial-gradient(ellipse,#5d4abc66,transparent 64%);filter:blur(6px);-webkit-mask:radial-gradient(ellipse,#000 20%,transparent 70%);mask:radial-gradient(ellipse,#000 20%,transparent 70%);animation-name:gumballz-nebula}
+.gumballz-motion-planet{inset:22%;border-radius:50%;background:url('/shared/loading-planet.svg') center/contain no-repeat;box-shadow:inset -5px -7px 15px #1d133eaa,inset 1px 2px 5px #f3e8ff,0 0 7px #d3b9ff,0 0 22px #b988fa66;animation-name:gumballz-world;z-index:1}
+.gumballz-motion-orbits{inset:16%;border:1px solid #e9cdffbb;border-radius:50%;box-shadow:0 0 4px #a9a0ff88,inset 0 0 4px #a9a0ff55;animation-name:gumballz-world-orbit;z-index:2}
+.gumballz-motion-orbits:before,.gumballz-motion-orbits:after{content:'';position:absolute;inset:-8%;border:1px solid #e4c1fba0;border-radius:50%;transform:rotate(65deg) scaleY(.4)}
+.gumballz-motion-orbits:after{inset:-15%;transform:rotate(-55deg) scaleY(.45)}
+.gumballz-motion-satellites{inset:0;animation-name:gumballz-satellites;z-index:3}
+.gumballz-motion-satellites i{position:absolute;display:grid;place-items:center;left:43%;top:43%;width:14%;height:14%;font-style:normal;font-size:calc(var(--gumballz-loader-size)*.09);font-weight:900;color:var(--sat-color);border-radius:40%;background:linear-gradient(145deg,#ffffff44,#8f64d522);border:1px solid #ffffff77;text-shadow:0 1px 2px #fff9,0 0 8px var(--sat-color);box-shadow:inset 1px 1px 3px #fff5,0 0 7px #b88cff55;transform:rotate(var(--sat-angle)) translateX(calc(var(--gumballz-loader-size)*.33)) rotate(calc(-1 * var(--sat-angle)))}
+.gumballz-motion-burst{z-index:4;animation-name:gumballz-universe-burst}
+@keyframes gumballz-portal{0%{opacity:0;transform:scale(.18) rotate(-20deg)}5%{opacity:.85;transform:scale(.7) rotate(-8deg)}13%{opacity:1;transform:scale(1) rotate(0)}24%{opacity:.8;transform:scale(1.2) rotate(15deg)}34%{opacity:0;transform:scale(1.45) rotate(28deg)}100%{opacity:0;transform:scale(1.45) rotate(28deg)}}
+@keyframes gumballz-flyby{0%,3%{opacity:0;transform:translate(-40%,70%) rotate(40deg) scale(.12)}6%{opacity:1;transform:translate(-30%,52%) rotate(40deg) scale(.36)}13%{opacity:1;transform:translate(10%,5%) rotate(43deg) scale(1.1)}20%{opacity:1;transform:translate(100%,-60%) rotate(46deg) scale(2.35)}25%{opacity:0;transform:translate(220%,-130%) rotate(48deg) scale(3.3)}26%,100%{opacity:0;transform:translate(220%,-130%) rotate(48deg) scale(3.3)}}
+@keyframes gumballz-flyby-trail{0%,4%{opacity:0;transform:translate(-5%,35%) rotate(40deg) scale(.1)}12%{opacity:1;transform:translate(0,5%) rotate(43deg) scale(.9)}22%{opacity:1;transform:translate(45%,-30%) rotate(46deg) scale(1.7)}32%,100%{opacity:0;transform:translate(70%,-50%) rotate(46deg) scale(2.1)}}
+@keyframes gumballz-nebula{0%,16%{opacity:0;transform:scale(.3)}26%{opacity:1;transform:scale(.95)}41%{opacity:.7;transform:scale(1.2) rotate(10deg)}58%,100%{opacity:0;transform:scale(1.5) rotate(20deg)}}
+@keyframes gumballz-world{0%,18%{opacity:0;transform:scale(.2) rotate(-20deg)}29%{opacity:1;transform:scale(1.1) rotate(0)}39%{opacity:1;transform:scale(1.05) rotate(12deg)}50%{opacity:.6;transform:scale(.8) rotate(25deg)}60%,100%{opacity:0;transform:scale(.4) rotate(40deg)}}
+@keyframes gumballz-world-orbit{0%,25%{opacity:0;transform:rotate(-20deg) scaleY(.45) scale(.4)}33%{opacity:.9;transform:rotate(-20deg) scaleY(.45) scale(1)}47%{opacity:.8;transform:rotate(20deg) scaleY(.5) scale(1.1)}59%,100%{opacity:0;transform:rotate(50deg) scaleY(.5) scale(1.3)}}
+@keyframes gumballz-satellites{0%,29%{opacity:0;transform:scale(.3) rotate(-30deg)}35%{opacity:1;transform:scale(1) rotate(0)}45%{opacity:1;transform:scale(1.1) rotate(50deg)}55%,100%{opacity:0;transform:scale(1.4) rotate(100deg)}}
+@keyframes gumballz-universe-burst{0%,21%{opacity:0;transform:scale(.1) rotate(-20deg)}28%{opacity:1;transform:scale(1) rotate(0)}42%{opacity:.4;transform:scale(1.65) rotate(25deg)}52%,100%{opacity:0;transform:scale(1.9) rotate(40deg)}}
+
+/* These objects stay independent for the entire loop; no replacement by a flat logo. */
+.gumballz-motion-assembly{inset:0;z-index:3;animation-name:gumballz-logo-stage;transform-style:preserve-3d}
+.gumballz-logo-layer{background:var(--logo-asset) center/contain no-repeat;filter:drop-shadow(0 2px 2px #20146355)}
+.gumballz-logo-base{left:8%;top:10%;width:77%;height:77%;z-index:1;animation-name:gumballz-layer-base}
+.gumballz-logo-note{left:66%;top:16%;width:32%;height:45%;z-index:2;animation-name:gumballz-layer-note}
+.gumballz-logo-name{left:2%;top:27%;width:76%;height:27%;z-index:5;animation-name:gumballz-layer-name}
+.gumballz-logo-live{left:12%;top:48%;width:43%;height:29%;z-index:4;animation-name:gumballz-layer-live}
+.gumballz-logo-person{left:58%;top:42%;width:38%;height:43%;background:none;z-index:6;animation-name:gumballz-layer-person}
+.gumballz-logo-person:before{content:'';position:absolute;inset:12% -2% -4%;border:calc(var(--gumballz-loader-size)*.014) solid #8df3ff;border-radius:50%;background:radial-gradient(circle at 30% 20%,#71edff,#169bd7 50%,#7158d5);box-shadow:2px 3px 0 #eea8f6,0 0 4px #8ceaff55}
+html .gumballz-brand-loader .gumballz-logo-person img,html #app-loading .ring .gumballz-logo-person img{opacity:1;position:absolute;display:block;left:-10%;bottom:0;width:120%;height:112%;object-fit:contain;object-position:bottom;clip-path:ellipse(50% 67% at 50% 32%)}
+.gumballz-logo-layer:not(.gumballz-logo-person):after{content:'';position:absolute;inset:0;background:linear-gradient(110deg,transparent 28%,#fff9 48%,#a0f4ffbb 50%,transparent 72%) -200% 0/45% 100% no-repeat;-webkit-mask:var(--logo-asset) center/contain no-repeat;mask:var(--logo-asset) center/contain no-repeat;animation:gumballz-layer-glint var(--gumballz-motion-time) ease-in-out infinite;mix-blend-mode:screen}
+.gumballz-logo-badge{left:24%;top:77%;width:23%;height:8%;border:1px solid #ffa4e1aa;border-radius:calc(var(--gumballz-loader-size)*.04);background:linear-gradient(120deg,#ff6a9b,#e133bf);box-shadow:0 2px 0 #5736be;z-index:6;color:white;font:900 calc(var(--gumballz-loader-size)*.045)/1 system-ui;display:flex!important;align-items:center;justify-content:center;gap:5%;animation-name:gumballz-layer-details;transform:rotate(-8deg)}
+.gumballz-logo-badge i{display:block;width:14%;aspect-ratio:1;border-radius:50%;background:white}
+.gumballz-logo-star-top,.gumballz-logo-star-bottom{background:conic-gradient(from 25deg,#fff,#ae97ff,#5c9bfa,#aff8ff,#fff);clip-path:polygon(50% 0,65% 32%,100% 50%,66% 65%,50% 100%,34% 66%,0 50%,33% 33%);z-index:7;animation-name:gumballz-layer-details;filter:drop-shadow(0 0 4px #8eefff)}
+.gumballz-logo-star-top{left:65%;top:12%;width:8%;height:12%}.gumballz-logo-star-bottom{left:7%;top:80%;width:9%;height:13%}
+.gumballz-logo-front-orbit{left:0;top:51%;width:100%;height:30%;border:calc(var(--gumballz-loader-size)*.006) solid #8af1ff;border-top-color:transparent;border-radius:50%;transform:rotate(-17deg);z-index:8;box-shadow:0 2px 1px #c2fcff55;animation-name:gumballz-layer-details}
+@keyframes gumballz-logo-stage{0%,40%{opacity:0;transform:scale(.8)}45%,92%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.88)}}
+@keyframes gumballz-layer-base{0%,40%{opacity:0;transform:scale(.15) rotateY(-60deg) rotate(-30deg)}55%{opacity:1;transform:scale(1.03) rotateY(3deg)}64%,100%{opacity:1;transform:none}}
+@keyframes gumballz-layer-note{0%,47%{opacity:0;transform:translate(45%,-35%) scale(.25) rotateY(60deg) rotate(-30deg)}62%{opacity:1;transform:translate(-2%,2%) scale(1.04) rotate(2deg)}70%,100%{opacity:1;transform:none}}
+@keyframes gumballz-layer-name{0%,45%{opacity:0;transform:translate(-40%,-30%) scale(.3) rotateY(40deg) rotate(-14deg)}61%{opacity:1;transform:translate(1%,1%) scale(1.02)}68%,100%{opacity:1;transform:none}}
+@keyframes gumballz-layer-live{0%,49%{opacity:0;transform:translate(-20%,40%) scale(.3) rotateX(50deg) rotate(18deg)}65%{opacity:1;transform:translate(0,-2%) scale(1.03)}72%,100%{opacity:1;transform:none}}
+@keyframes gumballz-layer-person{0%,52%{opacity:0;transform:translate(35%,25%) scale(.4) rotateY(-50deg)}68%{opacity:1;transform:translate(-1%,0) scale(1.02)}75%,100%{opacity:1;transform:none}}
+@keyframes gumballz-layer-details{0%,61%{opacity:0;scale:.2}76%,100%{opacity:1;scale:1}}
+@keyframes gumballz-layer-glint{0%,76%{opacity:0;background-position:-200% 0}79%{opacity:1;background-position:-200% 0}91%{opacity:1;background-position:300% 0}95%,100%{opacity:0;background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){
+ .gumballz-brand-loader > span,html #app-loading .ring > span{animation:none;opacity:0;transform:none}
+ .gumballz-brand-loader > .gumballz-motion-assembly,html #app-loading .ring > .gumballz-motion-assembly{opacity:1}
+ .gumballz-motion-assembly > span{animation:none;opacity:1;scale:1}
+ .gumballz-logo-layer:after{animation:none!important;opacity:0}
+}

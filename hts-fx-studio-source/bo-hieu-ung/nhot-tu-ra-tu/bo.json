@@ -1,0 +1,248 @@
+{
+  "vaiTro": {},
+  "diem": {},
+  "kichHoat": [
+    {
+      "loai": "nut"
+    }
+  ],
+  "mau": true,
+  "nhom": {
+    "id": "nhot-tu",
+    "ten": "Nhốt tù",
+    "vai": "het",
+    "thuTu": 3
+  },
+  "ten": "Nhốt tù · Ra tù",
+  "moTa": "Kết thúc trò Nhốt tù khi hết giờ: ổ khoá trái tim bật mở bay đi, song sắt kéo lên, chữ “Được thả rồi nè ✨” kèm mưa sao.",
+  "elements": [
+    {
+      "id": "vien-toi",
+      "ten": "Viền tối phòng giam",
+      "anh": "vien-toi.png",
+      "kichThuoc": 1
+    },
+    {
+      "id": "song-sat",
+      "ten": "Song sắt",
+      "anh": "song-sat.png",
+      "kichThuoc": 1
+    },
+    {
+      "id": "o-khoa",
+      "ten": "Ổ khoá trái tim",
+      "anh": "o-khoa.png",
+      "kichThuoc": 0.24
+    },
+    {
+      "id": "chu-ra",
+      "ten": "Được thả rồi nè ✨",
+      "chu": "Được thả rồi nè ✨",
+      "mau": "#fff4f8",
+      "vien": "#ff8a3d",
+      "kichThuoc": 0.3
+    }
+  ],
+  "tracks": [
+    {
+      "loai": "overlay",
+      "element": "vien-toi",
+      "ten": "Viền tối tan",
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.5,
+          "y": 0.5,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 0.9,
+          "x": 0.5,
+          "y": 0.5,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 1.5,
+          "x": 0.5,
+          "y": 0.5,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 0,
+          "ease": "out"
+        }
+      ]
+    },
+    {
+      "loai": "overlay",
+      "element": "o-khoa",
+      "ten": "Ổ khoá bật mở",
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.5,
+          "y": 0.66,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 0.25,
+          "x": 0.5,
+          "y": 0.66,
+          "xoay": -6,
+          "scale": 1.08,
+          "opacity": 1,
+          "ease": "inOut"
+        },
+        {
+          "t": 0.4,
+          "x": 0.5,
+          "y": 0.66,
+          "xoay": 6,
+          "scale": 1.08,
+          "opacity": 1,
+          "ease": "inOut"
+        },
+        {
+          "t": 0.8,
+          "x": 0.82,
+          "y": 1.12,
+          "xoay": 160,
+          "scale": 0.7,
+          "opacity": 1,
+          "ease": "in"
+        },
+        {
+          "t": 0.85,
+          "x": 0.82,
+          "y": 1.12,
+          "xoay": 160,
+          "scale": 0.7,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.4,
+      "viec": "am-thanh",
+      "am": "kieng",
+      "amLuong": 0.8
+    },
+    {
+      "loai": "overlay",
+      "element": "song-sat",
+      "ten": "Song sắt kéo lên",
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 0.5,
+          "y": 0.5,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 0.6,
+          "x": 0.5,
+          "y": 0.5,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 1.2,
+          "x": 0.5,
+          "y": -0.6,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1,
+          "ease": "inOut"
+        },
+        {
+          "t": 1.25,
+          "x": 0.5,
+          "y": -0.6,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.7,
+      "viec": "am-thanh",
+      "am": "vut",
+      "amLuong": 0.7
+    },
+    {
+      "loai": "su-kien",
+      "t": 1.2,
+      "viec": "am-thanh",
+      "am": "ting",
+      "amLuong": 0.9
+    },
+    {
+      "loai": "su-kien",
+      "t": 1.2,
+      "viec": "mua",
+      "kieu": "sao",
+      "giay": 1.6,
+      "matDo": 0.5
+    },
+    {
+      "loai": "overlay",
+      "element": "chu-ra",
+      "ten": "Chữ Được thả rồi nè",
+      "keyframes": [
+        {
+          "t": 1.15,
+          "x": 0.5,
+          "y": 0.4,
+          "xoay": 0,
+          "scale": 0,
+          "opacity": 1
+        },
+        {
+          "t": 1.5,
+          "x": 0.5,
+          "y": 0.4,
+          "xoay": 0,
+          "scale": 1.06,
+          "opacity": 1,
+          "ease": "back"
+        },
+        {
+          "t": 1.65,
+          "x": 0.5,
+          "y": 0.4,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 2.9,
+          "x": 0.5,
+          "y": 0.4,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 1
+        },
+        {
+          "t": 3.2,
+          "x": 0.5,
+          "y": 0.37,
+          "xoay": 0,
+          "scale": 1,
+          "opacity": 0
+        }
+      ]
+    }
+  ],
+  "id": "nhot-tu-ra-tu"
+}

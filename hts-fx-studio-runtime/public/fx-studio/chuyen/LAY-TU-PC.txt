@@ -1,0 +1,28 @@
+LỚP ÁNH SÁNG CHUYỂN CẢNH — CẦN CHÉP TỪ PC VÀO THƯ MỤC NÀY
+==========================================================
+
+Thư mục này (public/fx-studio/chuyen/) được app phục vụ ở URL /studio/chuyen/…
+Bundle studio-ve (bản vẽ chung với web, src/lib/studio/hieu-ung.ts → LOP_CHUYEN)
+gọi đúng 5 tệp sau — tên phải giữ NGUYÊN:
+
+  heatwave.mp4
+  hot-flash.mp4
+  pov-flare.mp4
+  bokeh.mp4
+  blissful.mp4
+
+(cả 5 khoảng 367 KB, video nền đen, hoà bằng screen / lighter)
+
+Lấy ở đâu:
+  Trên PC, kho web: Ma nguon web\public\studio\chuyen\*.mp4
+  (kho web chặn *.mp4 trong .gitignore nên Mac không có; kho app thì KHÔNG chặn
+  *.mp4 và build.files đã gồm public/**, nên chép vào đây rồi commit là xong —
+  không cần sửa .gitignore).
+
+Lệnh mẫu trên PC (PowerShell 7, chạy ở thư mục cha chứa cả hai kho — sửa đường cho đúng máy):
+  Copy-Item "huutichsop-web\Ma nguon web\public\studio\chuyen\*.mp4" "hts-fx-studio\public\fx-studio\chuyen\"
+
+Thiếu tệp thì sao:
+  Máy xem trước (may-xem.ts) và bộ xuất tự bỏ qua lớp ánh sáng đó (tệp 404 → readyState 0),
+  không ném lỗi — video vẫn dựng/xuất được nhưng chuyển cảnh thiếu vệt sáng, KHÔNG khớp web.
+  Vì vậy phải chép đủ 5 tệp trước khi phát hành app.

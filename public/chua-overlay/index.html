@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chùa Công Đức · GumballZ Live</title>
+  <link rel="stylesheet" href="/chua-overlay/font/font.css?v=1">
+  <link rel="stylesheet" href="/chua-overlay/chua.css?v=20261110-t50">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/chua-overlay/chua.js?v=20261110-t50" defer></script>
+</head>
+<body>
+  <!-- Lớp phủ Chùa Công Đức (04-11-2026, lần 3): nền trong suốt — chỉ khung viền + chữ có bóng (quy ước trên live).
+       (a) bảng công đức mùa, (b) tiến độ chùa, (c) hiệu ứng lên danh hiệu / nâng cấp chùa. Mọi chữ dựng bằng JS. -->
+  <section id="tien-do" class="tien-do" hidden aria-label="Tiến độ xây chùa"></section>
+  <section id="bang" class="bang" hidden aria-label="Bảng công đức"></section>
+  <section id="mo-go" class="mo-go" hidden aria-hidden="true"><div class="mg-bay" id="mg-bay"></div><div class="mg-mo" id="mg-mo"><img class="mg-than" src="/donate-overlay/chua/mo-than.webp" alt=""><img class="mg-dui" src="/donate-overlay/chua/mo-dui.webp" alt=""></div></section>
+  <div id="le-bay" class="le-bay" aria-hidden="true"></div>
+  <div id="mo-combo" class="mo-combo" hidden aria-live="polite"></div>
+  <section id="ho" class="ho" hidden aria-hidden="true"></section>
+  <section id="cong-trinh" class="cong-trinh" hidden aria-label="Công trình buổi live"></section>
+  <section id="top50" class="top50" hidden aria-label="Top 50 chùa"></section>
+  <div id="san-khau" class="san-khau" aria-live="polite"></div>
+</body>
+</html>

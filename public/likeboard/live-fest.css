@@ -1,0 +1,109 @@
+/* Live Fest (21-11-2026) — khối "livefest" của trang Lớp phủ, xem live-fest.js.
+   Kích thước tính trong khung 1080 (lop-phu.js phóng cả khối theo cỡ thật). */
+.lf-cot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 6px;
+  font-family: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  user-select: none;
+}
+.lf-cot.ngang {
+  flex-direction: row;
+  align-items: center;
+  gap: 18px;
+}
+.lf-cot[hidden] { display: none; }
+
+/* "1 🪙 = 2 điểm" */
+.lf-dong {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.lf-dong .lf-diem { color: #5fd8ff; }
+.lf-dong .lf-xu { width: 26px; height: 26px; }
+.lf-dong .lf-phieu-nho { width: 34px; height: 26px; }
+
+.lf-qua {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 170px;
+}
+.lf-anh {
+  width: 112px;
+  height: 112px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+.lf-ten {
+  max-width: 170px;
+  padding: 2px 10px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lf-gia {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 12px 3px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.62);
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1;
+}
+.lf-gia .lf-xu { width: 22px; height: 22px; }
+
+.lf-phieu-anh {
+  width: 96px;
+  height: 72px;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45));
+}
+
+/* Ô chưa chọn quà — chỉ có trong khung kéo thả (?chinh=1). */
+.lf-cong {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  border: 3px dashed rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 56px;
+  font-weight: 300;
+  color: #fff;
+  cursor: pointer;
+}
+.che-do-chinh .lf-qua { cursor: pointer; }
+.che-do-chinh .lf-qua:hover .lf-anh { outline: 2px solid #ff3b5c; outline-offset: 4px; border-radius: 14px; }
+
+/* Để ngang: thu icon và chữ để cả hàng (2 dòng điểm + 5 quà + phiếu) vừa khung
+   1080 ở cỡ 100% — cỡ dọc mà xếp ngang thì rộng ~1150px, tràn mép. */
+.lf-cot.ngang { gap: 10px; }
+.lf-cot.ngang .lf-anh { width: 84px; height: 84px; }
+.lf-cot.ngang .lf-cong { font-size: 44px; }
+.lf-cot.ngang .lf-dong { font-size: 22px; padding: 5px 12px; gap: 5px; }
+.lf-cot.ngang .lf-dong .lf-xu { width: 22px; height: 22px; }
+.lf-cot.ngang .lf-dong .lf-phieu-nho { width: 28px; height: 22px; }
+.lf-cot.ngang .lf-gia { font-size: 18px; }
+.lf-cot.ngang .lf-gia .lf-xu { width: 18px; height: 18px; }
+.lf-cot.ngang .lf-phieu-anh { width: 76px; height: 57px; }
+.lf-cot.ngang .lf-ten { max-width: 110px; font-size: 15px; }

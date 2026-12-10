@@ -1,0 +1,69 @@
+{
+  "author": "GumballZ",
+  "build": {
+    "appId": "com.gumballz.live",
+    "asarUnpack": [
+      "server/giu-cho.js"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "server/**/*",
+      "public/**/*",
+      "hts-fx-studio-runtime/**/*",
+      "package.json"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "oneClick": false
+    },
+    "productName": "GumballZ Live",
+    "publish": {
+      "owner": "nughnguyen",
+      "provider": "github",
+      "repo": "GumballZ-TikTok-Live-Overlay"
+    },
+    "win": {
+      "target": [
+        {
+          "arch": [
+            "x64"
+          ],
+          "target": "nsis"
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.9",
+    "express": "^5.2.1",
+    "multer": "^2.2.0",
+    "playwright-core": "^1.62.1",
+    "socket.io": "^4.8.3",
+    "tiktok-live-connector": "^2.4.3"
+  },
+  "description": "Trung tâm điều khiển video lên OBS: tự động theo sự kiện TikTok LIVE, và thủ công qua bảng nút kiểu Stream Deck.",
+  "devDependencies": {
+    "electron": "^37.10.3",
+    "electron-builder": "^26.0.0"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "license": "ISC",
+  "main": "electron/main.js",
+  "name": "gumballz-live",
+  "productName": "GumballZ Live",
+  "scripts": {
+    "dev": "electron .",
+    "dist": "electron-builder",
+    "pack": "electron-builder --dir",
+    "start": "electron ."
+  },
+  "type": "commonjs",
+  "version": "1.9.32"
+}

@@ -1,0 +1,1412 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GumballZ Live — Tính năng nâng cao</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <link rel="stylesheet" href="/likeboard/lop-phu.css?v=20261031-cuon" />
+  <link rel="stylesheet" href="/likeboard-admin/lop-phu-admin.css?v=20261202-noel" />
+  <link rel="stylesheet" href="/vong-quay-admin/vong-quay-admin.css" />
+  <link rel="stylesheet" href="/vinh-danh-admin/vinh-danh-admin.css?v=20261028-luoi2" />
+  <link rel="stylesheet" href="/vao-phong-admin/vao-phong-admin.css?v=20261201-goi" />
+  <script src="/shared/tailwind.js"></script>
+  <!-- Cứu những khối .rise/.pop/.fade-in bị kẹt ở opacity 0 khi trang nạp lúc
+       cửa sổ đang ẩn. Phải nằm TRƯỚC nội dung để bắt được cả lượt nạp đầu. -->
+  <script src="/shared/hoat-anh.js"></script>
+  <script src="/shared/hop-thoai.js"></script>
+  <script src="/shared/icon.js"></script>
+  <script src="/shared/tim-qua.js?v=20261110"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="h-full min-h-full">
+  <div id="app-loading" role="status" aria-label="Đang tải GumballZ Live"><div class="ring"></div></div>
+  <script>
+    // Goi khi trang da nap xong du lieu dau tien. Co "load" lam luoi an toan:
+    // trang nao quen goi thi man cho van tu tat, khong bao gio ket lai.
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 80); });
+  </script>
+
+  <!-- Hai ngăn: bên trái cuộn (danh sách dạng dòng), bên phải đứng yên (khung
+       xem trước) — cuộn tới đâu khung vẫn nằm đó. -->
+  <div class="lp-trang">
+    <div class="lp-trai">
+      <div class="lp-trai-trong">
+
+        <div class="lp-dau">
+          <div class="min-w-0">
+            <p class="trang-mo">Không gian làm việc</p>
+            <h1 class="trang-ten" data-video-huong-dan="theo-muc">Tính năng nâng cao</h1>
+            <p class="trang-ta">Bảng thả tim, bảng quà, Hủ quà, Vòng quay may mắn và hiệu ứng Vào phòng. Sửa mọi thứ ngay trên khung bên phải.</p>
+          </div>
+          <div id="status-badge" class="badge badge-neutral shrink-0">Chưa LIVE</div>
+        </div>
+
+        <!-- URL cho OBS -->
+        <section class="lp-the lp-the-url lp-the-url-lopphu">
+          <div class="lp-the-dau"><span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-overlay"></use></svg></span><span>URL lớp Phủ</span></span><span class="lp-url-nhan">BXH · Bảng quà · Hủ quà · Vòng quay</span></div>
+          <div class="lp-url">
+            <input id="board-url" readonly class="input" />
+            <button id="btn-copy" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-copy"></use></svg>Sao chép</button>
+            <a id="btn-open" href="/gumballz/lopphu.live" target="_blank" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-preview"></use></svg>Mở</a>
+          </div>
+        </section>
+
+        <!-- ================= Mục: Bảng xếp hạng thả tim =================
+             Công tắc hiện / ẩn nằm ngay đầu mục (28-09-2026 — thay cho thẻ
+             "Các khối trên lớp phủ" riêng đã bỏ). -->
+        <section id="muc-likeboard" class="lp-the lp-muc" data-khoi-dk="likeboard">
+          <div class="lp-the-dau">
+            <span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-like-ranking"></use></svg></span><span>Bảng xếp hạng thả tim</span></span>
+            <label class="lp-cong-tac" title="Hiện / ẩn trên lớp phủ"><input type="checkbox" class="khoi-hien" data-khoi="likeboard" /><i></i></label>
+          </div>
+
+          <div class="lp-dong">
+            <span class="lp-nhan">Tiêu đề<small>Hoặc bấm đúp vào tiêu đề trên khung</small></span>
+            <input id="lb-tieu-de" class="input lp-o-chu" maxlength="30" placeholder="BXH Tap Tap" />
+          </div>
+          <div class="lp-dong">
+            <span class="lp-nhan">Kích thước<small>Kéo chấm đỏ ở góc khối trên khung</small></span>
+            <span class="lp-hang"><b class="khoi-co-so">100%</b><button type="button" class="khoi-co-goc lp-nut-chu">Về 100%</button></span>
+          </div>
+          <div class="lp-dong">
+            <span class="lp-nhan">Vị trí<small>Kéo khối trên khung để dời</small></span>
+            <span class="lp-hang"><span class="khoi-vi-tri lp-mo"></span><button type="button" class="khoi-ve-cho lp-nut-chu">Về chỗ mặc định</button></span>
+          </div>
+          <div class="lp-dong">
+            <span class="lp-nhan">Bảng mẫu khi chưa ai thả tim<small>Hiện số liệu mẫu cả trên OBS, để căn chỗ trước khi lên sóng</small></span>
+            <label class="lp-cong-tac"><input type="checkbox" id="lb-mau" /><i></i></label>
+          </div>
+          <!-- Mẫu bảng như SẢN PHẨM (28-09-2026): bốn thẻ đều nhau, ảnh chụp từ
+               chính bảng ở từng mẫu. Ba mẫu miễn phí; mẫu Việt Nam (Rồng Vàng)
+               −90% còn 9.000đ, mua một lần dùng mãi. -->
+          <div class="lp-dong lp-dong-mau-bang">
+            <span class="lp-nhan">Mẫu bảng<small>Bấm để dùng · mẫu trả phí bấm để xem thử và mua</small></span>
+            <div class="lp-mau-bang">
+                <button type="button" data-theme="tim" class="btn-theme the-mau">
+                  <span class="the-mau-anh"><img src="/likeboard-admin/goi/bxh-tim.webp" alt="" /></span>
+                  <b class="the-mau-ten">Tím Ngân Hà</b>
+                  <span class="the-mau-gia mien-phi">Miễn phí</span>
+                </button>
+                <button type="button" data-theme="hong" class="btn-theme the-mau">
+                  <span class="the-mau-anh"><img src="/likeboard-admin/goi/bxh-hong.webp" alt="" /></span>
+                  <b class="the-mau-ten">Hồng Pha Lê</b>
+                  <span class="the-mau-gia mien-phi">Miễn phí</span>
+                </button>
+                <button type="button" data-theme="hoangkim" class="btn-theme the-mau">
+                  <span class="the-mau-anh"><img src="/likeboard-admin/goi/bxh-hoangkim.webp" alt="" /></span>
+                  <b class="the-mau-ten">Hoàng Kim</b>
+                  <span class="the-mau-gia mien-phi">Miễn phí</span>
+                </button>
+                <button type="button" data-theme="halloween" class="btn-theme the-mau halloween-choice">
+                  <span class="halloween-new">NEW</span>
+                  <span class="the-mau-anh"><img src="/likeboard/halloween/board-halloween.png" alt="" loading="lazy" /></span>
+                  <b class="the-mau-ten">Đêm Halloween</b>
+                  <span class="the-mau-gia mien-phi">Miễn phí</span>
+                </button>
+                <button type="button" data-theme="rongvang" class="btn-theme the-mau btn-rong" id="btn-rong">
+                  <span class="the-mau-anh"><img src="/likeboard-admin/goi/bxh-rong-vang.webp" alt="" /><i id="rong-giam" class="the-mau-giam">-90%</i></span>
+                  <b class="the-mau-ten">Rồng Vàng</b>
+                  <span class="the-mau-phu">Việt Nam</span>
+                  <span class="the-mau-gia"><strong id="rong-gia">9.000đ</strong><s id="rong-goc">90.000đ</s></span>
+                  <span class="the-mau-trang" id="rong-trang"></span>
+                </button>
+            </div>
+          </div>
+          <div class="lp-dong">
+            <span class="lp-nhan">Mục tiêu<small id="goal-hint"></small></span>
+            <span class="lp-hang">
+              <span class="lp-seg">
+                <button data-field="goal" data-mode="auto" class="btn-mode">Tự động</button>
+                <button data-field="goal" data-mode="manual" class="btn-mode">Thủ công</button>
+              </span>
+              <input id="goal-input" type="number" min="10" step="100" class="input lp-o-so" />
+              <span class="lp-mo">tim</span>
+            </span>
+          </div>
+          <div class="lp-dong">
+            <span class="lp-nhan">Mốc tap liên tục<small id="burst-hint"></small></span>
+            <span class="lp-hang">
+              <span class="lp-seg">
+                <button data-field="burst" data-mode="auto" class="btn-mode">Tự động</button>
+                <button data-field="burst" data-mode="manual" class="btn-mode">Thủ công</button>
+              </span>
+              <input id="burst-input" type="number" min="10" step="10" class="input lp-o-so" />
+              <span class="lp-mo">tim</span>
+            </span>
+          </div>
+
+          <div class="lp-the-dau lp-the-dau-phu">
+            <span>Phiên này</span>
+            <button id="btn-reset" class="btn btn-danger btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg>Làm mới bảng</button>
+          </div>
+          <div class="lp-so-lieu">
+            <div><small>Tổng tim</small><b id="total-likes" class="brand-text">0</b></div>
+            <div><small>Tốc độ</small><b id="pace-rate">0 tim/phút</b></div>
+            <div><small>Đã vinh danh</small><b id="pace-cards">0 lượt</b></div>
+          </div>
+          <div class="lp-muc-tieu">
+            <div class="lp-mo"><span id="goal-text">Mục tiêu: 100 tim</span><span id="progress-text">0%</span></div>
+            <div class="tt-meter"><div id="progress-fill" class="tt-meter-fill" style="width: 0"></div></div>
+          </div>
+          <div id="rank-list" class="lp-bxh"></div>
+        </section>
+
+        <!-- ================= Mục: Bảng quà tặng =================
+             Nhiều danh sách (28-09-2026): mỗi danh sách là một khối riêng trên
+             lớp phủ, một lưới cột × dòng cố định, hiện kiểu ô vuông hoặc thanh
+             ngang. Chỗ trống có dấu "+", bấm vào để đặt quà. -->
+        <div id="muc-qua" class="lp-muc lp-muc-qua" hidden>
+          <section class="lp-the">
+            <div class="lp-the-dau">
+              <span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-board"></use></svg></span><span>Danh sách quà</span></span>
+              <button type="button" id="ds-them" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Tạo danh sách</button>
+            </div>
+            <div id="ds-tab" class="lp-ds-tab" role="tablist" aria-label="Các danh sách quà"></div>
+          </section>
+
+          <section id="ds-the" class="lp-the" data-khoi-dk="">
+            <div class="lp-ds-dau">
+              <input id="ds-ten" class="input lp-ds-ten" maxlength="30" placeholder="Tên danh sách" title="Tên danh sách (chỉ để bạn phân biệt, không lên sóng)" />
+              <label class="lp-cong-tac" title="Hiện / ẩn danh sách này trên lớp phủ"><input type="checkbox" id="ds-hien" /><i></i></label>
+              <button type="button" id="ds-xoa" class="lp-nut-nho nguy" title="Xoá danh sách này" aria-label="Xoá danh sách"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-delete"></use></svg></button>
+            </div>
+
+            <div class="lp-dong">
+              <span class="lp-nhan">Kiểu hiển thị</span>
+              <span class="lp-seg">
+                <button type="button" data-kieu="luoi" class="btn-kieu seg-btn">Ô vuông</button>
+                <button type="button" data-kieu="thanh" class="btn-kieu seg-btn seg-divider">Thanh ngang</button>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Lưới<small id="luoi-hint"></small></span>
+              <span class="lp-hang">
+                <span class="lp-mo">Cột</span>
+                <div class="lp-buoc">
+                  <button type="button" id="cot-bot" aria-label="Bớt một cột">−</button>
+                  <span id="cot-so">3</span>
+                  <button type="button" id="cot-them" aria-label="Thêm một cột">+</button>
+                </div>
+                <span class="lp-mo">Dòng</span>
+                <div class="lp-buoc">
+                  <button type="button" id="hang-bot" aria-label="Bớt một dòng">−</button>
+                  <span id="hang-so">2</span>
+                  <button type="button" id="hang-them" aria-label="Thêm một dòng">+</button>
+                </div>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Cuộn trên sóng</span>
+              <span class="lp-seg">
+                <button type="button" data-cuon="tat" class="btn-cuon seg-btn">Đứng yên</button>
+                <button type="button" data-cuon="ngang" class="btn-cuon seg-btn seg-divider">Ngang</button>
+                <button type="button" data-cuon="doc" class="btn-cuon seg-btn seg-divider">Dọc</button>
+              </span>
+            </div>
+            <div class="lp-dong" id="cuon-kieu-dong">
+              <span class="lp-nhan">Kiểu chạy</span>
+              <span class="lp-seg">
+                <button type="button" data-cuon-kieu="qua-lai" class="btn-cuon-kieu seg-btn" title="Trượt tới cuối rồi trượt về, dừng một chút ở hai đầu">⇄ Qua lại</button>
+                <button type="button" data-cuon-kieu="lap" class="btn-cuon-kieu seg-btn seg-divider" title="Chạy một chiều mãi, nối đuôi liền mạch">↻ Vòng lặp một chiều</button>
+              </span>
+            </div>
+            <div class="lp-dong" id="cuon-chi-tiet">
+              <span class="lp-nhan">Hiện cùng lúc<small id="cuon-hint"></small></span>
+              <span class="lp-hang">
+                <span class="lp-mo" id="hien-mo">Cột</span>
+                <div class="lp-buoc">
+                  <button type="button" id="hien-bot" aria-label="Hiện ít hơn">−</button>
+                  <span id="hien-so">2</span>
+                  <button type="button" id="hien-them" aria-label="Hiện nhiều hơn">+</button>
+                </div>
+                <span class="lp-seg">
+                  <button type="button" data-toc="25" class="btn-toc seg-btn">Chậm</button>
+                  <button type="button" data-toc="45" class="btn-toc seg-btn seg-divider">Vừa</button>
+                  <button type="button" data-toc="80" class="btn-toc seg-btn seg-divider">Nhanh</button>
+                </span>
+              </span>
+            </div>
+
+            <p class="lp-goi-y lp-goi-y-luoi">Bấm <b>+</b> để đặt quà vào chỗ đó — ở lưới dưới đây hoặc ngay trên khung bên phải. Kéo một ô sang chỗ khác để đổi vị trí. Chỗ trống không hiện lên sóng.</p>
+            <div id="ds-luoi" class="lp-luoi"></div>
+
+            <!-- Ô đang chọn -->
+            <div id="o-sua" class="lp-o-sua" hidden>
+              <div id="o-sua-anh" class="lp-o-sua-anh"></div>
+              <div class="lp-o-sua-giua">
+                <div class="lp-o-sua-ten"><b id="o-sua-ten"></b><span id="o-sua-gia" class="gift-coin"></span><span id="o-sua-tong" class="lp-qua-tong"></span></div>
+                <input id="o-nhan" class="input lp-qua-nhan" maxlength="24" placeholder="Chữ trên ô" title="Chữ trên ô (hoặc bấm đúp vào ô trên khung)" />
+              </div>
+              <div class="lp-o-sua-nut">
+                <button type="button" class="lp-nut-nho" data-hd="thu" title="Chạy thử hiệu ứng trên khung xem trước (không cộng số)" aria-label="Xem thử hiệu ứng"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-preview"></use></svg></button>
+                <button type="button" class="lp-nut-nho" data-hd="vang" title="Ô nền vàng" aria-label="Ô nền vàng">★</button>
+                <button type="button" class="lp-nut-nho" data-hd="doi" title="Đổi sang món quà khác" aria-label="Đổi quà"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+                <button type="button" class="lp-nut-nho nguy" data-hd="xoa" title="Bỏ quà khỏi chỗ này" aria-label="Xoá ô"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-delete"></use></svg></button>
+              </div>
+            </div>
+
+            <div class="lp-dong">
+              <span class="lp-nhan">Kích thước<small>Kéo chấm đỏ ở góc khối trên khung</small></span>
+              <span class="lp-hang"><b class="khoi-co-so">100%</b><button type="button" class="khoi-co-goc lp-nut-chu">Về 100%</button></span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Vị trí<small>Kéo khối trên khung để dời</small></span>
+              <span class="lp-hang"><span class="khoi-vi-tri lp-mo"></span><button type="button" class="khoi-ve-cho lp-nut-chu">Về chỗ mặc định</button></span>
+            </div>
+          </section>
+
+          <section id="ds-trong" class="lp-the lp-ds-trong" hidden>
+            Chưa có danh sách quà nào. Bấm <b>Tạo danh sách</b> để bắt đầu.
+          </section>
+
+          <section class="lp-the">
+            <div class="lp-the-dau">Tuỳ chọn chung cho mọi danh sách</div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Số dưới mỗi ô</span>
+              <span class="lp-seg">
+                <button type="button" data-so="gia-tri" class="btn-so seg-btn">Tổng giá trị 💎</button>
+                <button type="button" data-so="so-luong" class="btn-so seg-btn seg-divider">Số lượng quà</button>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Khi có người tặng<small>Ô chuyển vàng, viền sáng chạy quanh, ảnh quà chuyển động</small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="qua-hieu-ung" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Sáng trong<small>Tính từ món quà cuối, tặng tiếp thì kéo dài</small></span>
+              <span class="lp-hang">
+                <div class="lp-buoc">
+                  <button type="button" id="sang-bot" aria-label="Bớt">−</button>
+                  <span id="sang-so">8</span>
+                  <button type="button" id="sang-them" aria-label="Thêm">+</button>
+                </div>
+                <span class="lp-mo">giây</span>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Ô vàng cố định<small id="noi-bat-hint"></small></span>
+              <span class="lp-seg">
+                <button type="button" data-noi-bat="tat" class="btn-noi-bat seg-btn">Không</button>
+                <button type="button" data-noi-bat="dan-dau" class="btn-noi-bat seg-btn seg-divider">Dẫn đầu</button>
+                <button type="button" data-noi-bat="chon" class="btn-noi-bat seg-btn seg-divider">Tự chọn</button>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Chỉ hiện khi LIVE<small>Tắt = hiện cả trước khi kết nối, như thực đơn quà</small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="qua-chi-live" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Tự về 0 mỗi buổi live<small>Rớt mạng rồi nối lại thì vẫn giữ số</small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="qua-tu-dat-lai" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Tổng buổi này<small>Cộng mọi danh sách</small></span>
+              <span class="lp-hang">
+                <span class="lp-mo"><b id="qua-tong-gia-tri">0</b> 💎 · <b id="qua-tong-so-luong">0</b> món</span>
+                <button id="qua-dat-lai" type="button" class="btn btn-danger btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg>Đưa số về 0</button>
+              </span>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= Mục: Hủ quà (tính năng trả phí "hu-qua") =================
+             Thẻ quyền dùng ở trên cùng (dùng thử 30 ngày / còn bao lâu / mua
+             gói), rồi các tuỳ chỉnh. Logic ở hu-qua-admin.js. -->
+        <div id="muc-hu" class="lp-muc lp-muc-qua" hidden>
+          <section id="hu-quyen" class="lp-the lp-quyen">
+            <div class="lp-the-dau">
+              <span class="the-dau"><img class="lp-quyen-icon" src="/likeboard/jar-3d/assets/jar-luxury.png" alt="" /><span>Hủ quà <span class="nhan-moi">NEW</span> <span id="hu-quyen-nhan" class="lp-nhan-quyen"></span></span></span>
+              <button type="button" id="hu-quyen-lam-moi" class="lp-nut-nho" title="Hỏi lại máy chủ" aria-label="Hỏi lại máy chủ"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+            </div>
+            <p id="hu-quyen-chu" class="lp-quyen-chu">Đang kiểm tra quyền dùng…</p>
+            <button type="button" id="hu-dung-thu" class="btn btn-primary" hidden>Dùng thử miễn phí 30 ngày</button>
+            <details class="hu-plan-details"><summary>Xem gói sử dụng Hủ quà</summary><div id="hu-goi" class="lp-goi" hidden></div></details>
+            <p id="hu-quyen-loi" class="lp-goi-y" hidden></p>
+          </section>
+
+          <section id="hu-ai" class="lp-the">
+            <div class="hu-ai-head"><b><span id="hu-ai-tieu-de">Thiết kế hũ riêng</span> <span class="hu-ai-tag">AI</span></b><div class="hu-ai-actions"><strong id="hu-ai-vi">— KC</strong><button id="hu-ai-mo-nap" type="button" class="btn">Nạp KC</button><button id="hu-ai-lam-moi" type="button" class="btn" title="Cập nhật ví và thiết kế" aria-label="Làm mới">↻</button></div></div>
+            <!-- 02-12-2026: cùng một form tạo Hũ quà hoặc Cây thông Noel riêng (giá + ưu đãi riêng). -->
+            <div class="hu-ai-loai" role="group" aria-label="Loại thiết kế">
+              <button type="button" data-loai="hu" aria-pressed="true">🏺 Hũ quà</button>
+              <button type="button" data-loai="cay" aria-pressed="false">🎄 Cây thông <span class="hu-ai-loai-moi">NOEL</span></button>
+            </div>
+            <div class="hu-design-layout">
+              <aside class="hu-demo" aria-label="Hũ minh họa và chỉ dẫn">
+                <div id="hu-ai-demo-stage" class="hu-demo-stage">
+                  <div class="hu-demo-product">
+                    <img id="hu-ai-demo" src="/likeboard-admin/hu-demo-gumballz.png" alt="Hũ quà mẫu GumballZ với chữ vàng, rồng đỏ và nhân vật chibi" />
+                    <img id="hu-ai-demo-cay" class="hu-demo-cay" data-du-phong-svg src="/likeboard-admin/cay-demo-gumballz.webp?v=20261203b" alt="Cây thông Noel mẫu GumballZ: tên trên băng rôn chậu và nhân vật chibi" />
+                    <svg class="hu-demo-regions hu-demo-regions-cay" viewBox="0 0 1024 1536" aria-hidden="true">
+                      <rect data-region="hu-ai-ten" x="350" y="1215" width="400" height="120" rx="30" />
+                      <ellipse data-region="hu-ai-anh" cx="200" cy="1190" rx="185" ry="270" />
+                      <path data-region="hu-ai-phong-cach" d="M512 40 L990 1120 L380 1120 L330 900 L34 1120 Z" />
+                    </svg>
+                    <svg class="hu-demo-regions hu-demo-regions-hu" viewBox="0 0 1024 1024" aria-hidden="true">
+                      <rect data-region="hu-ai-ten" x="38" y="90" width="950" height="250" rx="34" />
+                      <ellipse data-region="hu-ai-anh" cx="864" cy="778" rx="146" ry="189" />
+                      <path data-region="hu-ai-phong-cach" d="M82 330 Q512 267 942 330 Q1010 435 962 600 L746 600 Q689 685 717 925 Q400 991 148 924 Q35 820 39 560 Q19 422 82 330Z" />
+                    </svg>
+                  </div>
+                  <button type="button" class="hu-callout hu-callout-name" data-guide="hu-ai-ten"><i>1</i><span data-chu-hu>Chữ trên hũ</span><span data-chu-cay>Tên trên chậu</span></button>
+                  <button type="button" class="hu-callout hu-callout-person" data-guide="hu-ai-anh"><i>2</i><span>Nhân vật</span></button>
+                  <button type="button" class="hu-callout hu-callout-style" data-guide="hu-ai-phong-cach"><i>3</i><span data-chu-hu>Dáng · màu · chất liệu</span><span data-chu-cay>Trang trí · màu</span></button>
+                  <div class="hu-ai-generating" role="status"><span class="gumballz-brand-loader" aria-hidden="true"></span><b id="hu-ai-process-title">Đang thiết kế hũ…</b><small>AI đang dựng hình, chữ và chi tiết</small></div>
+                </div>
+                <p id="hu-ai-demo-caption">GumballZ · Sản phẩm mẫu</p>
+                <p id="hu-ai-guide" class="hu-demo-guide">Rê chuột vào phần 1, 2 hoặc 3 để xem vùng tương ứng trên hũ mẫu.</p>
+              </aside>
+              <form id="hu-ai-form" class="hu-ai-form">
+                <label data-demo-guide="hu-ai-ten"><span><em>1</em> <span data-chu-hu>Tên trên hũ</span><span data-chu-cay hidden>Tên trên băng rôn chậu cây</span></span><input id="hu-ai-ten" class="input" required maxlength="24" placeholder="GumballZ" /></label>
+                <div class="hu-ai-reference" data-demo-guide="hu-ai-anh"><span class="hu-ai-field-title"><em>2</em> Ảnh nhân vật <small>· tùy chọn</small></span><label class="hu-ai-upload"><img id="hu-ai-tham-chieu" class="hu-ai-ref" alt="Ảnh nhân vật đã chọn" hidden /><span><b id="hu-ai-anh-nhan">＋ Chọn ảnh nhân vật</b><small><span data-chu-hu>Chibi nhỏ cạnh hũ</span><span data-chu-cay hidden>Chibi ngồi góc dưới cây · tên vẽ theo phong cách nhân vật</span> · PNG/JPG/WebP ≤ 6 MB</small></span><input id="hu-ai-anh" type="file" accept="image/png,image/jpeg,image/webp" aria-label="Ảnh nhân vật đưa vào hũ" /></label><button id="hu-ai-bo-anh" type="button" class="hu-ai-clear" hidden>Bỏ ảnh</button></div>
+                <label data-demo-guide="hu-ai-phong-cach"><span><em>3</em> <span data-chu-hu>Hình dáng, phong cách & màu sắc</span><span data-chu-cay hidden>Trang trí, phong cách & màu sắc của cây</span></span><textarea id="hu-ai-phong-cach" class="input" required maxlength="400" rows="3" placeholder="Ví dụ: bát hương tròn thấp, miệng rộng, men xanh ngọc, hoa sen vàng, phong cách 3D dễ thương"></textarea></label>
+                <div id="hu-ai-phong-cach-goi-y" class="hu-ai-style-suggestions" aria-label="Gợi ý phong cách"></div>
+                <div class="hu-shape-examples hu-tree-examples" aria-label="Gợi ý trang trí cây" hidden><button type="button" data-shape="Cây thông kẹo ngọt hồng pastel, kẹo mút, gấu bông, nơ ruy băng hồng, tuyết lấp lánh">Kẹo hồng</button><button type="button" data-shape="Cây thông sang trọng đỏ – vàng kim, đèn lồng đỏ, quả châu vàng, mây may mắn, rồng vàng nhỏ dễ thương">Đỏ vàng rồng</button><button type="button" data-shape="Cây thông băng tuyết xanh bạc, bông tuyết pha lê, quả châu bạc, ánh sáng xanh lạnh huyền ảo">Băng tuyết</button><button type="button" data-shape="Cây thông ấm áp nâu kem, gấu bông, bánh quy gừng, ly cacao, đèn vàng ấm, phong cách cổ điển">Gấu nâu ấm</button></div>
+                <div class="hu-shape-examples hu-jar-examples" aria-label="Gợi ý hình dáng"><button type="button" data-shape="Bát hương tròn thấp, miệng rộng, men xanh ngọc, hoa sen vàng">Bát hương</button><button type="button" data-shape="Bát hoa sen nở rộng, cánh hồng pastel, viền vàng, 3D dễ thương">Bát sen</button><button type="button" data-shape="Vạc phù thủy bụng tròn, ba chân, tím huyền bí, viền kim loại">Vạc</button><button type="button" data-shape="Tách trà có quai lớn, sứ trắng, nơ hồng pastel, dễ thương">Tách trà</button></div>
+                <div class="hu-ai-submit"><div><p id="hu-ai-gia" class="hu-ai-note">Đang hỏi giá…</p><p id="hu-ai-uu-dai" class="hu-ai-offer" hidden></p><small>Lỗi tạo ảnh được hoàn KC.</small></div><button id="hu-ai-tao" class="btn" type="submit" disabled>Thiết kế</button></div>
+              </form>
+            </div>
+            <p id="hu-ai-bao" role="status" aria-live="polite"></p>
+            <div id="hu-ai-undo" class="hu-ai-undo" hidden>Đã xóa hũ khỏi kho. <button id="hu-ai-hoan-tac" type="button">Hoàn tác</button></div>
+            <section class="hu-jar-library" aria-label="Kho hũ quà">
+              <div class="hu-jar-library-head"><b>Kho hũ quà <span id="hu-ai-so-luong">0</span></b><small>Bấm để dùng ngay · Chuột phải để xem, tải hoặc xóa hũ riêng</small></div>
+              <div class="hu-jar-library-scroll"><div id="hu-ai-kho" class="hu-ai-kho"></div><div id="hu-ai-defaults">
+              <div id="hu-skin" class="lp-skin" role="group" aria-label="Phong cách hủ">
+                <button type="button" class="lp-skin-nut" data-skin="cute" aria-pressed="false" title="Kính pastel hồng tím, tim, sao và bong bóng như kẹo — chữ phồng pastel">
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-cute.png" alt="" loading="lazy" decoding="async" /></span>
+                  <b>Kẹo ngọt</b>
+                </button>
+                <button type="button" class="lp-skin-nut" data-skin="luxury" aria-pressed="false" title="Viền vàng kim, bảng tên ngọc lục bảo, hoa sen vàng — chữ vàng kim">
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-luxury.png" alt="" loading="lazy" decoding="async" /></span>
+                  <b>Sen vàng</b>
+                </button>
+                <button type="button" class="lp-skin-nut" data-skin="mystical" aria-pressed="false" title="Kính bạc xanh băng, pha lê và mây bạc — chữ pha lê xanh">
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-mystical.png" alt="" loading="lazy" decoding="async" /></span>
+                  <b>Pha lê băng</b>
+                </button>
+                <button type="button" class="lp-skin-nut halloween-choice noel-choice" data-skin="noel" aria-pressed="false" title="Cây thông Noel: quà mọc trên cành như đồ trang trí, một lúc sau rơi xuống, nảy qua các tầng cành rồi chất đống dưới chân cây — đèn nháy, tuyết rơi, người tuyết và tuần lộc">
+                  <span class="halloween-new noel-new">NOEL</span>
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-noel.png" alt="" loading="lazy" decoding="async" data-du-phong-svg /></span>
+                  <b>Cây thông Noel</b>
+                </button>
+                <button type="button" class="lp-skin-nut halloween-choice" data-skin="halloween" aria-pressed="false" title="Vạc bí ngô kính tím, mũ phù thủy, tay quai đồng và chân vuốt — tên hủ chỉnh được">
+                  <span class="halloween-new">NEW</span>
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-halloween.png" alt="" loading="lazy" decoding="async" /></span>
+                  <b>Vạc Halloween</b>
+                </button>
+                <button type="button" class="lp-skin-nut" data-skin="minimal" aria-pressed="false" title="Kính trong viền vàng champagne, ngọc trai — chữ kem viền vàng">
+                  <span class="lp-skin-hinh"><img src="/likeboard/jar-3d/assets/jar-minimal.png" alt="" loading="lazy" decoding="async" /></span>
+                  <b>Ngọc trai</b>
+                </button>
+              </div>
+
+</div></div>
+            </section>
+            <div id="hu-ai-context" class="hu-ai-context" role="menu" hidden><button id="hu-ai-context-open" type="button" role="menuitem">Xem ảnh</button><button id="hu-ai-context-download" type="button" role="menuitem">Tải PNG</button><button id="hu-ai-context-delete" type="button" role="menuitem">Xóa khỏi kho</button></div>
+
+            <dialog id="hu-ai-nap-goi" class="hu-ai-dialog hu-topup-dialog">
+              <div class="hu-topup-head"><div><span class="hu-topup-eyebrow">VÍ TÀI KHOẢN</span><h3>Nạp KC vào ví</h3></div><button data-dong="hu-ai-nap-goi" type="button" class="hu-topup-close" aria-label="Đóng hộp nạp">×</button></div>
+              <p class="hu-topup-desc">Chọn gói phù hợp. KC dùng chung cho các dịch vụ trong tài khoản.</p>
+              <p id="hu-ai-goi-label" class="hu-topup-label">Chọn gói nạp</p>
+              <div id="hu-ai-goi" class="hu-topup-packages" role="radiogroup" aria-labelledby="hu-ai-goi-label"><p class="hu-topup-empty" role="status">Đang tải các gói nạp…</p></div>
+              <p id="hu-ai-goi-summary" class="hu-topup-summary"></p>
+              <div class="hu-topup-purchase"><button id="hu-ai-nap" type="button" class="btn hu-topup-primary" disabled>Nạp KC</button></div>
+              <div class="hu-topup-foot"><span>KC tự vào ví khi thanh toán được xác nhận.</span></div>
+            </dialog>
+            <dialog id="hu-ai-xem" class="hu-ai-dialog"><h3>Hũ thiết kế riêng</h3><img id="hu-ai-ket-qua" class="hu-ai-result" alt="Hũ thiết kế trên nền kiểm tra trong suốt" /><p class="hu-ai-note">Tên đã vẽ liền trong ảnh. Đổi tên hoặc phong cách cần tạo thiết kế mới.</p><div class="hu-ai-actions"><button data-dong="hu-ai-xem" class="btn" type="button">Đóng</button></div></dialog>
+            <dialog id="hu-ai-don" class="hu-ai-dialog hu-topup-dialog hu-payment-dialog"><div class="hu-topup-head"><div><span class="hu-topup-eyebrow">THANH TOÁN AN TOÀN</span><h3>Thanh toán nạp KC</h3></div><button data-dong="hu-ai-don" class="hu-topup-close" type="button" aria-label="Đóng thanh toán">×</button></div><p class="hu-topup-desc">Quét mã bằng ứng dụng ngân hàng. Giữ đúng số tiền và nội dung chuyển khoản.</p><img id="hu-ai-qr" class="hu-ai-qr" alt="QR nạp KC" /><p id="hu-ai-don-chu" class="hu-payment-info"></p><p id="hu-ai-don-trang-thai" class="hu-payment-status" role="status"></p><button data-dong="hu-ai-don" class="btn hu-payment-done" type="button">Đóng</button></dialog>
+          </section>
+          <section class="lp-the hu-settings" data-khoi-dk="hu">
+            <div class="lp-the-dau"><span>Tuỳ chỉnh hủ</span></div>
+            <div class="lp-dong" id="hu-ten-dong">
+              <label class="lp-nhan" for="hu-ten-o">Tên trên hủ<small>Hoặc bấm đúp vào tên trên khung xem trước</small></label>
+              <input id="hu-ten-o" class="input lp-hu-ten-o" maxlength="24" placeholder="HỦ QUÀ" autocomplete="off" />
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Kích thước quà<small>Cùng giá trị, cùng kích thước giữa các mẫu hủ</small></span>
+              <div class="lp-buoc">
+                <button type="button" id="hu-co-bot" aria-label="Nhỏ hơn">−</button>
+                <span id="hu-co-so">140%</span>
+                <button type="button" id="hu-co-them" aria-label="To hơn">+</button>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Độ chênh to nhỏ<small>Kéo lên: quà nhỏ càng nhỏ, quà to càng to</small></span>
+              <div class="lp-truot">
+                <input type="range" id="hu-chenh" min="0.5" max="2" step="0.1" value="1" aria-label="Độ chênh kích thước giữa quà nhỏ và quà to" />
+                <span id="hu-chenh-so">100%</span>
+              </div>
+            </div>
+            <div class="lp-dong" id="hu-noel-treo-dong" hidden>
+              <span class="lp-nhan">Quà treo trên cây<small>Số giây mỗi món nằm trên cành trước khi rơi xuống chân cây</small></span>
+              <div class="lp-truot">
+                <input type="range" id="hu-noel-treo" min="5" max="120" step="5" value="20" aria-label="Số giây quà treo trên cây thông" />
+                <span id="hu-noel-treo-so">20 giây</span>
+              </div>
+            </div>
+            <div class="lp-dong" id="hu-noel-tt-dong" hidden>
+              <span class="lp-nhan">Người tuyết &amp; tuần lộc<small>Hai bạn nhỏ đứng hai bên chân cây thông</small></span>
+              <label class="lp-cong-tac" title="Bật / tắt người tuyết và tuần lộc"><input type="checkbox" id="hu-noel-tt" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">BXH trong hủ<small>Bật / tắt cùng lúc: khung ảnh Top 1–2–3 trong hủ + dòng chạy Top 10 ở đáy hủ</small></span>
+              <label class="lp-cong-tac" title="Bật / tắt BXH trong hủ: khung ảnh Top 1–3 và dòng chạy Top 10"><input type="checkbox" id="hu-top-bat" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Trạm gắp &amp; máy bay<small>Kéo thả trên khung xem trước, kéo góc để đổi cỡ</small></span>
+              <span class="lp-hang">
+                <button type="button" id="hu-tc-ve-giua" class="btn btn-ghost btn-sm">Về giữa màn hình</button>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Cỡ trạm gắp<small>Nhân vật trộm quà + đầu gắp</small></span>
+              <div class="lp-truot">
+                <input type="range" id="hu-co-tram" min="0.4" max="2.5" step="0.05" value="1" aria-label="Cỡ trạm gắp" />
+                <span id="hu-co-tram-so">100%</span>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Cỡ máy bay<small>Máy bay trả quà</small></span>
+              <div class="lp-truot">
+                <input type="range" id="hu-co-bay" min="0.4" max="2.5" step="0.05" value="1" aria-label="Cỡ máy bay" />
+                <span id="hu-co-bay-so">100%</span>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Trong hủ<small id="hu-dem">0 viên</small></span>
+              <span class="lp-hang">
+                <button type="button" id="hu-tha-thu" class="btn btn-ghost btn-sm" title="Thả quà mẫu trong khung xem trước"><svg class="gumballz-icon" aria-hidden="true"><use href="/shared/icons.svg#gumballz-play"></use></svg>Thả thử</button>
+                <button type="button" id="hu-do" class="btn btn-danger btn-sm"><svg class="gumballz-icon" aria-hidden="true"><use href="/shared/icons.svg#gumballz-delete"></use></svg>Đổ hủ</button>
+              </span>
+            </div>
+          </section>
+
+          <section id="hu-tro-choi" class="lp-the hu-game-card">
+            <div class="lp-the-dau">
+              <span class="the-dau">
+                <span class="hu-tc-bieu-tuong" aria-hidden="true">
+                  <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp" alt="" referrerpolicy="no-referrer" />
+                  <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/148eef0884fdb12058d1c6897d1e02b9~tplv-obj.webp" alt="" referrerpolicy="no-referrer" />
+                </span>
+                <span>Biệt Đội Trộm Quà &amp; Giải Cứu TikTok <span class="nhan-moi">NEW</span></span>
+              </span>
+              <label class="lp-cong-tac" title="Bật / tắt trò chơi Trộm Quà & Giải Cứu Quà trên Hủ quà">
+                <input type="checkbox" id="hu-tc-bat" checked /><i></i>
+              </label>
+            </div>
+            <p class="lp-goi-y lp-goi-y-tren">
+              Khán giả thả quà <b>Phe Trộm</b> sẽ gọi <b>Mèo Leon đeo mặt nạ, Điệp Viên Corgi, Sư Tử Galaxy…</b> (kèm Avatar + Tên người thả trên đầu) đứng trên trạm tời giữa miệng hủ, thả đầu gắp xuống gắp quà kiểu Đào vàng; thả quà <b>Phe Giải Cứu</b> sẽ gọi <b>Hạc Giấy, Corgi Thiên Thần, Thiên Nga, Phượng Hoàng…</b> lái máy bay bay ngang thả trả quà vào hủ. Mỗi bậc trộm / trả <b>cùng một mức tổng xu</b> (bậc 1: 10 · bậc 2: 100 · bậc 3: 500 · bậc 4: 2.000 xu) — gom ngẫu nhiên, nhiều quà nhỏ hay một quà lớn miễn tổng vừa mức. Trên hủ luôn hiện <b>"Đã bị trộm mất … xu"</b> tới khi được trả hết.
+            </p>
+
+            <!-- 28-10-2026: trò chơi là tính năng trả phí "tro-choi-hu" (dùng thử 30
+                 ngày, trọn đời trả KC) + hai chế độ kích hoạt. Logic: tro-choi-admin.js. -->
+            <div class="tc-goi" id="tc-goi">
+              <div class="tc-goi-dau">
+                <b>🎮 Quyền dùng trò chơi</b>
+                <span id="tc-goi-nhan" class="lp-nhan-quyen"></span>
+                <button id="tc-goi-lam-moi" class="lp-nut-chu" type="button">Kiểm tra lại</button>
+              </div>
+              <p id="tc-goi-chu" class="tc-goi-chu">Đang kiểm tra quyền dùng…</p>
+              <div class="lp-hang">
+                <button id="tc-goi-dung-thu" class="btn btn-sm" type="button" hidden>Dùng thử miễn phí 30 ngày</button>
+                <button id="tc-goi-kc" class="btn btn-sm tc-goi-kc" type="button" hidden></button>
+              </div>
+            </div>
+
+            <div class="hu-tc-bac-luoi" aria-label="Cấp độ thú cưng theo tổng xu">
+              <div class="hu-tc-bac-o bac-1">
+                <div class="hu-tc-bac-dau">
+                  <span class="hu-tc-bac-xu">1 – 9 xu</span>
+                  <div class="hu-tc-bac-icons">
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/3f02fa9594bd1495ff4e8aa5ae265eef~tplv-obj.webp" alt="GG" title="GG" referrerpolicy="no-referrer" />
+                    <img src="https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/resource/composed.b326356a360b67b367c5cae58fe337b1.png~tplv-resize:258:258.webp" alt="Heart Me" title="Heart Me" referrerpolicy="no-referrer" />
+                  </div>
+                </div>
+                <div class="hu-tc-bac-nv-doi">
+                  <figure class="hu-tc-nv-mau trom" data-tc-thu="trom:1" title="Bấm để xem thử Mèo Leon Đeo Mặt Nạ">
+                    <img src="/likeboard/tro-choi/gap/tram-1.webp?v=20261027-gap" alt="Mèo Leon Đeo Mặt Nạ" />
+                  </figure>
+                  <figure class="hu-tc-nv-mau cuu" data-tc-thu="cuu:1" title="Bấm để xem thử Hạc Giấy Tinh Linh">
+                    <img src="/likeboard/tro-choi/gap/bay-1.webp?v=20261027-gap" alt="Hạc Giấy Tinh Linh" />
+                  </figure>
+                </div>
+                <b>Bậc 1 · Tập Sự Đáng Yêu</b>
+                <small>🐱 <b>Leon Đeo Mặt Nạ</b> (móc sắt dây thừng, trộm tới 10 xu, dễ trượt)<br/>🕊️ <b>Hạc Giấy Tinh Linh</b> (máy bay giấy, trả tới 10 xu)</small>
+                <div class="hu-tc-bac-nut">
+                  <button type="button" class="hu-tc-mini-thu trom" data-tc-thu="trom:1">🐱 Thử Leon</button>
+                  <button type="button" class="hu-tc-mini-thu cuu" data-tc-thu="cuu:1">🕊️ Thử Hạc Giấy</button>
+                </div>
+              </div>
+
+              <div class="hu-tc-bac-o bac-2">
+                <div class="hu-tc-bac-dau">
+                  <span class="hu-tc-bac-xu">10 – 99 xu</span>
+                  <div class="hu-tc-bac-icons">
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/2f1e4f3f5c728ffbfa35705b480fdc92~tplv-obj.webp" alt="Hat and Mustache" title="Hat and Mustache" referrerpolicy="no-referrer" />
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/148eef0884fdb12058d1c6897d1e02b9~tplv-obj.webp" alt="Corgi" title="Corgi" referrerpolicy="no-referrer" />
+                  </div>
+                </div>
+                <div class="hu-tc-bac-nv-doi">
+                  <figure class="hu-tc-nv-mau trom" data-tc-thu="trom:2" title="Bấm để xem thử Điệp Viên Corgi">
+                    <img src="/likeboard/tro-choi/gap/tram-2.webp?v=20261027-gap" alt="Điệp Viên Corgi" />
+                  </figure>
+                  <figure class="hu-tc-nv-mau cuu" data-tc-thu="cuu:2" title="Bấm để xem thử Corgi Thiên Thần">
+                    <img src="/likeboard/tro-choi/gap/bay-2.webp?v=20261027-gap" alt="Corgi Thiên Thần" />
+                  </figure>
+                </div>
+                <b>Bậc 2 · Siêu Quậy Corgi</b>
+                <small>🐶 <b>Điệp Viên Corgi</b> (càng máy gắp thú + xích, trộm tới 100 xu)<br/>👑 <b>Corgi Thiên Thần</b> (máy bay hai tầng cánh, trả tới 100 xu)</small>
+                <div class="hu-tc-bac-nut">
+                  <button type="button" class="hu-tc-mini-thu trom" data-tc-thu="trom:2">🐶 Thử Corgi Trộm</button>
+                  <button type="button" class="hu-tc-mini-thu cuu" data-tc-thu="cuu:2">👑 Thử Corgi Thần</button>
+                </div>
+              </div>
+
+              <div class="hu-tc-bac-o bac-3">
+                <div class="hu-tc-bac-dau">
+                  <span class="hu-tc-bac-xu">100 – 499 xu</span>
+                  <div class="hu-tc-bac-icons">
+                    <img src="https://p16-webcast.tiktokcdn.com/img/alisg/webcast-sg/08af67ab13a8053269bf539fd27f3873.png~tplv-obj.webp" alt="Sunglasses" title="Sunglasses" referrerpolicy="no-referrer" />
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/97a26919dbf6afe262c97e22a83f4bf1~tplv-obj.webp" alt="Swan" title="Swan" referrerpolicy="no-referrer" />
+                  </div>
+                </div>
+                <div class="hu-tc-bac-nv-doi">
+                  <figure class="hu-tc-nv-mau trom" data-tc-thu="trom:3" title="Bấm để xem thử Boss Leon Bắn Tiền">
+                    <img src="/likeboard/tro-choi/gap/tram-3.webp?v=20261027-gap" alt="Boss Leon Bắn Tiền" />
+                  </figure>
+                  <figure class="hu-tc-nv-mau cuu" data-tc-thu="cuu:3" title="Bấm để xem thử Thiên Nga Thánh Quang">
+                    <img src="/likeboard/tro-choi/gap/bay-3.webp?v=20261027-gap" alt="Thiên Nga Thánh Quang" />
+                  </figure>
+                </div>
+                <b>Bậc 3 · Boss Công Nghệ</b>
+                <small>🕶️ <b>Boss Leon Bắn Tiền</b> (càng robot thuỷ lực, trộm tới 500 xu)<br/>🦢 <b>Thiên Nga Thánh Quang</b> (phản lực pha lê, trả tới 500 xu)</small>
+                <div class="hu-tc-bac-nut">
+                  <button type="button" class="hu-tc-mini-thu trom" data-tc-thu="trom:3">🕶️ Thử Boss Leon</button>
+                  <button type="button" class="hu-tc-mini-thu cuu" data-tc-thu="cuu:3">🦢 Thử Thiên Nga</button>
+                </div>
+              </div>
+
+              <div class="hu-tc-bac-o bac-4">
+                <div class="hu-tc-bac-dau">
+                  <span class="hu-tc-bac-xu">≥ 500 xu</span>
+                  <div class="hu-tc-bac-icons">
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/a291aedacf27d22c3fd2d83575d2bee9~tplv-obj.webp" alt="Leon and Lion" title="Leon and Lion" referrerpolicy="no-referrer" />
+                    <img src="https://p16-webcast.tiktokcdn.com/img/maliva/webcast-va/resource/bfb8425a7e8fa03f9fec05a973a4a506.png~tplv-obj.webp" alt="Fire Phoenix" title="Fire Phoenix" referrerpolicy="no-referrer" />
+                  </div>
+                </div>
+                <div class="hu-tc-bac-nv-doi">
+                  <figure class="hu-tc-nv-mau trom" data-tc-thu="trom:4" title="Bấm để xem thử Sư Tử & Leon UFO">
+                    <img src="/likeboard/tro-choi/gap/tram-4.webp?v=20261027-gap" alt="Sư Tử & Leon UFO" />
+                  </figure>
+                  <figure class="hu-tc-nv-mau cuu" data-tc-thu="cuu:4" title="Bấm để xem thử Phượng Hoàng Tối Cao">
+                    <img src="/likeboard/tro-choi/gap/bay-4.webp?v=20261027-gap" alt="Phượng Hoàng Tối Cao" />
+                  </figure>
+                </div>
+                <b>Bậc 4 · Huyền Thoại Tối Cao</b>
+                <small>🦁 <b>Leon &amp; Sư Tử Galaxy</b> (gắp năng lượng thiên hà, trộm tới 2.000 xu)<br/>🔥 <b>Phượng Hoàng Tối Cao</b> (phi thuyền phượng hoàng, trả tới 2.000 xu)</small>
+                <div class="hu-tc-bac-nut">
+                  <button type="button" class="hu-tc-mini-thu trom" data-tc-thu="trom:4">🦁 Thử Sư Tử UFO</button>
+                  <button type="button" class="hu-tc-mini-thu cuu" data-tc-thu="cuu:4">🔥 Thử Phượng Hoàng</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tc-che-do" role="radiogroup" aria-label="Cách kích hoạt trò chơi">
+              <button type="button" class="tc-che-do-nut" data-che-do="chuyen-nghiep" role="radio">
+                <b>⚡ Chuyên nghiệp <span class="tc-mac-dinh">mặc định</span></b>
+                <small>Tặng quà gọi rồi trong 5 giây tặng tiếp 1 món — giá món đó quyết định bậc</small>
+              </button>
+              <button type="button" class="tc-che-do-nut" data-che-do="thu-cong" role="radio">
+                <b>🖐️ Thủ công</b>
+                <small>Quà trong danh sách tự kích hoạt theo giá của chính nó (như trước)</small>
+              </button>
+            </div>
+
+            <div class="tc-kich" id="tc-kich">
+              <div class="tc-kich-o trom">
+                <span class="tc-kich-ten">🐾 Quà gọi TRỘM</span>
+                <div id="tc-kich-trom" class="tc-kich-mon"></div>
+                <button type="button" class="btn btn-ghost btn-sm" data-doi-kich="trom">Đổi quà</button>
+              </div>
+              <div class="tc-kich-o cuu">
+                <span class="tc-kich-ten">🪽 Quà gọi TRẢ</span>
+                <div id="tc-kich-cuu" class="tc-kich-mon"></div>
+                <button type="button" class="btn btn-ghost btn-sm" data-doi-kich="cuu">Đổi quà</button>
+              </div>
+              <p class="tc-kich-goi-y">
+                Người xem tặng <b>quà gọi</b>, rồi trong <b>5 giây</b> tặng tiếp <b>một món bất kỳ</b>: giá trị món đó quyết định bậc
+                (1–9 · 10–99 · 100–499 · từ 500 xu) và món đó dùng để kích hoạt, không rơi vào hủ. Ví dụ: tặng <b>TikTok</b> rồi tặng 1 món
+                <b>500 xu</b> → trộm bậc 4. Mỗi người xem có 5 giây riêng, không chen nhau; quá 5 giây thì quà gọi chỉ là quà thường.
+              </p>
+            </div>
+
+            <div class="hu-tc-trang-thai">
+              <div class="hu-tc-chi-so">
+                <span>🎒 Túi quà bị trộm: <b id="hu-tc-bi-trom">0 món</b></span>
+                <span>🦝 Đã bị trộm mất: <b id="hu-tc-khien">0 xu</b></span>
+              </div>
+              <small class="hu-tc-goi-y-nho">💡 Bấm các nút <b>Thử…</b> ở từng bậc phía trên để xem thú cưng kéo thẳng quà từ trong hủ về người (hoặc thả trả lại quà vào hủ)!</small>
+            </div>
+
+            <div class="hu-tc-hai-phe">
+              <div class="hu-tc-phe hu-tc-phe-trom">
+                <div class="hu-tc-phe-dau">
+                  <div>
+                    <b>🐾 Phe Trộm Quà (Leon · Corgi · Sư Tử)</b>
+                    <small>Thả các món này để gọi thú cưng ra trộm quà</small>
+                  </div>
+                  <div class="lp-hang">
+                    <button type="button" id="hu-tc-mac-dinh-trom" class="lp-nut-chu" title="Khôi phục bộ quà trộm mặc định">Mặc định</button>
+                    <button type="button" id="hu-tc-them-trom" class="btn btn-ghost btn-sm">+ Thêm quà</button>
+                  </div>
+                </div>
+                <div id="hu-tc-ds-trom" class="hu-tc-ds"></div>
+              </div>
+
+              <div class="hu-tc-phe hu-tc-phe-cuu">
+                <div class="hu-tc-phe-dau">
+                  <div>
+                    <b>🪽 Phe Giải Cứu (Hạc Giấy · Corgi · Phượng Hoàng)</b>
+                    <small>Thả các món này để máy bay trả quà bị trộm về hủ</small>
+                  </div>
+                  <div class="lp-hang">
+                    <button type="button" id="hu-tc-mac-dinh-cuu" class="lp-nut-chu" title="Khôi phục bộ quà giải cứu mặc định">Mặc định</button>
+                    <button type="button" id="hu-tc-them-cuu" class="btn btn-ghost btn-sm">+ Thêm quà</button>
+                  </div>
+                </div>
+                <div id="hu-tc-ds-cuu" class="hu-tc-ds"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- ================= Mục: Vòng quay may mắn (04-10-2026) =================
+             Một khối trên lớp phủ như hủ quà: công tắc + cỡ + vị trí ở thẻ
+             "Tuỳ chỉnh vòng quay", kéo / đổi cỡ ngay trên khung bên phải. Nội
+             dung, luật và quyền dùng: vong-quay-admin.js (server/vong-quay.js). -->
+        <div id="muc-vongquay" class="lp-muc lp-muc-qua" hidden>
+          <section id="vq-quyen" class="lp-the lp-quyen">
+            <div class="lp-the-dau">
+              <span class="the-dau"><img class="lp-quyen-icon" src="/vong-quay-admin/icon-vong-quay.png" alt="" /><span>Vòng quay may mắn <span class="nhan-moi">NEW</span> <span id="vq-quyen-nhan" class="lp-nhan-quyen"></span></span></span>
+              <button type="button" id="vq-quyen-lam-moi" class="lp-nut-nho" title="Hỏi lại máy chủ" aria-label="Hỏi lại máy chủ"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+            </div>
+            <p id="vq-quyen-chu" class="lp-quyen-chu">Đang kiểm tra quyền dùng…</p>
+            <button type="button" id="vq-dung-thu" class="btn btn-primary" hidden>Dùng thử miễn phí 30 ngày</button>
+            <div id="vq-goi" class="lp-goi" hidden></div>
+            <p id="vq-quyen-loi" class="lp-goi-y" hidden></p>
+          </section>
+
+          <section class="lp-the" data-khoi-dk="vongquay">
+            <div class="lp-the-dau">
+              <span>Tuỳ chỉnh vòng quay</span>
+              <label class="lp-cong-tac" title="Hiện / ẩn vòng quay trên lớp phủ"><input type="checkbox" class="khoi-hien" data-khoi="vongquay" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Điều khiển<small id="vq-trang-thai">Quà khớp luật là vòng quay tự hiện và quay</small></span>
+              <span class="lp-hang vq-nut-quay">
+                <button type="button" id="vq-bat-dau" class="vq-nut vq-nut-tim" title="Quay một lượt bằng cấu hình đang mở">Quay thử</button>
+                <button type="button" id="vq-tam-dung" class="vq-nut vq-nut-cam" title="Quay xong lượt đang chạy thì dừng; các lượt sau chờ tới khi bấm Tiếp tục">Tạm dừng</button>
+                <button type="button" id="vq-ket-thuc" class="vq-nut vq-nut-xam" title="Dừng ngay lượt đang quay và bỏ mọi lượt đang chờ">Kết thúc</button>
+              </span>
+            </div>
+            <div class="lp-dong lp-dong-cot">
+              <span class="lp-nhan">Kiểu quay</span>
+              <div id="vq-kieu" class="vq-kieu"></div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Vị trí kim chỉ</span>
+              <div id="vq-kim" class="vq-chon">
+                <button type="button" data-kim="tren">Trên</button>
+                <button type="button" data-kim="duoi">Dưới</button>
+                <button type="button" data-kim="trai">Trái</button>
+                <button type="button" data-kim="phai">Phải</button>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Kích thước<small>Kéo chấm đỏ ở góc khối trên khung</small></span>
+              <span class="lp-hang"><b class="khoi-co-so">100%</b><button type="button" class="khoi-co-goc lp-nut-chu">Về 100%</button></span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Vị trí<small>Kéo vòng quay trên khung để dời</small></span>
+              <span class="lp-hang"><span class="khoi-vi-tri lp-mo"></span><button type="button" class="khoi-ve-cho lp-nut-chu">Về chỗ mặc định</button></span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Hiện vòng quay</span>
+              <div id="vq-hien-khi" class="vq-chon">
+                <button type="button" data-hien="khi-quay">Chỉ khi quay</button>
+                <button type="button" data-hien="luon">Luôn hiện</button>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Giữ kết quả</span>
+              <label class="vq-so"><input id="vq-giay" type="number" min="2" max="30" class="input" /> giây</label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Âm thanh<small>Tiếng tạch tạch khi quay + tiếng trúng</small></span>
+              <label class="lp-cong-tac"><input id="vq-am" type="checkbox" /><i></i></label>
+            </div>
+          </section>
+
+          <section class="lp-the">
+            <div class="lp-the-dau"><span>Cài đặt nội dung</span></div>
+            <div class="vq-nhan-dong">Chuyển cấu hình</div>
+            <div id="vq-bo" class="vq-bo"></div>
+            <input id="vq-tieu-de" class="input vq-tieu-de-o" maxlength="40" placeholder="Nhập tiêu đề cấu hình" />
+            <div class="vq-o-dau">
+              <p class="lp-goi-y">Mỗi ô một lựa chọn, cho phép trùng, ít nhất 2 ô, tối đa 18 ô.</p>
+              <button type="button" id="vq-hang-loat" class="btn btn-ghost btn-sm">Sửa hàng loạt</button>
+            </div>
+            <div id="vq-o" class="vq-o"></div>
+          </section>
+
+          <section class="lp-the">
+            <div class="lp-the-dau"><span>Kích hoạt bằng quà</span></div>
+            <p class="lp-goi-y lp-goi-y-tren">Tặng đúng món quà, hoặc món có giá trị trong khoảng đã đặt, là vòng quay tự quay. Luật theo món đứng trước luật theo giá trị.</p>
+            <div id="vq-luat" class="vq-luat"></div>
+            <div class="vq-them-luat">
+              <button type="button" id="vq-them-qua" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-catalog"></use></svg>Theo quà tặng</button>
+              <button type="button" id="vq-them-gia" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Theo giá trị quà</button>
+            </div>
+          </section>
+
+          <section class="lp-the">
+            <div class="lp-the-dau"><span>Lịch sử quay</span></div>
+            <div id="vq-lich-su" class="vq-lich-su"><p class="lp-goi-y">Chưa có lượt quay nào.</p></div>
+          </section>
+        </div>
+
+        <!-- ================= Mục: Vào phòng (08-10-2026) =================
+             Hiệu ứng vào phòng — lớp phủ RIÊNG (/gumballz/vaophong), nên mục
+             này có ô URL của riêng nó. Trong khung xem trước bên phải, lớp này
+             chồng lên lớp phủ chính (#preview-vp). Logic: vao-phong-admin.js. -->
+        <div id="muc-vaophong" class="lp-muc lp-muc-qua" hidden>
+          <section class="lp-the lp-the-url lp-the-url-vaophong">
+            <div class="lp-the-dau"><span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-overlay"></use></svg></span><span>URL User và Tim đội</span></span><span class="lp-url-nhan">Browser Source riêng</span></div>
+            <div class="lp-url">
+              <input id="vp-url" readonly class="input" />
+              <button id="vp-copy" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-copy"></use></svg>Sao chép</button>
+            </div>
+          </section>
+
+          <!-- ================= Bốn nhóm (24-10-2026, chủ: "bị chia nhỏ, khó hiểu cho
+               sử dụng và thanh toán") =================
+               Mỗi thẻ bên dưới mang data-vp-nhom; thanh này chỉ hiện nhóm đang chọn
+               (vao-phong-admin.js). Miễn phí: Hiệu ứng User. Trả phí theo thời gian:
+               BXH và User + Tim đội — CHUNG một Gói Nâng cao, một chỗ mua. Mua đứt:
+               video / khung ở Kho & Cửa hàng. -->
+          <nav class="vp-nhom" id="vp-nhom" aria-label="Nhóm tính năng">
+            <button type="button" data-vp-nhom-chon="user"><b>Hiệu ứng User</b><small>Miễn phí</small></button>
+            <button type="button" data-vp-nhom-chon="bxh"><b>BXH và User</b><small data-goi-nhan>Gói Nâng cao</small></button>
+            <button type="button" data-vp-nhom-chon="tim-doi"><b>Tim đội</b><small data-goi-nhan>Gói Nâng cao</small></button>
+            <button type="button" data-vp-nhom-chon="kho"><b>Kho &amp; Cửa hàng</b><small>Video · Khung</small></button>
+          </nav>
+
+          <!-- Gói Nâng cao: MỘT chỗ duy nhất xem quyền, dùng thử, mua (nang-cao-admin.js). -->
+          <section class="lp-the vp-the-goi" id="vp-the-goi" data-vp-nhom="bxh tim-doi">
+            <div class="lp-the-dau">
+              <span class="the-dau"><img class="lp-quyen-icon" src="/vao-phong/tim-doi/heart-me.webp" alt="" /><span>Gói Nâng cao <span id="nc-quyen-nhan" class="lp-nhan-quyen"></span></span></span>
+              <button type="button" id="nc-quyen-lam-moi" class="lp-nut-nho" title="Hỏi lại máy chủ" aria-label="Hỏi lại máy chủ"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+            </div>
+            <ul class="vp-goi-gom">
+              <li><img src="/vao-phong/tu-linh/top-1.png" alt="" /><span><b>BXH Top 1–4</b>Khung Tứ Linh theo xu tuần / tháng</span></li>
+              <li><img src="/vao-phong/danh-hieu/icon-ho-ve.png" alt="" /><span><b>Hộ vệ · Super Fan</b>Bảng phụ dưới khung tên</span></li>
+              <li><img src="/vao-phong/tim-doi/tim-bac-6.png?v=20261024" alt="" /><span><b>Tim đội</b>Gia nhập + lên cấp 6 bậc</span></li>
+              <li><span class="vp-goi-so">101</span><span><b>Bộ 101 video</b>Video vào phòng mới</span></li>
+            </ul>
+            <div class="lp-quyen nc-quyen">
+              <p id="nc-quyen-chu" class="lp-quyen-chu">Đang kiểm tra quyền dùng…</p>
+              <button type="button" id="nc-dung-thu" class="btn btn-primary" hidden>Dùng thử miễn phí 30 ngày</button>
+              <details class="hu-plan-details"><summary>Bảng giá Gói Nâng cao</summary><div id="nc-goi" class="lp-goi" hidden></div></details>
+              <p id="nc-quyen-loi" class="lp-goi-y" hidden></p>
+            </div>
+            <p class="lp-goi-y">Xem thử luôn miễn phí: bấm bất kỳ hiệu ứng nào để diễn trên khung xem trước. Gói chỉ cần khi chạy trên live (OBS).</p>
+          </section>
+
+          <!-- Kho video riêng của Vào phòng (08-10-2026): không lẫn với thư viện
+               chính / Stream Deck. Thêm từ thư viện chính (chỉ ghi nhận) hoặc
+               tải từ máy (chỉ nằm trong kho này). -->
+          <!-- Hai tab như khối "Cửa hàng hiệu ứng / Video trên máy" của trang
+               Phát Video (09-10-2026): cửa hàng video User đứng trước, chọn sẵn. -->
+          <section class="lp-the" data-vp-nhom="kho">
+            <div class="lp-the-dau">
+              <div class="tab" id="vp-tab-kho">
+                <button type="button" class="tab-nut dang-chon" data-vp-kho="cua-hang"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-effect-store"></use></svg>Cửa hàng video User <span class="tab-so" id="vp-so-cua-hang" hidden></span></button>
+                <button type="button" class="tab-nut" data-vp-kho="khung">Cửa hàng khung</button>
+                <button type="button" class="tab-nut" data-vp-kho="may"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-video-library"></use></svg>Kho của tôi <span class="tab-so" id="vp-so-kho" hidden></span></button>
+              </div>
+              <span class="lp-hang" data-vp-cong-cu="cua-hang">
+                <button type="button" id="vp-ch-tai-lai" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg>Tải lại</button>
+              </span>
+              <span class="lp-hang" data-vp-cong-cu="may" hidden>
+                <button type="button" id="vp-kho-them" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-video-library"></use></svg>Thêm từ thư viện chính</button>
+                <button type="button" id="vp-kho-tai" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-import"></use></svg>Tải từ máy</button>
+                <input id="vp-kho-file" type="file" accept="video/*" multiple hidden />
+              </span>
+            </div>
+            <div data-vp-kho-noi-dung="cua-hang">
+              <p class="lp-goi-y lp-goi-y-tren">Video User làm sẵn — tải về là vào thẳng Kho của tôi, chọn được ngay trong luật.</p>
+              <div id="vp-ch"></div>
+            </div>
+            <div data-vp-kho-noi-dung="khung" hidden>
+              <p class="lp-goi-y">Khung tên trả phí mở theo tài khoản: 8 khung cao cấp tặng kèm gói 50 Video User, và Bộ 20 khung Dễ thương.</p>
+              <div id="vp-ch-khung"></div>
+            </div>
+            <div data-vp-kho-noi-dung="may" hidden>
+              <p class="lp-goi-y lp-goi-y-tren">Kho riêng — video ở đây không hiện trong thư viện chính và Stream Deck. Luật chỉ chọn video trong kho này.</p>
+              <div id="vp-kho" class="vp-kho"></div>
+            </div>
+            <p id="vp-kho-bao" class="lp-goi-y" hidden></p>
+          </section>
+
+          <section class="lp-the" data-vp-nhom="user">
+            <div class="lp-the-dau">
+              <span>Hiệu ứng vào phòng</span>
+              <label class="lp-cong-tac" title="Bật / tắt cả tính năng"><input type="checkbox" id="vp-bat" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Chào lại cùng một người<small>Vào ra liên tục không làm hiệu ứng lặp mãi</small></span>
+              <label class="vp-so">sau <input id="vp-cho-lai" type="number" min="0" max="240" class="input" /> phút</label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Bắt cả người TikTok không báo vào phòng<small>Có người (hay gặp ở tim đội cao, người đứng đầu xu) ra vào phòng mà TikTok không gửi tin cho app. Bật thì app tự đoán qua danh sách người xem online và lần đầu họ bình luận / thả tim / tặng quà, rồi chào như vào phòng. Chỉ áp cho luật Dành riêng, Top, Tim đội, Cấp — không áp cho luật "Mọi người".</small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="vp-du-phong" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Đọc dải "vào phòng" trên TikTok LIVE Studio<small>TikTok chỉ báo một số người (tim đội cao…) ra vào cho LIVE Studio của bạn, không báo cho app. Bật thì app chụp màn hình cửa sổ LIVE Studio và đọc dòng "… joined" trong ô LIVE chat để chào họ. Cần mở LIVE Studio trên máy này, KHÔNG thu nhỏ, ô LIVE chat không bị cửa sổ khác che. Chỉ có trên Windows.</small><small id="vp-studio-trang-thai" class="vp-ds-trang-thai" hidden></small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="vp-doc-studio" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Cách đọc TikTok LIVE Studio<small><b>Gói mạng</b>: đọc thẳng tin TikTok gửi cho LIVE Studio (chính xác, có cấp tim đội, không cần cửa sổ hiện). Sau khi chọn phải TẮT HẲN LIVE Studio (cả dưới khay) rồi mở lại. Lưu ý: khi dùng gói mạng, LIVE Studio mở một cổng gỡ lỗi trên máy này — chỉ dùng trên máy tin cậy. <b>Chụp màn hình</b>: cách cũ, đọc chữ trên cửa sổ Studio.</small><small id="vp-studio-goi-trang-thai" class="vp-ds-trang-thai" hidden></small></span>
+              <div id="vp-cach-studio" class="vp-chon">
+                <button type="button" data-cach="goi">Gói mạng</button>
+                <button type="button" data-cach="ocr">Chụp màn hình</button>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Mép trên mờ dần<small>Phần của vùng video chuyển dần sang trong suốt</small></span>
+              <label class="vp-truot"><input id="vp-mo" type="range" min="0" max="80" /><b id="vp-mo-so"></b></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Cách hiện video</span>
+              <div id="vp-che-do" class="vp-chon">
+                <button type="button" data-che-do="phu">Phủ ngang</button>
+                <button type="button" data-che-do="gon">Thu gọn trong vùng</button>
+              </div>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Tim đội trên khung tên<small>Trái tim theo mốc 10 · 20 · 30 · 40 · 50 + số cấp trước tên; có điểm tim đội thật thì hiện dưới tên</small></span>
+              <label class="lp-cong-tac"><input type="checkbox" id="vp-tim-doi" /><i></i></label>
+            </div>
+            <p class="lp-goi-y">Vị trí, cỡ khung tên và chiều cao vùng video: kéo thẳng trên khung xem trước bên phải (kéo khung tên để dời, chấm đỏ ở góc để đổi cỡ, gờ đỏ ở mép trên vùng video để đổi chiều cao).</p>
+          </section>
+
+          <!-- ================= Tính năng Tim đội (24-10-2026) =================
+               Chúc mừng thành viên lên cấp tim đội: băng rôn 6 bậc (thiết kế ở
+               public/vao-phong/thang-cap-tim-doi.js), cùng Browser Source với Vào
+               phòng và CHUNG hàng đợi với nó — không bao giờ diễn chồng lên hiệu
+               ứng user. Sáu bậc là sáu luật cố định lc1…lc6 (server/vao-phong.js);
+               logic trang này ở cuối vao-phong-admin.js. -->
+          <section class="lp-the vp-the-thang-cap" id="tc-tim-doi-the" data-vp-nhom="tim-doi">
+            <div class="lp-the-dau">
+              <span class="the-dau">
+                <span class="tc-admin-bieu-tuong" aria-hidden="true">
+                  <img src="/vao-phong/tim-doi/heart-me.webp" alt="" />
+                  <img src="/vao-phong/tim-doi/tim-bac-6.png?v=20261024" alt="" />
+                </span>
+                <span>Tính năng Tim đội <span class="nhan-moi">NEW</span> <span class="vp-goi-dau" data-goi-dau>Gói Nâng cao</span></span>
+              </span>
+              <span class="lp-hang">
+                <label class="lp-cong-tac" title="Bật / tắt Chúc mừng lên cấp tim đội"><input type="checkbox" id="tc-bat" /><i></i></label>
+              </span>
+            </div>
+            <p class="nc-bao-khoa">🔒 Gói Nâng cao chưa mở — vẫn bấm xem thử được trên khung xem trước, chỉ chưa chạy trên live.</p>
+            <div class="tc-admin-tuy-chon">
+              <div class="lp-dong">
+                <span class="lp-nhan">Ưu tiên trước hiệu ứng user<small>Cấp cao hơn lên trước · không bao giờ chạy chồng</small></span>
+                <label class="lp-cong-tac"><input type="checkbox" id="tc-uu-tien" /><i></i></label>
+              </div>
+              <div class="lp-dong">
+                <span class="lp-nhan">Âm thanh Fanfare</span>
+                <label class="lp-cong-tac"><input type="checkbox" id="tc-am" /><i></i></label>
+              </div>
+              <div class="lp-dong">
+                <span class="lp-nhan">Tên tim đội</span>
+                <input id="tc-ten-doi" class="input tc-admin-ten-doi" maxlength="40" placeholder="Theo huy hiệu TikTok" />
+              </div>
+              <div class="lp-dong">
+                <span class="lp-nhan tc-admin-chu-phong"><img id="tc-chu-phong-anh" alt="" hidden /><span>Ảnh chủ phòng dưới avatar<small id="tc-chu-phong-chu">Lấy theo @ID ở trang Kết nối</small></span></span>
+                <label class="lp-cong-tac"><input type="checkbox" id="tc-chu-phong" /><i></i></label>
+              </div>
+              <div class="lp-dong">
+                <span class="lp-nhan">Vị trí &amp; cỡ băng rôn<small id="tc-vi-tri-chu">Theo khung tên</small></span>
+                <button type="button" id="tc-vi-tri-goc" class="btn btn-ghost btn-sm" title="Đi lại theo khung tên Vào phòng">Mặc định</button>
+              </div>
+            </div>
+
+<div class="tc-admin-luoi" aria-label="Gia nhập + 6 Bậc tiến hoá Huy hiệu Tim Đội">
+              <!-- Ô Gia nhập (24-10-2026): thả tim đội lần đầu, Lv.0 ➔ 1 — hai avatar hợp nhất. -->
+              <div class="tc-admin-o bac-0">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 0 ➔ 1</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/heart-me.webp" alt="Gia nhập Tim Đội" />
+                </figure>
+                <b>Gia Nhập Tim Đội</b>
+              </div>
+
+              <div class="tc-admin-o bac-1">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 1 – 9</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-1.png?v=20261024" alt="Bậc 1 Tân Binh Tim Ấm" />
+                </figure>
+                <b>Tân Binh Tim Ấm</b>
+              </div>
+
+              <div class="tc-admin-o bac-2">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 10 – 19</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-2.png?v=20261024" alt="Bậc 2 Chiến Binh Cánh Vàng" />
+                </figure>
+                <b>Chiến Binh Cánh Vàng</b>
+              </div>
+
+              <div class="tc-admin-o bac-3">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 20 – 29</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-3.png?v=20261024" alt="Bậc 3 Hiệp Sĩ Hồng Ngọc" />
+                </figure>
+                <b>Hiệp Sĩ Hồng Ngọc</b>
+              </div>
+
+              <div class="tc-admin-o bac-4">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 30 – 39</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-4.png?v=20261024" alt="Bậc 4 Quý Tộc Tinh Tú" />
+                </figure>
+                <b>Quý Tộc Tinh Tú</b>
+              </div>
+
+              <div class="tc-admin-o bac-5">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 40 – 49</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-5.png?v=20261024" alt="Bậc 5 Thống Lĩnh Huyền Vũ" />
+                </figure>
+                <b>Thống Lĩnh Huyền Vũ</b>
+              </div>
+
+              <div class="tc-admin-o bac-6">
+                <div class="tc-admin-o-dau">
+                  <span class="tc-admin-lv">Lv. 50+</span>
+                </div>
+                <figure class="tc-admin-hinh">
+                  <img src="/vao-phong/tim-doi/tim-bac-6.png?v=20261024" alt="Bậc 6 Đế Vương Tim Đội" />
+                </figure>
+                <b>Đế Vương Tim Đội</b>
+              </div>
+            </div>
+
+            <!-- Phần sửa của bậc đang mở (bấm ô bậc / ✎) — vao-phong-admin.js veLuat(). -->
+            <div id="vp-len-cap" class="vp-luat tc-admin-sua-bac" hidden></div>
+
+            <div class="tc-admin-ban-thu">
+              <div class="tc-admin-hang-nhap">
+                <label class="tc-admin-truong">
+                  <span>Tên thành viên</span>
+                  <input id="tc-thu-ten" class="input" value="Ngọc Ánh" maxlength="40" placeholder="Tên người xem" />
+                </label>
+                <label class="tc-admin-truong">
+                  <span>Tên Tim Đội</span>
+                  <input id="tc-thu-doi" class="input" value="" maxlength="40" placeholder="Theo cài đặt" />
+                </label>
+                <label class="tc-admin-truong">
+                  <span>Tên chủ phòng</span>
+                  <input id="tc-thu-chu" class="input" value="" maxlength="40" placeholder="Theo trang Kết nối" />
+                </label>
+                <label class="tc-admin-truong nho">
+                  <span>Cấp hiện tại</span>
+                  <input id="tc-thu-cu" type="number" min="0" max="99" value="19" class="input" title="0 = thả tim đội lần đầu (Gia nhập)" />
+                </label>
+                <span class="tc-admin-len" id="tc-thu-len">➔ Cấp 20</span>
+                <label class="tc-admin-truong vua">
+                  <span>Điểm Tim Đội</span>
+                  <input id="tc-thu-diem" type="number" min="0" max="9999999" value="12450" class="input" />
+                </label>
+              </div>
+              <div class="tc-admin-hang-nut">
+                <span id="tc-thu-bao" class="lp-goi-y tc-admin-thu-bao"></span>
+                <div class="lp-hang">
+                  <button type="button" id="tc-thu-dung" class="btn btn-ghost btn-sm">Dừng</button>
+                  <button type="button" id="tc-thu-phat" class="btn btn-primary btn-sm">🎉 Phát thử Lên Cấp</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Tính năng nâng cao (19-10-2026, chủ; tên cũ "Tính năng TikTok"): Top 1–4 theo xu đã thả, Hộ vệ, Super Fan.
+               Gói trả phí "nang-cao" (kèm bộ 101 video mới): thẻ quyền dùng ở đầu, logic ở nang-cao-admin.js.
+               Khung có sẵn cho từng mục; chỉ chọn cách hiện (Khung / Video / Khung + Video)
+               và video phát kèm. Ưu tiên trước mọi luật thường trừ Dành riêng @ID. -->
+          <section class="lp-the vp-the-tiktok" id="vp-the-tiktok" data-vp-nhom="bxh">
+            <div class="lp-the-dau">
+              <span class="the-dau"><img class="lp-quyen-icon" src="/vao-phong/tu-linh/top-1.png" alt="" /><span>BXH và User <span class="vp-goi-dau" data-goi-dau>Gói Nâng cao</span></span></span>
+            </div>
+            <p class="nc-bao-khoa">🔒 Gói Nâng cao chưa mở — vẫn bấm xem thử được trên khung xem trước, chỉ chưa chạy trên live.</p>
+            <!-- Hộ vệ / Super Fan (20-10-2026, chủ): chỉ là công tắc bảng phụ — ai mang danh hiệu
+                 thì có bảng phụ dưới khung chính của luật họ khớp; không chọn khung / video. -->
+            <div class="nc-bang-phu">
+              <div class="lp-dong">
+                <span class="nc-bp-nhan"><img class="nc-bp-icon" src="/vao-phong/danh-hieu/icon-ho-ve.png" alt="" /><span><b>Hộ vệ</b><em>Bật: ai là Hộ vệ có bảng phụ HỘ VỆ dưới khung chính</em></span></span>
+                <label class="lp-cong-tac"><input type="checkbox" id="vp-ho-ve" /><i></i></label>
+              </div>
+              <div class="lp-dong">
+                <span class="nc-bp-nhan"><img class="nc-bp-icon" src="/vao-phong/danh-hieu/icon-super-fan.png" alt="" /><span><b>Super Fan</b><em>Bật: ai là Super Fan có bảng phụ SuperFan dưới khung chính</em></span></span>
+                <label class="lp-cong-tac"><input type="checkbox" id="vp-super-fan" /><i></i></label>
+              </div>
+            </div>
+            <p class="lp-goi-y">Top 1–4: khung Tứ Linh có sẵn — chỉ chọn cách hiện và video phát kèm. Bật / tắt từng mục bằng công tắc.</p>
+            <div id="vp-top-ky" class="vp-top-ky">
+              <div class="vp-top-dau"><span class="lp-nhan">Xếp hạng Top theo<small id="vp-top-nhan"></small></span>
+                <div class="vp-chon"><button type="button" data-ky="tuan" class="dang-chon">Tuần</button><button type="button" data-ky="thang">Tháng</button></div></div>
+              <ol id="vp-top-ds" class="vp-top-ds"></ol>
+            </div>
+            <div id="vp-tiktok" class="vp-luat"></div>
+          </section>
+
+          <section class="lp-the" data-vp-nhom="user">
+            <div class="lp-the-dau">
+              <span>Luật hiển thị</span>
+              <button type="button" id="vp-them" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm luật</button>
+            </div>
+            <p class="lp-goi-y">Ưu tiên: (Lên cấp tim đội nếu bật ưu tiên) › Dành riêng @ID › BXH và User (Top 1–4) › Tim đội › Cấp TikTok › Tất cả. Cùng loại thì mốc cao hơn thắng.</p>
+            <div id="vp-luat" class="vp-luat"></div>
+          </section>
+
+          <section class="lp-the" data-vp-nhom="user">
+            <div class="lp-the-dau"><span>Người vừa vào phòng</span></div>
+            <p class="lp-goi-y lp-goi-y-tren">Cấp đọc từ huy hiệu TikTok của người xem. Bấm vào một dòng để chép @ID. 💡 Thiếu lượt vào của người tim đội cao / Super Fan? Đăng nhập một tài khoản TikTok ở trang Kết nối (nút "Đăng nhập TikTok").</p>
+            <p id="vp-ds-trang-thai" class="lp-goi-y vp-ds-trang-thai" hidden></p>
+            <div id="vp-gan-day" class="vp-gan-day"><p class="vp-trong">Chưa có ai — danh sách hiện khi đang LIVE.</p></div>
+          </section>
+        </div>
+
+        <!-- ================= Mục: Khung vinh danh (26-10-2026) =================
+             Khung avatar chuyển động cho Top theo xu (tự động) hoặc user gõ @ID
+             (bằng tay). Mỗi thẻ một URL OBS riêng — vinh-danh-admin.js. -->
+        <div id="muc-vinhdanh" class="lp-muc lp-muc-qua" hidden>
+          <section class="lp-the lp-the-url lp-the-url-lopphu" data-khoi-dk="vinhdanh">
+            <div class="lp-the-dau"><span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-overlay"></use></svg></span><span>Khung vinh danh</span></span>
+              <label class="lp-cong-tac" title="Hiện / ẩn trên lớp phủ"><input type="checkbox" class="khoi-hien" data-khoi="vinhdanh" /><i></i></label></div>
+            <p class="lp-goi-y">Nằm chung <b>URL lớp Phủ</b> với BXH thả tim, Hủ quà, Vòng quay — không cần thêm Browser Source. Kéo khối trên khung xem trước bên phải để dời chỗ, kéo góc để đổi cỡ. Cần đặt riêng từng khung: nút <b>URL riêng</b> của từng thẻ.</p>
+            <div class="lp-url">
+              <input id="vd-url" readonly class="input" />
+              <button id="vd-copy" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-copy"></use></svg>Sao chép URL lớp Phủ</button>
+            </div>
+          </section>
+          <section class="lp-the">
+            <div class="lp-the-dau"><span>Thẻ vinh danh</span>
+              <span class="lp-hang">
+                <button type="button" id="vd-dat-lai" class="btn btn-ghost btn-sm" title="Xoá xu đã đếm trong buổi live này">Xoá xu buổi live</button>
+                <button type="button" id="vd-them" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm thẻ</button>
+              </span>
+            </div>
+            <p class="lp-goi-y lp-goi-y-tren"><b>Tự động</b>: lấy người đứng hạng N theo số xu đã thả (buổi live / tuần / tháng) — ảnh, tên, số xu tự đổi khi có người vượt. <b>Bằng tay</b>: gõ @ID TikTok của người cần vinh danh.</p>
+            <div id="vd-ds" class="vd-ds"></div>
+          </section>
+        </div>
+
+        <!-- ================= Mục: Live Fest (21-11-2026) =================
+             Cột icon quà + phiếu của sự kiện TikTok Live Fest — khối "livefest"
+             của URL lớp Phủ. Tĩnh, không đếm. live-fest-admin.js. -->
+        <div id="muc-livefest" class="lp-muc lp-muc-qua" hidden>
+          <section class="lp-the" data-khoi-dk="livefest">
+            <div class="lp-the-dau"><span class="the-dau"><span class="o-icon o-icon--sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-board"></use></svg></span><span>Live Fest <span class="nhan-moi">NEW</span></span></span>
+              <label class="lp-cong-tac" title="Hiện / ẩn trên lớp phủ"><input type="checkbox" class="khoi-hien" data-khoi="livefest" /><i></i></label></div>
+            <p class="lp-goi-y">Cột icon quà và phiếu của sự kiện Live Fest, nằm chung <b>URL lớp Phủ</b>. Kéo khối trên khung xem trước để dời chỗ, kéo góc để đổi cỡ, bấm vào một quà trên khung để đổi món.</p>
+            <div class="lp-dong">
+              <span class="lp-nhan">Hiển thị</span>
+              <span class="lp-seg">
+                <button type="button" data-lf-huong="doc" class="btn-lf-huong seg-btn">Dọc</button>
+                <button type="button" data-lf-huong="ngang" class="btn-lf-huong seg-btn seg-divider">Ngang</button>
+              </span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Giá xu dưới quà</span>
+              <label class="lp-cong-tac"><input type="checkbox" id="lf-gia" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Tên quà dưới icon</span>
+              <label class="lp-cong-tac"><input type="checkbox" id="lf-ten-qua" /><i></i></label>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Kích thước<small>Kéo chấm đỏ ở góc khối trên khung</small></span>
+              <span class="lp-hang"><b class="khoi-co-so">100%</b><button type="button" class="khoi-co-goc lp-nut-chu">Về 100%</button></span>
+            </div>
+            <div class="lp-dong">
+              <span class="lp-nhan">Vị trí<small>Kéo khối trên khung để dời</small></span>
+              <span class="lp-hang"><span class="khoi-vi-tri lp-mo"></span><button type="button" class="khoi-ve-cho lp-nut-chu">Về chỗ mặc định</button></span>
+            </div>
+          </section>
+          <section class="lp-the">
+            <div class="lp-the-dau"><span>Các mục trên cột</span>
+              <span class="lp-hang">
+                <button type="button" id="lf-tu-tim" class="btn btn-ghost btn-sm" title="Tìm trong kho quà các món có chữ FEST đúng giá, điền vào ô còn trống">Tự tìm trong kho quà</button>
+              </span>
+            </div>
+            <p class="lp-goi-y lp-goi-y-tren">Bật / tắt từng mục. Quà chọn từ <b>kho quà</b> — kho tự học quà Live Fest khi đang LIVE (có người tặng hoặc mở bảng quà). Ô chưa chọn quà thì không lên sóng.</p>
+            <div id="lf-ds" class="lf-ds"></div>
+            <button type="button" id="lf-them" class="btn btn-ghost btn-sm lf-them"><svg class="gumballz-icon" aria-hidden="true"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm ô quà</button>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= Ngăn phải: khung xem trước, đứng yên ================= -->
+    <aside class="lp-phai">
+      <div class="lp-phai-dau">
+        <b class="flex items-center gap-2"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-preview"></use></svg>Khung xem trước</b>
+        <span class="lp-seg">
+          <button type="button" data-khung="doc" class="btn-khung seg-btn">Dọc 9:16</button>
+          <button type="button" data-khung="ngang" class="btn-khung seg-btn seg-divider">Ngang 16:9</button>
+        </span>
+      </div>
+      <div class="lp-xem-vung">
+        <div id="xem-khung" class="lp-xem">
+          <div id="xem-nen" class="lp-xem-nen"></div>
+          <iframe id="preview" title="Xem trước lớp phủ" class="lp-xem-iframe"></iframe>
+          <!-- Lớp Vào phòng (lớp phủ riêng) chồng lên trên, không bắt chuột. -->
+          <iframe id="preview-vp" title="Xem trước hiệu ứng vào phòng" class="lp-xem-iframe lp-xem-vp" src="/gumballz/vaophong?chinh=1"></iframe>
+          <div id="xem-tiktok" class="lp-tiktok" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="lp-phai-chan">
+        <label class="lp-tick"><input type="checkbox" id="xem-hien-tiktok" checked /> Giao diện TikTok giả lập</label>
+        <!-- Bắn thử quà (04-10-2026): thay cho hai dòng hướng dẫn cũ. Ẩn ở mục
+             Vào phòng (19-10-2026, chủ) — ở đó chỉ có Chạy thử vào phòng. -->
+        <div class="bt-hang" id="bt-hang">
+          <button type="button" id="bt-chon" class="bt-chon" title="Bấm để đổi quà">
+            <img id="bt-anh" alt="" referrerpolicy="no-referrer" hidden />
+            <span id="bt-ten">Đang tải kho quà…</span>
+            <span class="bt-mui">▾</span>
+          </button>
+          <input id="bt-sl" type="number" min="1" max="9999" value="1" class="input bt-sl" title="Số lượng" aria-label="Số lượng" />
+          <button type="button" id="bt-ban" class="bt-ban"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-test"></use></svg><span>Bắn thử quà</span></button>
+        </div>
+        <p id="bt-bao" class="bt-bao" hidden></p>
+        <!-- Chạy thử vào phòng (08-10-2026): giả lập một người vào phòng, chạy qua
+             đúng bộ lọc luật — chỉ hiện khi đang mở mục Vào phòng. -->
+        <div id="vp-thu" class="vp-thu" hidden>
+          <input id="vp-thu-ten" class="input" placeholder="Tên người xem" value="Fan GumballZ" />
+          <input id="vp-thu-id" class="input" placeholder="@ID" />
+          <label title="Cấp TikTok">Cấp <input id="vp-thu-cap" type="number" min="0" max="100" value="25" class="input" /></label>
+          <label title="Cấp tim đội">Tim đội <input id="vp-thu-tim" type="number" min="0" max="100" value="0" class="input" /></label>
+          <label title="Người xem là hộ vệ"><input id="vp-thu-ho-ve" type="checkbox" /> Hộ vệ</label>
+          <label title="Người xem là Super Fan"><input id="vp-thu-super-fan" type="checkbox" /> Super Fan</label>
+          <label title="Hạng theo xu đã thả (0 = không Top)">Top <select id="vp-thu-top" class="input"><option value="0">—</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+          <label title="Số xu đã thả trong kỳ">Xu <input id="vp-thu-xu" type="number" min="0" value="0" class="input" /></label>
+          <button type="button" id="vp-thu-chay" class="bt-ban"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-play"></use></svg><span>Chạy thử vào phòng</span></button>
+        </div>
+        <p id="vp-thu-bao" class="bt-bao" hidden></p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Kho quà: chọn món cho một ô -->
+  <div id="kho-qua" class="gumballz-lop-mo fixed inset-0 z-[90] hidden items-center justify-center p-4">
+    <div class="gumballz-modal flex max-h-[86vh] w-full max-w-6xl flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center gap-3 p-5 pb-3">
+        <div class="the-dau min-w-0 flex-1">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-catalog"></use></svg></span>
+          <div>
+            <h3 class="card-title" style="font-size: 22px">Kho quà TikTok</h3>
+            <p id="kho-qua-dem" class="card-hint"></p>
+          </div>
+        </div>
+        <button type="button" id="kho-qua-dong" class="btn btn-ghost btn-sm">Đóng</button>
+      </div>
+      <!-- Hai cột (28-09-2026): kho quà (ô nhỏ) bên trái, "Luật chơi & event"
+           bên phải — đối chiếu quà nào đang bắn hiệu ứng gì rồi đặt đúng ảnh
+           lên bảng. Bấm một luật quà = chọn luôn món đó. -->
+      <div class="kho-hai-cot flex min-h-0 flex-1">
+        <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div class="relative px-5 pb-2">
+            <span class="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-search"></use></svg></span>
+            <input id="kho-qua-tim" type="text" placeholder="Tìm tên quà, hoặc gõ số xu (vd 99, 10-99)…" class="input w-full" style="padding-left: 44px; height: 40px" />
+          </div>
+          <div id="kho-qua-luoi" class="kho-luoi-nho grid flex-1 auto-rows-min content-start gap-2 overflow-y-auto px-5 pb-5 pt-2"></div>
+          <p id="kho-qua-trong" class="hidden flex-1 items-center justify-center p-8 text-center text-sm" style="color: var(--ink-muted)">
+            Kho quà chưa có gì. Kho đầy đủ tự về sau buổi LIVE đầu tiên app đọc được.
+          </p>
+        </div>
+        <aside class="kho-luat flex min-h-0 w-[300px] shrink-0 flex-col border-l" style="border-color: var(--line)">
+          <div class="flex items-center justify-between gap-2 px-4 pb-2 pt-1">
+            <span class="kho-luat-tieu">Gợi ý quà · Trò chơi &amp; luật</span>
+            <a href="/admin/#luat" class="kho-luat-sua" title="Mở trang Phát Video Tự Động để sửa luật">Sửa luật</a>
+          </div>
+          <div id="kho-luat-ds" class="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto px-3 pb-4"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Sửa hàng loạt: mỗi dòng một ô. -->
+  <div id="vq-hl" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex w-full max-w-md flex-col">
+      <div class="flex items-start gap-3 border-b p-4" style="border-color: var(--line)">
+        <div class="min-w-0 flex-1">
+          <h3 class="card-title">Sửa hàng loạt</h3>
+          <p class="card-hint">Mỗi dòng là một ô (tối đa 18 dòng).</p>
+        </div>
+      </div>
+      <div class="p-4"><textarea id="vq-hl-chu" class="input vq-hl-chu" rows="12"></textarea></div>
+      <div class="flex justify-end gap-2 p-4 pt-0">
+        <button type="button" id="vq-hl-huy" class="btn btn-ghost btn-sm">Huỷ</button>
+        <button type="button" id="vq-hl-luu" class="btn btn-primary btn-sm">Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chọn quà cho luật kích hoạt. -->
+  <div id="vq-kho" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex max-h-full w-full max-w-2xl flex-col">
+      <div class="flex items-center gap-3 border-b p-4" style="border-color: var(--line)">
+        <h3 class="card-title flex-1">Chọn quà kích hoạt vòng quay</h3>
+        <input id="vq-kho-tim" class="input" style="max-width: 260px" placeholder="Tìm tên quà, hoặc gõ số xu (vd 99, 10-99)…" />
+        <button type="button" id="vq-kho-dong" class="btn btn-ghost btn-sm">Đóng</button>
+      </div>
+      <div id="vq-kho-luoi" class="vq-kho-luoi"></div>
+    </div>
+  </div>
+
+  <!-- Mua gói Vòng quay: QR chuyển khoản, tự hỏi lại đơn tới khi tiền về. -->
+  <div id="vq-mua" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex max-h-full w-full max-w-md flex-col overflow-y-auto">
+      <div class="flex items-start gap-3 border-b p-4" style="border-color: var(--line)">
+        <div class="min-w-0 flex-1">
+          <h3 class="card-title" id="vq-mua-ten">Mua Vòng quay may mắn</h3>
+          <p class="card-hint" id="vq-mua-gia"></p>
+        </div>
+        <button type="button" id="vq-mua-dong" class="btn btn-ghost btn-sm shrink-0">Đóng</button>
+      </div>
+      <div class="flex flex-col gap-3 p-4">
+        <img id="vq-mua-qr" alt="Mã QR chuyển khoản" class="mx-auto w-full rounded-xl" style="max-width: 250px; background: #fff" />
+        <div class="rounded-xl p-3 text-sm" style="background: var(--surface-sunken)">
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Ngân hàng</span><span id="vq-mua-nh" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Số tài khoản</span><span id="vq-mua-stk" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Chủ tài khoản</span><span id="vq-mua-chutk" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Số tiền</span><span id="vq-mua-sotien" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Nội dung</span><span id="vq-mua-noidung" class="font-semibold" style="color: var(--accent)"></span></div>
+        </div>
+        <p class="card-hint">Quét mã bằng app ngân hàng thì mọi thứ đã điền sẵn. Tự nhập tay thì phải giữ đúng nội dung chuyển khoản. Tiền về là Vòng quay tự gia hạn, không cần khởi động lại app.</p>
+        <div class="flex items-center justify-between gap-3">
+          <p id="vq-mua-trang-thai" class="text-sm font-semibold"></p>
+          <button type="button" id="vq-mua-kiem-tra" class="btn btn-ghost btn-sm shrink-0">Kiểm tra lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chọn khung tên. -->
+  <div id="vp-hop-khung" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex max-h-full w-full max-w-3xl flex-col">
+      <div class="flex items-center gap-3 border-b p-4" style="border-color: var(--line)">
+        <h3 class="card-title flex-1">Chọn khung tên</h3>
+        <button type="button" id="vp-hop-khung-dong" class="btn btn-ghost btn-sm">Đóng</button>
+      </div>
+      <div id="vp-luoi-khung" class="vp-luoi-khung"></div>
+    </div>
+  </div>
+
+  <!-- Chọn video từ thư viện. -->
+  <div id="vp-hop-video" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex max-h-full w-full max-w-3xl flex-col">
+      <div class="flex items-center gap-3 border-b p-4" style="border-color: var(--line)">
+        <h3 class="card-title flex-1" id="vp-hop-video-tieu-de">Chọn video</h3>
+        <input id="vp-tim-video" class="input" style="max-width: 220px" placeholder="Tìm theo tên…" />
+        <button type="button" id="vp-hop-video-dong" class="btn btn-ghost btn-sm">Đóng</button>
+      </div>
+      <div id="vp-luoi-video" class="vp-luoi-video"></div>
+    </div>
+  </div>
+
+  <!-- Mua gói Hủ quà: QR chuyển khoản, tự hỏi lại đơn tới khi tiền về. -->
+  <div id="hu-mua" class="gumballz-lop-mo fixed inset-0 z-[95] hidden items-center justify-center p-4">
+    <div class="gumballz-modal pop flex max-h-full w-full max-w-md flex-col overflow-y-auto">
+      <div class="flex items-start gap-3 border-b p-4" style="border-color: var(--line)">
+        <div class="min-w-0 flex-1">
+          <h3 class="card-title" id="hu-mua-ten">Mua Hủ quà</h3>
+          <p class="card-hint" id="hu-mua-gia"></p>
+        </div>
+        <button type="button" id="hu-mua-dong" class="btn btn-ghost btn-sm shrink-0">Đóng</button>
+      </div>
+      <div class="flex flex-col gap-3 p-4">
+        <img id="hu-mua-qr" alt="Mã QR chuyển khoản" class="mx-auto w-full rounded-xl" style="max-width: 250px; background: #fff" />
+        <div class="rounded-xl p-3 text-sm" style="background: var(--surface-sunken)">
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Ngân hàng</span><span id="hu-mua-nh" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Số tài khoản</span><span id="hu-mua-stk" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Chủ tài khoản</span><span id="hu-mua-chutk" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Số tiền</span><span id="hu-mua-sotien" class="font-semibold"></span></div>
+          <div class="flex justify-between gap-3 py-0.5"><span class="card-hint">Nội dung</span><span id="hu-mua-noidung" class="font-semibold" style="color: var(--accent)"></span></div>
+        </div>
+        <p class="card-hint">Quét mã bằng app ngân hàng thì mọi thứ đã điền sẵn. Tự nhập tay thì phải giữ đúng nội dung chuyển khoản — đó là thứ giúp hệ thống nhận ra đơn của bạn. Tiền về là Hủ quà tự gia hạn, không cần khởi động lại app.</p>
+        <div class="flex items-center justify-between gap-3">
+          <p id="hu-mua-trang-thai" class="text-sm font-semibold"></p>
+          <button type="button" id="hu-mua-kiem-tra" class="btn btn-ghost btn-sm shrink-0">Kiểm tra lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/likeboard-admin/likeboard-admin.js"></script>
+  <script src="/likeboard-admin/lop-phu-admin.js?v=20261121-lf"></script>
+  <script src="/likeboard-admin/hu-qua-admin.js?v=20261203-day"></script>
+  <script src="/likeboard-admin/tro-choi-admin.js?v=20261028-tc"></script>
+  <link rel="stylesheet" href="/likeboard-admin/hu-thiet-ke.css" />
+  <link rel="stylesheet" href="/likeboard-admin/hu-designer.css?v=20261202-cay2" />
+  <script src="/likeboard-admin/hu-designer.js?v=20261203-svg"></script>
+  <script src="/shared/thumbs.js"></script>
+  <script src="/likeboard-admin/ban-thu.js"></script>
+  <script src="/vinh-danh-admin/vinh-danh-admin.js?v=20261028-luoi2"></script>
+  <script src="/likeboard-admin/live-fest-admin.js?v=20261121b"></script>
+  <script src="/vao-phong-admin/vao-phong-admin.js?v=20261201-goi"></script>
+  <script src="/vao-phong-admin/nang-cao-admin.js?v=20261024-kc"></script>
+  <script src="/vong-quay/banh-xe.js"></script>
+  <script src="/vong-quay-admin/vong-quay-admin.js"></script>
+  <script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+  <script src="/shared/video-huong-dan.js?v=5"></script>
+</body>
+</html>

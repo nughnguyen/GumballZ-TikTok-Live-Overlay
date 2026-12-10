@@ -1,0 +1,122 @@
+{
+  "version": 4,
+  "id": "vd-03",
+  "name": "Hắc Ưng Hoàng Kim",
+  "canvas": {
+    "width": 1024,
+    "height": 1024
+  },
+  "pixel_format": "RGBA8",
+  "avatar": {
+    "center_x": 512,
+    "center_y": 532,
+    "nominal_radius": 210,
+    "diameter": 420,
+    "fully_transparent_safe_radius": 163,
+    "note": "Draw a circular avatar of nominal radius 210 UNDER the frame. The original crown/bottom jewel may cover its edge; this original artwork is intentionally preserved."
+  },
+  "nameplate": {
+    "x": 172,
+    "y": 761,
+    "width": 680,
+    "height": 190
+  },
+  "name_text": {
+    "x": 356,
+    "y": 823,
+    "width": 312,
+    "height": 64,
+    "center_x": 512,
+    "center_y": 855.0,
+    "image_key": "name",
+    "auto_fit": true
+  },
+  "complete": "vd-03-hoan-chinh.png",
+  "upper_reference": "vd-03-khung-tren.png",
+  "layers_bottom_to_top": [
+    {
+      "file": "vd-03-vong.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-03-canh-trai.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-03-canh-phai.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-03-vuong-mien.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-03-de.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    },
+    {
+      "file": "vd-03-bang-ten.png",
+      "x": 0,
+      "y": 0,
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "source": {
+    "file": "vd-03-anh-goc.png",
+    "sha256": "1e543d861f081c1b5323db33d61aeebbb49773b50d60f45ffe339203952b2dd4",
+    "circle_fit": [
+      626.6830698085213,
+      612.3550028449542,
+      319.88620048429027
+    ]
+  },
+  "source_to_canvas": {
+    "scale_x": 0.6564834609372691,
+    "scale_y": 0.6564834609372691,
+    "translate_x": 100.59292942130975,
+    "translate_y": 129.99906841009317,
+    "rotation_degrees": 0,
+    "shear": 0
+  },
+  "geometry_policy": "One common uniform affine for the ENTIRE original frame. No radial warp, independent part scaling, mirroring or repositioning.",
+  "recomposite_different_pixels": 0,
+  "preview_text_is_not_in_png": true,
+  "svga": {
+    "file": "vd-03.svga",
+    "format": "SVGA 2.0",
+    "fps": 30,
+    "frames": 90,
+    "duration_seconds": 3,
+    "motion": "fixed original geometry; only jewel-glint alpha changes",
+    "dynamic_name": {
+      "imageKey": "name",
+      "width": 312,
+      "height": 64,
+      "x": 356,
+      "y": 823
+    },
+    "embedded_upper_and_nameplate_exact": true
+  },
+  "nameplate_attach": {
+    "ring_bottom_opaque_y": 809,
+    "plate_top_opaque_y": 797,
+    "overlap_px": 12,
+    "order": "nameplate above upper artwork"
+  }
+}

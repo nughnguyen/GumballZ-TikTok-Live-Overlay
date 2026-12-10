@@ -1,0 +1,35 @@
+/* Trang "Thiết lập nhanh" (GumballZ Live, 23-11-2026) — theo bảng màu đỏ–đen của theme.css. */
+html, body.flex { height: 100%; }
+body.flex { display: flex; margin: 0; }
+#tln { flex: 1; min-width: 0; height: 100%; overflow: auto; color: var(--ink, #e3e3e8); font-size: 14px; }
+#tln [hidden] { display: none !important; }
+.tln-trang { max-width: 860px; margin: 0 auto; padding: 26px 24px 60px; }
+.tln-dau { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+.tln-bt { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 14px rgba(255, 196, 40, .45)); }
+.tln-dau h1 { margin: 0 0 6px; font-size: 24px; }
+.tln-dau p { margin: 0; line-height: 1.55; }
+.mo { color: var(--ink-muted, #8b8b96); }
+.tln-the { background: var(--surface-card, #1a1a1f); border: 1px solid var(--line, #2b2b32); border-radius: 16px; padding: 18px 20px; margin-bottom: 16px; }
+.tln-the h2 { margin: 0 0 10px; font-size: 18px; }
+.tln-ds { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.tln-ds li { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: #15151a; border: 1px solid transparent; }
+.tln-ds li > i { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-weight: 800; background: #2a2a31; }
+.tln-ds li > div { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.tln-ds li > s { text-decoration: none; font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--ink-muted, #8b8b96); }
+.tln-ds li.dang { border-color: #f5c542; } .tln-ds li.dang > i { background: #f5c542; color: #111; } .tln-ds li.dang > s { color: #f5c542; }
+.tln-ds li.xong { border-color: rgba(46, 204, 113, .45); } .tln-ds li.xong > i { background: #2ecc71; color: #062; } .tln-ds li.xong > s { color: #5be39a; }
+.tln-ds li.loi { border-color: rgba(229, 57, 75, .5); } .tln-ds li.loi > s { color: #ff7a85; white-space: normal; text-align: right; max-width: 220px; }
+.tln-moc { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.tln-moc em { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(245, 197, 66, .14); color: #f5c542; }
+.tln-nut { display: flex; align-items: center; gap: 14px; margin-top: 16px; flex-wrap: wrap; }
+#tln-cai { padding: 12px 26px; border: 0; border-radius: 12px; font: inherit; font-size: 16px; font-weight: 800; color: #fff; cursor: pointer;
+  background: linear-gradient(135deg, #ff4d5e, #e5394b); box-shadow: 0 6px 20px rgba(229, 57, 75, .35); }
+#tln-cai:disabled { opacity: .6; cursor: progress; }
+.tln-kq-ds { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.tln-kq-ds li.ok { color: #c8f5da; } .tln-kq-ds li.canh-bao { color: #ffcf8a; }
+#tln a { color: #7cc4ff; }
+
+/* 27-11-2026: khung báo "máy đã có cài đặt" */
+.tln-canh-bao { border: 1px solid #b7791f; background: rgba(183,121,31,.12); }
+.tln-canh-bao h2 { margin: 0 0 6px; font-size: 15px; }
+.tln-canh-bao p { margin: 4px 0; }

@@ -1,0 +1,226 @@
+/* Mục Chùa Công Đức (04-11-2026) — dựa trên donate.css (cùng khung trang, thẻ, khung xem trước), đây chỉ là phần riêng. */
+.chua-page .donate-header h1 { letter-spacing: -.4px; }
+.cd-luu-y { margin: -10px 0 16px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; color: var(--ink-muted); background: var(--surface-sunken); border: 1px solid var(--line); }
+.cd-canh { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--radius-sm); font-size: 13px; color: #ffe2a6; background: rgba(255, 180, 60, .1); border: 1px solid rgba(255, 180, 60, .4); }
+.cd-canh[hidden] { display: none; }
+.cd-canh a { color: #ffc65a; font-weight: 800; }
+.chua-page .bo-mua { margin: 0 0 16px; }
+.chua-page .bo-mua .btn { background: linear-gradient(135deg, #ffc65a, #d98a1f); }
+.chua-page #ten-chua.loi { border-color: var(--danger); box-shadow: 0 0 0 2px var(--danger-soft); }
+.chua-page .tu-luu { display: block; margin-top: 10px; font-size: 12px; color: var(--ink-muted); }
+.chua-page .tu-luu.loi { color: var(--danger); }
+/* Hàng mốc / danh hiệu (giống khối Công đức cũ của mục Donate). */
+.cd-ds { display: grid; gap: 6px; }
+.cd-hang { display: grid; grid-template-columns: 38px minmax(0, 1.4fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.cd-hang.cd-hang-muc { grid-template-columns: 38px minmax(0, 1.4fr) minmax(0, 1fr) 84px; }
+.cd-hang.cd-hang-ten { grid-template-columns: 38px 46px minmax(0, 1fr); }
+.cd-top { font-size: 12px; font-weight: 800; color: var(--ink-muted); white-space: nowrap; }
+.cd-stt { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--surface-sunken); overflow: hidden; }
+.cd-stt img { width: 100%; height: 100%; object-fit: contain; }
+.chua-page .cd-hang input:not([type=checkbox]) { margin: 0; min-width: 0; padding: 7px 10px; font-size: 13px; }
+.chua-page .cd-hang input[data-o="tu"] { text-align: right; font-variant-numeric: tabular-nums; }
+.chua-page .cd-hang input.loi { border-color: var(--danger); box-shadow: 0 0 0 2px var(--danger-soft); }
+.cd-kc { font-size: 11.5px; color: #ffd36e; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cd-loi { margin-top: 10px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-size: 12.5px; }
+.cd-loi[hidden] { display: none; }
+.cd-loi p { margin: 2px 0; }
+#cong-duc-mac-dinh { margin-top: 10px; }
+/* Cấp dự án cố định: 7 thẻ, cấp hiện tại sáng, đã đạt hơi sáng, chưa đạt mờ. */
+.cd-du-an { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.cd-du-an-the { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 6px 9px; border-radius: 12px; background: var(--surface-sunken); border: 1px solid var(--line); text-align: center; opacity: .62; }
+.cd-du-an-the.dat { opacity: .9; }
+.cd-du-an-the.hien { opacity: 1; border-color: #ffc65a; box-shadow: 0 0 0 1px #ffc65a, 0 0 14px rgba(255, 198, 90, .35); }
+.cd-du-an-the img { width: 64px; height: 64px; object-fit: contain; }
+.cd-du-an-the b { font-size: 12px; line-height: 1.25; color: var(--ink-strong); }
+.cd-du-an-the small { font-size: 11px; color: #ffd36e; font-variant-numeric: tabular-nums; }
+.cd-du-an-the i { position: absolute; top: -8px; left: 50%; transform: translateX(-50%); padding: 1px 7px; border-radius: 99px; font-size: 10px; font-style: normal; font-weight: 800; color: #4a2408; background: #ffc65a; white-space: nowrap; }
+.cd-thu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.cd-thu .btn { justify-content: center; }
+/* 10-11-2026 (chủ): bỏ nền họa tiết chùa — dùng nền chung có logo GumballZ (donate.css .idol-stage::before). */
+.chua-page .status-list strong.loi { color: var(--danger); font-weight: 600; }
+/* Lần 4: đầu trang là poster (kiểu .tc-poster của donate.css), ô sẵn sàng nằm trong poster. */
+.chua-page .cd-dau { min-height: 250px; margin-bottom: 14px; }
+.chua-page .cd-dau:hover { transform: none; }
+.chua-page .cd-dau h1 { margin: 2px 0 0; font-family: 'Playfair Chua', Georgia, serif; font-size: 40px; line-height: 1.05; font-weight: 800; color: #ffe6a8; text-shadow: 0 2px 0 #7a3c0c, 0 6px 18px rgba(0,0,0,.5); }
+.chua-page .cd-dau .readiness { margin-top: 4px; }
+.cd-canh { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.cd-canh span { flex: 1; min-width: 220px; }
+.cd-canh .btn { flex-shrink: 0; text-decoration: none; background: linear-gradient(135deg, #ffc65a, #d98a1f); border: 0; color: #3a1a04; }
+.chua-page .cd-luu-y { margin-top: 0; }
+/* Lần 4: gói trò chơi + danh sách chỉ xem. */
+.cd-goi { margin-bottom: 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255,198,90,.4); background: linear-gradient(120deg, rgba(255,198,90,.1), rgba(255,127,182,.05)); }
+.cd-goi-dau { display: flex; align-items: center; gap: 8px; }
+.cd-goi-dau .text-button { margin-left: auto; }
+.cd-nhan:not(:empty) { padding: 2px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; background: var(--surface-sunken); color: var(--ink-muted); }
+.cd-nhan.ok { background: rgba(60,220,140,.15); color: #6ef0a8; }
+.cd-nhan.het { background: var(--danger-soft); color: var(--danger); }
+.cd-goi-chu { margin: 6px 0 10px; font-size: 13px; color: var(--ink); }
+.cd-goi-chu b { color: #ffd36e; }
+.cd-dung-thu { width: 100%; justify-content: center; margin-bottom: 10px; background: linear-gradient(135deg, #ffe08a, #f39a2c); color: #3a1a04; border: 0; font-weight: 800; }
+.cd-dung-thu[hidden] { display: none; }
+.cd-goi-ds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cd-goi-ds:empty { display: none; }
+.cd-goi-the { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 6px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-sunken); color: var(--ink); font: inherit; cursor: pointer; }
+.cd-goi-the span { font-size: 12.5px; color: var(--ink-muted); }
+.cd-goi-the b { font-size: 14.5px; color: #e9c6ff; }
+.cd-goi-the:hover { border-color: #b07cff; }
+.cd-goi-the.tron-doi { border-color: #ffc65a; box-shadow: 0 0 0 1px #ffc65a, 0 0 14px rgba(255,198,90,.25); }
+.cd-goi-the.tron-doi b { color: #ffd36e; }
+.cd-goi-the i { position: absolute; top: -8px; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-style: normal; font-weight: 800; color: #4a2408; background: #ffc65a; }
+.cd-ten { margin: 12px 0 6px; font-size: 13.5px; color: var(--ink); }
+.cd-ten b { color: #ffd36e; }
+.cd-ten small { color: var(--ink-muted); }
+.cd-ten-xem { font-size: 13.5px; font-weight: 700; color: var(--ink-strong); }
+.cd-tien { font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink); }
+/* 04-11-2026: khoá mua / dùng thử khi Donate chưa kết nối SePay. */
+.cd-goi-khoa, .cd-nhac-sepay { margin: 0 0 10px; padding: 10px 12px; border-radius: 12px; border: 1px dashed #ffc65a; background: rgba(255,198,90,.08); font-size: 13px; line-height: 1.5; color: var(--ink); }
+.cd-goi-khoa b, .cd-nhac-sepay b { color: #ffd36e; }
+.cd-goi-khoa .btn, .cd-nhac-sepay .btn { margin-top: 6px; }
+.cd-goi-the:disabled, .cd-dung-thu:disabled { opacity: .45; cursor: not-allowed; filter: grayscale(.4); }
+
+/* Chờ xác minh ID TikTok (04-11-2026 khuya). */
+.cd-cho { margin-top: 14px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(255,198,90,.55); background: rgba(255,198,90,.06); }
+.cd-cho .idol-nhom-ten { display: flex; justify-content: space-between; align-items: center; }
+.cd-cho-ds { display: grid; gap: 8px; margin-top: 8px; }
+.cd-cho-dong { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--surface-sunken); }
+.cd-cho-dong > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cd-cho-dong small { color: var(--ink-muted); overflow-wrap: anywhere; }
+/* Chế độ chơi (06-11-2026): hai thẻ chọn — Chỉ quà TikTok / Quà + Donate */
+.cd-che-do-ten { margin-top: 14px; }
+.cd-che-do { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0 12px; }
+.cd-che-do button { position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left; padding: 12px 14px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid var(--line, #333); background: var(--surface-sunken, #16151b); color: var(--ink, #e5e7eb); font: inherit; }
+.cd-che-do button b { font-size: 14.5px; color: var(--ink-strong, #fff); }
+.cd-che-do button small { font-size: 12px; line-height: 1.45; color: var(--ink-muted, #9a98a8); }
+.cd-che-do button i { position: absolute; top: -9px; right: 10px; padding: 1px 8px; border-radius: 999px; font-weight: 800; font-size: 10.5px; line-height: 1.6; font-style: normal; color: #3a1c00; background: #ffd36e; }
+.cd-che-do button[aria-checked="true"] { border-color: #ffc65a; background: rgba(255, 198, 90, .1); box-shadow: 0 0 0 3px rgba(255, 198, 90, .18); }
+.cd-che-do button:hover { border-color: rgba(255, 198, 90, .6); }
+.cd-chon { display: flex; align-items: center; gap: 10px; }
+.cd-chon > span { flex: none; font-size: 13px; }
+.cd-chon select { flex: 1; min-width: 0; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line, #333); background: var(--surface-sunken, #16151b); color: inherit; font: inherit; font-size: 13px; }
+@media (max-width: 720px) { .cd-che-do { grid-template-columns: 1fr; } }
+
+/* Cá nhân hoá (06-11-2026): tên chùa + ảnh Idol trên chùa */
+.cd-ca-nhan { display: flex; gap: 14px; align-items: flex-start; margin: 12px 0 6px; }
+.cd-anh-xem { flex: none; width: 76px; height: 76px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 30px;
+  border: 3px solid #ffc65a; box-shadow: 0 0 0 3px rgba(255, 198, 90, .2), 0 0 14px rgba(255, 190, 80, .35); background: var(--surface-sunken, #16151b); }
+.cd-anh-xem img { width: 100%; height: 100%; object-fit: cover; }
+.cd-ca-nhan-than { flex: 1; min-width: 0; }
+.cd-ten-o { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.cd-ten-o > span { flex: none; }
+.cd-ten-o input { flex: 1; min-width: 0; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line, #333); background: var(--surface-sunken, #16151b); color: inherit; font: inherit; font-weight: 800; color: #ffd36e; }
+.cd-anh-chon { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.cd-anh-chon button { height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--line, #333); background: var(--surface-sunken, #16151b); color: var(--ink, #e5e7eb); font: inherit; font-size: 12.5px; cursor: pointer; }
+.cd-anh-chon button[aria-checked="true"] { border-color: #ffc65a; color: #ffd36e; background: rgba(255, 198, 90, .1); }
+
+/* Bố cục 07-11-2026: cột trái = chơi thế nào, cột phải = trông ra sao trên live */
+.idol-nhom-ten small { margin-left: 6px; font-weight: 500; font-size: 11.5px; color: var(--ink-muted, #9a98a8); }
+.cd-dong { margin: 10px 0 4px; }
+.cd-dong > span { font-weight: 700; }
+.cd-nhom { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line, #333); }
+.cd-ct-dong { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.cd-ct-dong .hint { margin: 0; font-weight: 700; color: var(--ink, #e5e7eb); }
+/* Luật cố định: thu gọn, bấm tiêu đề để mở */
+details.cd-luat > summary { cursor: pointer; list-style: none; position: relative; padding-right: 28px; }
+details.cd-luat > summary::-webkit-details-marker { display: none; }
+details.cd-luat > summary::after { content: '▸'; position: absolute; right: 4px; top: 6px; font-size: 18px; color: var(--ink-muted, #9a98a8); transition: transform .2s; }
+details.cd-luat[open] > summary::after { transform: rotate(90deg); }
+details.cd-luat:not([open]) > summary { margin-bottom: 0; }
+/* Bảng gọn các khung trên live: tên | cỡ | % | ẩn */
+.kh-bang { display: grid; gap: 4px; margin: 6px 0 10px; }
+.kh-dong { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, 120px) 40px auto; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: var(--surface-sunken, #16151b); }
+.kh-ten { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kh-dong input[type=range] { width: 100%; }
+.kh-dong output { font-size: 12px; color: var(--ink-muted, #9a98a8); text-align: right; }
+.kh-an { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-muted, #9a98a8); white-space: nowrap; }
+.kh-phu { margin: 0 0 4px 26px; font-size: 12.5px; }
+.kh-phu.cd-chon select { height: 28px; font-size: 12px; }
+/* Lưới nút thử: 2 cột đều nhau */
+.cd-thu-luoi { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.cd-thu-luoi .btn { width: 100%; justify-content: center; }
+.kh-an input { width: auto; margin: 0; flex: none; }
+.kh-dong { grid-template-columns: minmax(0, 1fr) minmax(60px, 110px) 38px 46px; }
+.kh-phu.cd-chon { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.kh-phu.cd-chon select { flex: 1; min-width: 0; max-width: 100%; }
+
+/* Sư phụ trên live (08-11-2026) */
+.cd-hua-ds { display: grid; gap: 6px; margin: 6px 0 10px; }
+.cd-hua-o { display: grid; grid-template-columns: 150px 1fr; align-items: center; gap: 8px; }
+.cd-hua-o span { font-size: 12.5px; font-weight: 700; color: var(--ink-soft, #b8b5c2); }
+.cd-hua-o input { height: 32px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line, #333); background: var(--surface-sunken, #16151b); color: inherit; font: inherit; font-size: 13px; min-width: 0; }
+.cd-hua-cho { margin: 4px 0 10px; padding: 10px; border-radius: 10px; border: 1px solid #d9a441; background: rgba(217, 164, 65, .1); display: grid; gap: 6px; }
+.cd-hua-dong { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.cd-hua-dong small { color: var(--ink-soft, #b8b5c2); }
+@media (max-width: 560px) { .cd-hua-o { grid-template-columns: 1fr; gap: 3px; } }
+
+/* Banner ưu đãi có hạn (08-11-2026) — đếm ngược kiểu trang sale, nằm dưới poster */
+.cd-sale { position: relative; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 0 18px 18px; padding: 12px 14px; border-radius: 14px;
+  background: linear-gradient(100deg, #7a1020 0%, #b3261e 45%, #e0601a 100%); border: 1px solid #ffb35a; box-shadow: 0 0 18px rgba(255, 120, 40, .35); color: #fff; animation: cd-sale-tho 2.4s ease-in-out infinite; }
+.cd-sale[hidden] { display: none; }
+@keyframes cd-sale-tho { 50% { box-shadow: 0 0 28px rgba(255, 150, 60, .6); } }
+.cd-sale-chu { display: flex; flex-direction: column; gap: 2px; flex: 1 1 200px; min-width: 0; }
+.cd-sale-nhan { align-self: flex-start; padding: 1px 8px; border-radius: 99px; font-size: 10.5px; font-weight: 900; letter-spacing: .04em; color: #5a1500; background: #ffd36e; }
+.cd-sale-chu b { font-size: 19px; line-height: 1.25; color: #fff3c4; }
+.cd-sale-chu small { font-size: 12px; color: #ffe2cf; }
+.cd-sale-chu s { opacity: .8; }
+.cd-sale-dem { display: flex; gap: 6px; }
+.cd-sale-dem span { display: flex; flex-direction: column; align-items: center; min-width: 46px; padding: 5px 4px; border-radius: 9px; background: rgba(0, 0, 0, .35); border: 1px solid rgba(255, 211, 110, .45); }
+.cd-sale-dem b { font-size: 20px; font-weight: 900; font-variant-numeric: tabular-nums; color: #ffd36e; line-height: 1.1; }
+.cd-sale-dem i { font-style: normal; font-size: 10px; color: #ffe2cf; }
+.cd-sale-mua { background: #ffd36e; color: #5a1500; font-weight: 900; border: 0; padding: 9px 18px; border-radius: 10px; }
+.cd-sale-mua:hover { background: #ffe29a; }
+.cd-goi-gach { font-size: 11px; color: var(--ink-muted); }
+
+/* Tạo Nghiệp (09-11-2026): nhiều quà (icon như Trò chơi tự động) + khoảng giá trị một món. */
+.ng-khoi { display: grid; gap: 10px; margin: 8px 0 4px; }
+.ng-khoi.tat { opacity: .5; }
+.ng-dong { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ng-nhan { min-width: 150px; font-weight: 600; margin: 0; }
+.ng-qua { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; flex: 1; min-width: 0; }
+.ng-chip { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 44px; height: 44px; padding: 0 6px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-card, rgba(255,255,255,.04)); font-size: 12px; }
+.ng-chip .kq-icon { width: 34px; height: 34px; }
+.ng-bo { position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 999px; background: var(--brand-red, #e5394b); color: #fff; font-size: 12px; line-height: 18px; cursor: pointer; opacity: 0; transition: opacity .15s; }
+.ng-chip:hover .ng-bo, .ng-bo:focus-visible { opacity: 1; }
+.ng-khoang { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--ink-muted); }
+.ng-khoi .ng-khoang .input { display: inline-block; width: 120px !important; height: 36px; margin: 0; }
+.ng-khoi .ng-dong > .check-row { margin: 0; }
+
+/* 10-11-2026: hàng "Hiệu ứng trên live" = nút Thử + thanh cỡ riêng + nút về 100% */
+.hu-bang-co .kh-dong.hu-co { grid-template-columns: minmax(0, 1fr) minmax(60px, 110px) 38px 26px; }
+.hu-co .hu-thu { justify-content: flex-start; padding: 0 8px; height: 28px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hu-md { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line, #2a2933); background: transparent; color: var(--ink-muted, #9a98a8); cursor: pointer; font-size: 13px; }
+.hu-md:hover { color: var(--ink-strong, #fff); }
+.cd-thu-nho { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 6px; }
+
+/* 10-11-2026 (chủ): khung xem trước luôn thấy bên cạnh khi chỉnh cỡ / thử hiệu ứng. Cột phải vừa đúng một màn hình và
+   đứng yên (sticky); chỉ phần chỉnh (.cd-dieu-khien) cuộn bên trong — trước đây cột cao hơn màn hình nên trôi theo trang
+   và phần dưới (hiệu ứng, âm lượng) không với tới. Màn rộng: khung xem trước và phần chỉnh nằm cạnh nhau. */
+@media (min-width: 1101px) {
+  .chua-page .donate-layout { grid-template-columns: minmax(0, 1fr) 400px; }
+  .chua-page .donate-preview-col { top: 12px; max-height: calc(100vh - 84px); display: flex; flex-direction: column; overflow: hidden; }
+  .chua-page #view-viewer:not([hidden]) { min-height: 0; overflow-y: auto; }
+  .chua-page #view-idol:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .chua-page .cd-xem { flex: none; }
+  .chua-page .cd-xem .hint { margin-bottom: 8px; }
+  .chua-page .idol-stage.doc { --cao: min(520px, 44vh); height: var(--cao); width: calc(var(--cao) * 9 / 16); max-width: 100%; }
+  .chua-page .cd-dieu-khien { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding: 10px 10px 4px 0; border-top: 1px solid var(--line); }
+}
+@media (min-width: 1700px) {
+  .chua-page .donate-layout { grid-template-columns: minmax(0, 1fr) 840px; }
+  .chua-page #view-idol:not([hidden]) { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  .chua-page .cd-xem { display: flex; flex-direction: column; min-height: 0; }
+  .chua-page .idol-stage.doc { --cao: min(720px, calc(100vh - 250px)); margin-bottom: 8px; }
+  .chua-page .idol-stage.ngang { width: 420px; }
+  .chua-page .cd-dieu-khien { border-top: 0; padding-top: 0; }
+}
+@media (min-width: 1700px) { .chua-page .cd-xem .hint { width: 0; min-width: 100%; } }
+
+/* 10-11-2026: Tạo Nghiệp chọn hình thức (theo quà / theo mức / cả hai). */
+.ng-dong[hidden] { display: none; }
+.ng-hinh-thuc { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: 12px; background: var(--surface-sunken, #16151b); border: 1px solid var(--line); }
+.ng-hinh-thuc button { border: 0; background: transparent; color: var(--ink-muted); border-radius: 9px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+.ng-hinh-thuc button[aria-checked="true"] { background: linear-gradient(135deg, #ffc65a, #d98a1f); color: #3a1a04; }
+.ng-hinh-thuc button:disabled { opacity: .5; cursor: not-allowed; }
+/* Tạo Nghiệp: nhãn một hàng riêng, icon quà + nút chọn trải ngang hết bề rộng (cột trái hẹp vẫn gọn). */
+.ng-khoi .ng-dong > .ng-nhan { flex-basis: 100%; min-width: 0; font-size: 12.5px; color: var(--ink-muted); }
+.ng-khoi .ng-qua { flex: 1 1 auto; }

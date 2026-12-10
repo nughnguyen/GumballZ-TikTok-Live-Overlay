@@ -1,0 +1,14 @@
+/* Load AFTER lop-phu.css. Sizes below target the 440px base jar. */
+.hu-top.hts-ranks-ready{gap:8px}
+.hu-top.hts-ranks-ready .hu-top-o{width:110px}
+.hu-top.hts-ranks-ready .hu-top-o.hang-1{width:132px}
+.hu-top.hts-ranks-ready .hu-top-vuong{display:none}
+.hu-top .hu-top-khung.hts-rank-ready{--top-avatar-size:64px;position:relative;width:var(--top-avatar-size);height:var(--top-avatar-size);padding:0;border:0;background:none;box-shadow:none;animation:none;overflow:visible}
+.hu-top .hang-1>.hu-top-khung.hts-rank-ready{--top-avatar-size:80px}
+.hu-top .hu-top-khung.hts-rank-ready>img{width:100%;height:100%;border:0;border-radius:50%;object-fit:cover}
+.hu-top .hu-top-khung.hts-rank-ready.khong-anh::after{inset:0;z-index:0}
+.hu-top .hu-top-khung.hts-rank-ready>b{display:none}
+/* Frame aperture: (256,266), r=145 inside 512x512. Match avatar exactly. */
+.hu-top .hu-top-khung.hts-rank-ready>.hts-rank-canvas{position:absolute;left:-38.275862%;top:-41.724138%;width:176.551724%;height:176.551724%;max-width:none;z-index:3;pointer-events:none}
+.hu-top.hts-ranks-ready .hu-top-ten{margin-top:calc(24px + 8px);font-size:17px}
+.hu-top.hts-ranks-ready .hang-1 .hu-top-ten{margin-top:40px;font-size:19px}

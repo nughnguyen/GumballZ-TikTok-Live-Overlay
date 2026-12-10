@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>HTS FX · Lớp phủ</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+  #cv { position: fixed; inset: 0; width: 100%; height: 100%; }
+  #ket-noi { position: fixed; left: 8px; bottom: 8px; font: 12px system-ui; color: #fff; background: #c0392bcc; padding: 4px 8px; border-radius: 6px; display: none; }
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ket-noi">Mất kết nối HTS FX Studio</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/noi-suy.js"></script>
+<script src="/shared/am-tong-hop.js"></script>
+<script src="/shared/ve-lop-phu.js"></script>
+<script>
+// Lớp phủ "câm": chỉ vẽ theo gói fx-chay mà máy chủ gửi, không gọi /api.
+// Vẽ bằng ve-lop-phu.js — CÙNG mã với khung xem trước của Studio.
+const cv = document.getElementById("cv");
+const c = cv.getContext("2d");
+// Khung xem trước trong Studio (iframe) thì im — tiếng chỉ phát từ OBS, khỏi vọng đôi.
+const trongKhungXem = window.top !== window;
+// ?lop=sau → nguồn "HTS FX · Lớp sau" nằm DƯỚI camera: chỉ vẽ track có lop "sau" (bối cảnh), im tiếng.
+const LOP = new URLSearchParams(location.search).get("lop") === "sau" ? "sau" : "truoc";
+const cuaLop = (t) => (t.lop || "truoc") === LOP;
+// ?canh=<bộ lặp>&vao=<bộ mở> (23-11-2026) → nguồn riêng của cảnh trò chơi "HTS Trò · …" (canh-tro-choi.js):
+// không nghe fx-chay; cảnh lên sóng (fx-canh-vao) → chạy bộ "vào" một lần rồi lặp bộ "canh"; rời sóng → xoá.
+const QS = new URLSearchParams(location.search);
+const CANH = QS.get("canh");
+const VAO = QS.get("vao");
+let goiCanh = null;
+let luot = null, W = 0, H = 0;
+
+function coKhung() {
+  const dpr = devicePixelRatio || 1;
+  W = Math.round(innerWidth * dpr);
+  H = Math.round(innerHeight * dpr);
+  cv.width = W;
+  cv.height = H;
+}
+addEventListener("resize", coKhung);
+coKhung();
+
+// Ảnh của bộ: nạp sẵn lúc nhận gói, để đúng khoảnh khắc là có hình.
+const khoAnh = new Map();
+function napAnh(url) {
+  if (!khoAnh.has(url)) {
+    const img = new Image();
+    img.src = url;
+    khoAnh.set(url, img);
+  }
+}
+function anh(el) {
+  if (!el?.anh || !luot) return null;
+  const url = `/bo-hieu-ung/${luot.boId}/${encodeURIComponent(el.anh)}`;
+  if (!khoAnh.has(url)) {
+    const img = new Image();
+    img.src = url;
+    khoAnh.set(url, img);
+  }
+  const img = khoAnh.get(url);
+  return img.complete && img.naturalWidth ? img : null;
+}
+const khoAm = new Map();
+function napAm(boId, ten) {
+  const url = `/bo-hieu-ung/${boId}/${encodeURIComponent(ten)}`;
+  if (!khoAm.has(url)) {
+    const a = new Audio(url);
+    a.preload = "auto";
+    khoAm.set(url, a);
+  }
+  return khoAm.get(url);
+}
+function phatAm(sk) {
+  if (trongKhungXem || LOP === "sau") return;
+  if (sk.am && !window.AmTongHop.AM_CO_SAN[sk.am]) {
+    try {
+      const a = napAm(luot.boId, sk.am).cloneNode();
+      a.volume = Math.max(0, Math.min(1, sk.amLuong ?? 1));
+      a.play().catch(() => {});
+    } catch {}
+  } else window.AmTongHop.phat(sk.am || "bop", sk.amLuong ?? 1);
+}
+
+function chay(goi) {
+  luot = { ...goi, batDau: performance.now(), suKien: goi.tracks.filter((t) => t.viec === "am-thanh").map((t) => ({ ...t, daChay: false })) };
+  for (const el of goi.elements) anh(el);
+  for (const t of goi.tracks) {
+    if (t.loai === "nen") anh({ anh: t.anh });
+    if (t.viec === "am-thanh" && t.am && !window.AmTongHop.AM_CO_SAN[t.am]) napAm(goi.boId, t.am);
+  }
+  // Lớp phủ chạy tới khi hạt / mưa cuối cùng rơi xong, có thể lâu hơn phần OBS.
+  luot.ketThuc = Math.max(goi.tong, ...goi.tracks.map((t) => (t.loai === "su-kien" ? t.t + veLopPhu.doDaiSuKien(t) : 0))) + 0.3;
+  if (CANH) luot.ketThuc = goi.tong; // cảnh trò chơi: vào → lặp → lặp nối liền đúng lúc hết, không chờ đuôi hạt
+}
+
+function khung(now) {
+  c.clearRect(0, 0, W, H);
+  // Cảnh trò chơi: hết lượt thì nối lượt lặp NGAY trong khung này (trước khi vẽ) — không để lọt một khung trống.
+  if (CANH && luot && goiCanh?.dangChay && goiCanh.lap && (now - luot.batDau) / 1000 > luot.ketThuc) chay(goiCanh.lap);
+  if (luot) {
+    const t = (now - luot.batDau) / 1000;
+    for (const sk of luot.suKien) {
+      if (sk.daChay || t < sk.t) continue;
+      sk.daChay = true;
+      phatAm(sk);
+    }
+    veLopPhu(c, W, H, { tracks: luot.tracks.filter(cuaLop), elements: luot.elements, t, anh, banKinh: luot.banKinh });
+    if (t > luot.ketThuc) luot = null;
+  }
+  if (!luot && goiCanh?.dangChay && goiCanh.lap) chay(goiCanh.lap); // cảnh trò chơi: hết lượt nào lặp lượt đó
+  requestAnimationFrame(khung);
+}
+requestAnimationFrame(khung);
+
+const io_ = io();
+if (CANH) {
+  // Chờ ảnh của hai bộ nạp xong (tối đa 1,5 giây) rồi mới chạy, để song sắt không hiện thiếu.
+  io_.on("fx-canh-goi", async (d) => {
+    if (goiCanh) return; // nối lại socket giữa chừng: giữ nguyên, khỏi chạy lại "vào"
+    const urls = [d?.vao, d?.lap].filter(Boolean).flatMap((g) => [...g.elements.map((e) => e.url), ...g.tracks.filter((t) => t.loai === "nen" && t.anh).map((t) => `/bo-hieu-ung/${g.boId}/${encodeURIComponent(t.anh)}`)]).filter(Boolean);
+    await Promise.race([Promise.all(urls.map((u) => { napAnh(u); return khoAnh.get(u).decode().catch(() => {}); })), new Promise((r) => setTimeout(r, 1500))]);
+    goiCanh = { vao: d?.vao || null, lap: d?.lap || null, dangChay: false };
+    if (d?.dangO) batDauCanh();
+  });
+  function batDauCanh() {
+    if (!goiCanh) return;
+    goiCanh.dangChay = true;
+    luot = null;
+    if (goiCanh.vao) chay(goiCanh.vao);
+  }
+  // Mọi cảnh trò chơi dùng chung sự kiện — mỗi cảnh chỉ có nguồn của chính nó nên không lẫn.
+  io_.on("fx-canh-vao", () => batDauCanh());
+  io_.on("fx-canh-ra", () => {
+    if (!goiCanh) return;
+    goiCanh.dangChay = false;
+    luot = null;
+  });
+  io_.on("connect", () => !goiCanh && io_.emit("fx-canh-xin", { vao: VAO, lap: CANH }));
+} else {
+  io_.on("fx-chay", chay);
+}
+// Tải sẵn hình / tiếng của mọi bộ ngay khi kết nối.
+io_.on("fx-nap-san", (ds) => {
+  for (const url of ds || []) {
+    if (/\.(png|webp|gif|svg|jpe?g)$/i.test(url)) napAnh(url);
+    else if (LOP === "truoc" && !khoAm.has(url)) {
+      const a = new Audio(url);
+      a.preload = "auto";
+      khoAm.set(url, a);
+    }
+  }
+});
+let phien = null;
+io_.on("phien", (p) => {
+  if (phien && p !== phien && !luot) location.reload(); // app vừa cập nhật → nạp mã mới
+  phien = p;
+});
+io_.on("fx-xong", (d) => {
+  if (CANH) return;
+  if (luot && luot.id === d.id && d.lyDo !== "xong") luot = null;
+});
+io_.on("connect", () => (document.getElementById("ket-noi").style.display = "none"));
+io_.on("disconnect", () => (document.getElementById("ket-noi").style.display = "block"));
+</script>
+</body>
+</html>

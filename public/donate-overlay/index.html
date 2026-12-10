@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lớp phủ donate · GumballZ Lite</title>
+  <link rel="stylesheet" href="/donate-overlay/ticker-themes.css?v=20261104-chua">
+  <link rel="stylesheet" href="/chua-overlay/font/font.css?v=1">
+  <link rel="stylesheet" href="/donate-overlay/overlay.css?v=20261107-o5">
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/donate-overlay/overlay.js?v=20261107-o4" defer></script>
+</head>
+<body>
+  <div class="preview-chrome" id="preview-chrome" hidden>
+    <div class="preview-mark"><span class="live-dot"></span><span>SÂN KHẤU DONATE</span><span class="demo-pill">XEM TRƯỚC</span></div>
+    <button id="audio-toggle" class="audio-toggle" type="button">Bật giọng đọc</button>
+  </div>
+  <div id="ticker" class="ticker" hidden aria-label="Top donate 30 ngày">
+    <span class="ticker-label"><i class="ticker-heart"></i>TOP DONATE<i class="ticker-spark">✦</i></span>
+    <div class="ticker-window"><div class="ticker-track" id="ticker-track"></div></div>
+  </div>
+  <main id="stage" class="stage" aria-live="polite">
+    <div id="idle" class="idle" hidden>
+      <div class="idle-orbit"><span>♥</span><i>✦</i><b>✧</b></div>
+      <h1>Khoảnh khắc tiếp theo<br>đến từ bạn.</h1>
+      <p>Donate đã xác nhận sẽ tự phát trên lớp phủ chính</p>
+      <span class="idle-caption">GumballZ LITE · DONATE STUDIO</span>
+    </div>
+    <div id="effect-shell" class="effect-shell" hidden><section id="effect" class="effect" hidden>
+      <div class="effect-aura"></div>
+      <div class="bo-hat" id="bo-hat" aria-hidden="true" hidden></div>
+      <header class="donor-head">
+        <div class="donor-avatar" id="donor-avatar">H</div>
+        <div><p id="donor-name" class="donor-name"></p><span id="donor-chuc-vu" class="donor-chuc-vu" hidden></span><p class="donor-caption">vừa gửi một chút yêu thương</p></div>
+        <div class="donor-amount" id="donor-amount"></div>
+      </header>
+      <div class="cong-duc" aria-hidden="true"><b id="cd-so"></b><span>CÚNG DƯỜNG</span><strong id="cd-ten"></strong><small id="cd-cau"></small></div>
+      <div class="mo-obs" aria-hidden="true"></div>
+      <div id="scene" class="scene"></div>
+      <div id="result" class="result" hidden></div>
+      <p id="donor-message" class="donor-message"></p>
+      <div class="effect-footer"><span id="effect-label"></span><span id="queue-label"></span></div>
+      <div class="time-track"><div id="time-progress"></div></div>
+    </section></div>
+  </main>
+  <div class="preview-bottom" id="preview-bottom" hidden><span id="connection-state">Đang kết nối sân khấu…</span><span>Xem trước không nhận lượt phát và không phát âm thanh</span></div>
+</body>
+</html>

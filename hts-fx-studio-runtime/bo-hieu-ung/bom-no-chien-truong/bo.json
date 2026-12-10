@@ -1,0 +1,228 @@
+{
+  "ten": "Bom nổ chiến trường",
+  "mau": true,
+  "moTa": "",
+  "vaiTro": {
+    "CAM_IDOL": "Nguồn camera của idol"
+  },
+  "diem": {
+    "ma": "Má"
+  },
+  "elements": [
+    {
+      "id": "bom",
+      "ten": "Quả bom",
+      "anh": "bom.png",
+      "kichThuoc": 0.26
+    }
+  ],
+  "tracks": [
+    {
+      "loai": "nen",
+      "lop": "sau",
+      "anh": "nen-ai-mw5xpo3k1e1.png",
+      "vua": "cover",
+      "ten": "Chiến trường đổ nát sau ",
+      "keyframes": [
+        {
+          "t": 0.85,
+          "opacity": 0,
+          "scale": 1
+        },
+        {
+          "t": 0.95,
+          "opacity": 1,
+          "scale": 1,
+          "ease": "out"
+        },
+        {
+          "t": 3.95,
+          "opacity": 1,
+          "scale": 1.05
+        },
+        {
+          "t": 4.25,
+          "opacity": 0,
+          "scale": 1.05,
+          "ease": "inOut"
+        }
+      ]
+    },
+    {
+      "loai": "tach-nen",
+      "nguon": "CAM_IDOL",
+      "cach": "ai",
+      "t": 0.85,
+      "giay": 3.15
+    },
+    {
+      "loai": "overlay",
+      "element": "bom",
+      "keyframes": [
+        {
+          "t": 0,
+          "x": 1.2,
+          "y": -0.12,
+          "xoay": 0,
+          "scale": 0.6,
+          "opacity": 1
+        },
+        {
+          "t": 0.88,
+          "x": "@ma.x",
+          "y": "@ma.y",
+          "xoay": 600,
+          "scale": 1,
+          "opacity": 1,
+          "ease": "in"
+        },
+        {
+          "t": 0.9,
+          "x": "@ma.x",
+          "y": "@ma.y",
+          "xoay": 610,
+          "scale": 1,
+          "opacity": 0
+        }
+      ]
+    },
+    {
+      "loai": "su-kien",
+      "t": 0,
+      "viec": "am-thanh",
+      "am": "vut",
+      "amLuong": 1
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.9,
+      "viec": "no-lon",
+      "tai": "@ma",
+      "co": 0.45
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.9,
+      "viec": "am-thanh",
+      "am": "bum",
+      "amLuong": 1
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.9,
+      "viec": "chop",
+      "mau": "#ffd8a0",
+      "giay": 0.3,
+      "doManh": 0.75
+    },
+    {
+      "loai": "su-kien",
+      "t": 0.9,
+      "viec": "rung",
+      "nguon": "CAM_IDOL",
+      "giay": 0.7,
+      "bienDo": 0.03
+    },
+    {
+      "loai": "nguon",
+      "nguon": "CAM_IDOL",
+      "ten": "Văng xa xoay tít → mất hút → rơi về",
+      "keyframes": [
+        {
+          "t": 0.9,
+          "dx": 0,
+          "dy": 0,
+          "scale": 1,
+          "xoay": 0
+        },
+        {
+          "t": 1.85,
+          "dx": 0.30000000000000004,
+          "dy": -0.4,
+          "scale": 0.07,
+          "xoay": 1080,
+          "ease": "out"
+        },
+        {
+          "t": 2.05,
+          "dx": 0.33999999999999997,
+          "dy": -0.43,
+          "scale": 0.025,
+          "xoay": 1200,
+          "ease": "in"
+        },
+        {
+          "t": 2.1,
+          "dx": 0.33999999999999997,
+          "dy": -0.43,
+          "scale": 0.001,
+          "xoay": 1230
+        },
+        {
+          "t": 3.25,
+          "dx": 0,
+          "dy": -0.9,
+          "scale": 1,
+          "xoay": 1440,
+          "ease": "nhay"
+        },
+        {
+          "t": 3.65,
+          "dx": 0,
+          "dy": 0,
+          "scale": 1,
+          "xoay": 1440,
+          "ease": "in"
+        }
+      ]
+    },
+    {
+      "loai": "su-kien",
+      "t": 2.1,
+      "viec": "loe-sao",
+      "tai": {
+        "x": 0.84,
+        "y": 0.07
+      },
+      "co": 0.13,
+      "mau": "#9fdcff"
+    },
+    {
+      "loai": "su-kien",
+      "t": 2.08,
+      "viec": "am-thanh",
+      "am": "kieng",
+      "amLuong": 1
+    },
+    {
+      "loai": "su-kien",
+      "t": 3.65,
+      "viec": "am-thanh",
+      "am": "bop",
+      "amLuong": 1
+    },
+    {
+      "loai": "su-kien",
+      "t": 3.65,
+      "viec": "rung",
+      "nguon": "CAM_IDOL",
+      "giay": 0.35,
+      "bienDo": 0.02
+    }
+  ],
+  "kichHoat": [
+    {
+      "loai": "nut"
+    }
+  ],
+  "id": "bom-no-chien-truong",
+  "hinhAi": [
+    {
+      "tep": "nen-ai-mw5xpo3k1e1.png",
+      "kieu": "nen",
+      "tiLe": "2:3",
+      "prompt": "Chiến trường đổ nát sau trận đánh: nhà cửa sập, khói lửa bốc lên, đất cháy xém, bầu trời đỏ cam u ám, phong cách hoạt hình điện ảnh",
+      "luc": "2026-11-07T05:00:00.708Z"
+    }
+  ]
+}

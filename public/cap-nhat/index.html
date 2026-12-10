@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cập nhật GumballZ Live</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <!-- Cửa sổ này mở bằng show:false rồi mới hiện ở ready-to-show, nên hoạt ảnh
+       vào màn hình chắc chắn chạy trong lúc trang đang ẩn. Không có file này
+       thì cả thẻ nằm ở opacity 0 — xem public/shared/hoat-anh.js. -->
+  <script src="/shared/hoat-anh.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    /* Cửa sổ cập nhật luôn tối, giống Bảng điều khiển: nó bật lên trên nền OBS
+       chứ không nằm trong luồng làm việc sáng của trang quản trị. */
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--surface-app);
+      color: var(--ink);
+    }
+    /* theme.css đệm <html> phía trên bằng chiều cao thanh tiêu đề (36px). Với
+       height:100% kiểu content-box, khoản đệm đó cộng thêm vào và đẩy hàng nút
+       ra ngoài đáy cửa sổ — overflow:hidden cắt mất nút. */
+    html { box-sizing: border-box; }
+    body { display: flex; flex-direction: column; }
+
+    .cn-boc {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px 20px;
+    }
+
+    /* Huy hiệu tròn trên cùng. Lúc đang tải nó đổi thành vòng quay, nên cái
+       khung phải giữ nguyên kích thước ở mọi giai đoạn — nếu không cả trang
+       nhích lên nhích xuống mỗi lần đổi trạng thái. */
+    .cn-dau { display: flex; align-items: center; gap: 12px; }
+    .cn-huy-hieu {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      line-height: 1;
+      background: var(--surface-sunken);
+      border: 1px solid var(--line-strong);
+    }
+    .cn-huy-hieu.dang-tai { border-color: transparent; background: transparent; }
+    .cn-huy-hieu .vong {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: 3px solid var(--line-strong);
+      border-top-color: var(--tt-red);
+      animation: app-spin 800ms linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cn-huy-hieu .vong { animation-duration: 2400ms; }
+    }
+
+    .cn-ten { font-size: 15px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.01em; }
+    .cn-phu { font-size: 12px; color: var(--ink-muted); margin-top: 2px; }
+
+    /* Ghi chú phát hành. Cuộn được vì bản nào cũng có thể dài hơn bản trước, mà
+       cửa sổ thì không đổi cỡ. */
+    .cn-ghi-chu {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--ink);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .cn-ghi-chu:empty { display: none; }
+
+    /* --- Thanh tiến độ ---------------------------------------------------
+       Hai kiểu trong cùng một thanh: lúc chưa có con số nào thì một vệt sáng
+       chạy qua chạy lại (đang bắt tay với máy chủ), có phần trăm rồi thì nó
+       thành thanh đặc chạy từ trái sang. Thiếu kiểu thứ nhất thì mấy giây đầu
+       thanh nằm im ở 0% và trông y như đã treo. */
+    .cn-tien-do { display: none; }
+    .cn-tien-do.hien { display: block; }
+    .cn-thanh {
+      position: relative;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .cn-thanh-trong {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--brand-gradient);
+      transition: width 220ms var(--ease);
+    }
+    .cn-thanh.cho .cn-thanh-trong {
+      width: 38%;
+      animation: cn-chay 1.25s var(--ease) infinite;
+    }
+    @keyframes cn-chay {
+      0% { transform: translateX(-110%); }
+      100% { transform: translateX(300%); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .cn-thanh.cho .cn-thanh-trong { animation-duration: 3s; }
+    }
+    .cn-so {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cn-nut { display: flex; gap: 8px; justify-content: flex-end; }
+    .cn-nut .btn { min-width: 104px; }
+    /* .btn là inline-flex, mà display của tác giả thắng thuộc tính hidden của
+       trình duyệt — không có dòng này thì nút vẫn đứng nguyên đó sau khi JS đã
+       ẩn nó, và cửa sổ "đang khởi động lại" vẫn chìa ra một nút Cập nhật ngay. */
+    .cn-nut .btn[hidden] { display: none; }
+
+    .cn-loi {
+      font-size: 12px;
+      color: var(--danger);
+      line-height: 1.5;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="cn-boc pop">
+    <div class="cn-dau">
+      <div class="cn-huy-hieu" id="huy-hieu"><span>⬆️</span></div>
+      <div style="min-width: 0">
+        <div class="cn-ten" id="tieu-de">Đang kiểm tra…</div>
+        <div class="cn-phu" id="phu-de"></div>
+      </div>
+    </div>
+
+    <div class="cn-ghi-chu" id="ghi-chu"></div>
+
+    <div class="cn-tien-do" id="tien-do">
+      <div class="cn-thanh cho" id="thanh"><div class="cn-thanh-trong" id="thanh-trong"></div></div>
+      <div class="cn-so">
+        <span id="so-trai">Đang chuẩn bị tải…</span>
+        <span id="so-phai"></span>
+      </div>
+    </div>
+
+    <p class="cn-loi" id="loi" hidden></p>
+
+    <div class="cn-nut">
+      <button type="button" class="btn btn-ghost" id="nut-phu">Để sau</button>
+      <button type="button" class="btn btn-primary" id="nut-chinh">Cập nhật ngay</button>
+    </div>
+  </div>
+
+  <script src="/cap-nhat/cap-nhat.js"></script>
+</body>
+</html>

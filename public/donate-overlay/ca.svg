@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 44">
+  <!-- Con cá dễ thương thay cho chữ "đ" trên dải Top donate. -->
+  <defs>
+    <linearGradient id="than" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb36b"/>
+      <stop offset="1" stop-color="#ff7a59"/>
+    </linearGradient>
+  </defs>
+  <path d="M46 22 L62 8 Q64 22 62 36 Z" fill="#ff9f6e" stroke="#e8613f" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M24 9 Q30 1 38 7" fill="#ffc78f" stroke="#e8613f" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="27" cy="22" rx="23" ry="15" fill="url(#than)" stroke="#e8613f" stroke-width="2"/>
+  <path d="M30 13 Q36 22 30 31" fill="none" stroke="#ffd9b3" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M37 15 Q42 22 37 29" fill="none" stroke="#ffd9b3" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="15" cy="19" r="5" fill="#fff"/>
+  <circle cx="14" cy="19.5" r="3" fill="#2b1d2b"/>
+  <circle cx="13" cy="18" r="1.1" fill="#fff"/>
+  <ellipse cx="13" cy="27" rx="3.6" ry="2.2" fill="#ff6f9a" opacity=".55"/>
+  <path d="M6 24 Q8 27 10 24" fill="none" stroke="#2b1d2b" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

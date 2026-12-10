@@ -1,0 +1,54 @@
+/* Trình sửa video User — KHUNG XUẤT (vu-sua-bo-cuc.js, đợt 2 gói D). Tiền tố lớp vu-bc-.
+   Dùng lại lớp chung của vu-sua.css: vu-sua-nhom, vu-sua-truong, vu-sua-so, vu-sua-goi-y, vu-sua-nut-cu. */
+.vu-bc { display: flex; flex-direction: column; gap: 12px; padding: 2px 0 8px; }
+.vu-bc.gon { gap: 10px; }
+.vu-bc-tieu { margin: 0; font-size: 14px; font-weight: 700; color: var(--vu-chu); }
+.vu-bc-mo-ta { margin: -6px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--vu-mo); }
+.vu-bc-cho { padding: 18px 8px; text-align: center; font-size: 12px; color: var(--vu-mo); }
+
+/* ---- ba kiểu: nút lớn có hình minh hoạ 9:16 ---- */
+.vu-bc-kieu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.vu-bc-kieu:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#video-user .vu-bc-kieu-nut { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 10px 4px 9px; border-radius: 10px;
+  border: 1px solid var(--vu-vien); background: var(--vu-sua-o2, #1a1a20); color: var(--vu-chu); white-space: normal; text-align: center; line-height: 1.2;
+  transition: border-color .12s, background .12s, box-shadow .12s; }
+#video-user .vu-bc-kieu-nut:hover { border-color: #4a4a55; background: #212028; }
+#video-user .vu-bc-kieu-nut.dang { border-color: var(--vu-sua-chon, var(--vu-vang)); box-shadow: 0 0 0 1px var(--vu-sua-chon, var(--vu-vang)) inset; background: #f5c54214; }
+#video-user .vu-bc-kieu-nut:focus-visible { outline: 2px solid var(--vu-vang); outline-offset: 2px; }
+.vu-bc-kieu-chu { display: flex; flex-direction: column; gap: 2px; }
+.vu-bc-kieu-chu b { font-size: 11.5px; font-weight: 700; }
+.vu-bc-kieu-chu small { font-size: 10px; color: var(--vu-mo); font-variant-numeric: tabular-nums; }
+.vu-bc-kieu-nut.dang .vu-bc-kieu-chu b { color: var(--vu-vang); }
+#video-user .vu-bc-kieu.gon .vu-bc-kieu-nut { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 6px 10px; text-align: left; }
+.vu-bc-kieu.gon { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.vu-bc-kieu.gon .vu-bc-mh { width: 16px; border-radius: 3px; }
+.vu-bc-kieu.gon .vu-bc-kieu-chu { flex-direction: row; align-items: baseline; gap: 6px; }
+
+/* hình minh hoạ: ô cờ = phần trong suốt cho OBS, vùng vàng = cảnh AI, chấm tròn = cụm vinh danh */
+.vu-bc-mh { position: relative; display: block; width: 34px; aspect-ratio: 9 / 16; border-radius: 4px; overflow: hidden; flex: 0 0 auto;
+  border: 1px solid #ffffff2e; background: repeating-conic-gradient(#ffffff1a 0 25%, #0000 0 50%) 0 0 / 6px 6px, #0d0d10; }
+.vu-bc-mh-vung { position: absolute; left: 0; right: 0; background: linear-gradient(180deg, #f5c542cc, #e08a1ecc); }
+.vu-bc-mh-vung.mo { -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 30%); mask-image: linear-gradient(180deg, transparent 0, #000 30%); }
+.vu-bc-mh-cum { position: absolute; left: 50%; width: 42%; aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  border: 1.5px solid #fff; background: #ffffff33; box-shadow: 0 0 0 1px #0006; }
+.vu-bc-kieu-nut:not(.dang) .vu-bc-mh-vung { filter: saturate(.55) brightness(.8); }
+
+/* ---- thanh trượt ---- */
+.vu-bc .vu-bc-truong { grid-template-columns: 112px minmax(0, 1fr) 76px; }
+.vu-bc.gon .vu-bc-truong { grid-template-columns: 58px minmax(0, 1fr) 62px; }
+.vu-bc .vu-bc-truong > .vu-sua-so { min-width: 0; white-space: nowrap; }
+.vu-bc .vu-bc-truong.tat > label, .vu-bc .vu-bc-truong.tat > .vu-sua-so { opacity: .45; }
+.vu-bc .vu-bc-truong input:disabled { opacity: .4; cursor: not-allowed; }
+.vu-bc-nhom { margin: 0; }
+.vu-bc-goi-mo { margin: -4px 0 6px; }
+.vu-bc-ghi { margin: -2px 0 8px; }
+.vu-bc-neo { padding-top: 6px; margin-top: 4px; border-top: 1px dashed var(--vu-vien); }
+.vu-bc-neo[hidden] { display: none; }
+
+/* ---- nút ---- */
+.vu-bc-hang-nut { display: flex; flex-wrap: wrap; gap: 6px; }
+#video-user .vu-bc-nut { border: 1px solid var(--vu-vien); }
+#video-user .vu-bc-nut.vang { color: var(--vu-vang); border-color: #5a4a12; }
+#video-user .vu-bc-nut.vang:hover:not(:disabled) { background: #f5c5421a; }
+.vu-bc-cuoi { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-top: 10px; border-top: 1px solid var(--vu-vien); }
+.vu-bc-cuoi .vu-sua-goi-y { margin: 2px 0 0; }

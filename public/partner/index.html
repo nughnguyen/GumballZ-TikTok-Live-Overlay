@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HTSLive — Trung tâm Partner</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <script src="/shared/tailwind.js"></script>
+  <script src="/shared/hoat-anh.js"></script>
+  <script src="/shared/icon.js"></script>
+  <script src="/shared/hop-thoai.js"></script>
+  <link rel="stylesheet" href="/partner/partner.css?v=20261018-dieu-khoan" />
+</head>
+<body class="h-full min-h-full">
+  <div id="app-loading" role="status" aria-label="Đang tải HTSLive"><div class="ring"></div></div>
+  <script>
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 1500); });
+  </script>
+  <!-- Trung tâm Partner (10-10-2026): quyền lợi, khách đã cài, hoa hồng, bản sớm,
+       công cụ cài nhanh. Số liệu từ /api/cloud/partner (website tính). -->
+  <header>
+    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-6 pb-1 pt-8">
+      <div>
+        <p class="trang-mo">Partner HTSLive</p>
+        <h1 class="trang-ten">Trung tâm Partner</h1>
+        <p class="trang-ta">Nơi HTSLive gửi lời cảm ơn và những đặc quyền dành riêng cho đối tác của mình.</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-10 pt-5">
+    <p id="pt-bao" class="pt-bao" hidden></p>
+
+    <!-- Tài khoản CHỦ: quản lý partner ngay trong app (10-10-2026). -->
+    <section class="pt-chu" id="pt-chu" hidden>
+      <div class="pt-chu-dau">
+        <div>
+          <div class="pt-nhan pt-nhan-chu">TÀI KHOẢN CHỦ · HTSLIVE</div>
+          <h2 class="pt-vd-tieu">Bảng quản lý <span>Partner</span></h2>
+          <p class="pt-chu-ta">Thêm partner, theo dõi khách và hoa hồng của từng người, ghi nhận khi đã chuyển khoản.</p>
+        </div>
+      </div>
+      <div class="pt-so">
+        <div class="pt-o"><span>Partner</span><b id="chu-so-p">0</b></div>
+        <div class="pt-o"><span>Khách do partner cài</span><b id="chu-so-k">0</b></div>
+        <div class="pt-o"><span>Doanh thu khách tháng này</span><b id="chu-so-dt">0₫</b></div>
+        <div class="pt-o pt-o-noi"><span>Hoa hồng chờ trả</span><b id="chu-so-cho">0₫</b></div>
+      </div>
+
+      <form class="pt-them" id="chu-them">
+        <b>Thêm Partner</b>
+        <input class="input" id="chu-so" placeholder="SĐT hoặc email tài khoản HTSLive" required />
+        <input class="input" id="chu-ten" placeholder="Tên hiển thị (tuỳ chọn)" />
+        <button class="btn btn-primary btn-sm" type="submit">Đặt làm Partner</button>
+      </form>
+      <p class="pt-chu-bao" id="chu-bao" hidden></p>
+
+      <div class="pt-bang-cuon">
+        <table class="pt-bang">
+          <thead><tr><th>Partner</th><th>Mã</th><th>Khách</th><th>Doanh thu tháng</th><th>Chờ trả</th><th>Đã trả</th><th></th></tr></thead>
+          <tbody id="chu-ds"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <h3 class="pt-xem-truoc" id="pt-xem-truoc" hidden>Partner của bạn nhìn thấy trang như dưới đây</h3>
+
+    <!-- 1. Vinh danh Partner (10-10-2026): lời cảm ơn + đặc quyền. Chỉ tài
+         khoản role "partner" thấy trang này (partner.js chặn vai trò khác). -->
+    <section class="pt-the-vang pt-vinh-danh" id="pt-dau" hidden>
+      <div class="pt-vd-dau">
+        <div class="pt-huy-hieu"><span>P</span></div>
+        <div class="min-w-0">
+          <div class="pt-nhan">ĐỐI TÁC CHÍNH THỨC · HTSLIVE</div>
+          <h2 class="pt-vd-tieu">Cảm ơn <span id="pt-ten">bạn</span><br />đã đồng hành cùng HTSLive</h2>
+          <div class="pt-ma">Mã Partner <b id="pt-ma">—</b> <button type="button" class="pt-chep" id="pt-chep-ma">Chép</button></div>
+        </div>
+      </div>
+
+      <p class="pt-vd-loi">
+        Mỗi buổi live rực rỡ của khách hàng đều có dấu ấn của bạn. Để ghi nhận sự tin tưởng và
+        những đóng góp ấy, HTSLive trân trọng dành tặng bạn bộ đặc quyền chỉ dành riêng cho Partner:
+      </p>
+
+      <ul class="pt-quyen">
+        <li>
+          <i aria-hidden="true">✦</i>
+          <b><span id="pt-giam">60%</span> ưu đãi trọn đời</b>
+          <span>Giảm giá cho mọi gói tính năng và hiệu ứng trong app — luôn là mức giá tốt nhất dành cho bạn.</span>
+        </li>
+        <li>
+          <i aria-hidden="true">✦</i>
+          <b>Hoa hồng <span id="pt-hh">50%</span></b>
+          <span>Từ mọi đơn hàng của khách bạn cài đặt, ghi nhận vĩnh viễn — khách của bạn mãi là của bạn. Thanh toán vào ngày 15 hằng tháng.</span>
+        </li>
+        <li>
+          <i aria-hidden="true">✦</i>
+          <b>Hoa hồng nạp KC 20%</b>
+          <span>Khách của bạn nạp KC vào ví (dùng cho Hũ AI, trò chơi, khung…) — bạn nhận 20% số tiền nạp, ghi riêng ở bảng "Khách nạp KC" bên dưới.</span>
+        </li>
+        <li>
+          <i aria-hidden="true">✦</i>
+          <b>Đặc quyền bản sớm</b>
+          <span id="pt-ban-som">Trải nghiệm phiên bản HTSLive mới trước khi phát hành chính thức.</span>
+        </li>
+      </ul>
+
+      <p class="pt-dieu-khoan">Các điều khoản và quyền lợi trên chỉ áp dụng tạm thời, có thể được cập nhật mới trong tương lai.</p>
+
+      <p class="pt-vd-ky">
+        Cảm ơn bạn đã chọn HTSLive làm người bạn đồng hành. Chúng ta cùng nhau làm nên những buổi
+        live thành công hơn mỗi ngày.
+        <span>— Đội ngũ HTSLive</span>
+      </p>
+    </section>
+
+    <!-- 2. Bốn ô số -->
+    <section class="pt-so" id="pt-so" hidden>
+      <div class="pt-o"><span>Khách đã cài</span><b id="pt-so-khach">0</b></div>
+      <div class="pt-o"><span>Doanh thu khách tháng này</span><b id="pt-so-dt">0₫</b></div>
+      <div class="pt-o pt-o-noi"><span>Hoa hồng chờ nhận</span><b id="pt-so-cho">0₫</b></div>
+      <div class="pt-o"><span>Đã nhận</span><b id="pt-so-nhan">0₫</b></div>
+    </section>
+
+    <!-- 2b. Thông tin nhận hoa hồng (15-10-2026) -->
+    <section class="card card-pad pt-nt" id="nhan-tien" hidden>
+      <div class="pt-nt-dau">
+        <div>
+          <h2 class="card-title">Thông tin nhận hoa hồng</h2>
+          <p class="pt-lich" id="pt-nt-lich">Hoa hồng được thanh toán vào <b>ngày 15 hằng tháng</b>.</p>
+        </div>
+        <span class="pt-tt cho" id="pt-nt-tt">Chưa cập nhật</span>
+      </div>
+      <form class="pt-nt-form" id="pt-nt-form">
+        <label class="pt-nt-qr" id="pt-nt-qr" title="Bấm để chọn ảnh mã QR ngân hàng">
+          <input type="file" id="pt-nt-tep" accept="image/png,image/jpeg,image/webp" hidden />
+          <img id="pt-nt-anh" alt="" hidden />
+          <span id="pt-nt-qr-chu">＋<br />Tải ảnh mã QR<br />ngân hàng</span>
+        </label>
+        <div class="pt-nt-o">
+          <label>Tên chủ tài khoản<input class="input" id="pt-nt-ten" placeholder="NGUYEN VAN A" autocomplete="off" required /></label>
+          <label>Ngân hàng<input class="input" id="pt-nt-nh" placeholder="Vietcombank, MB, Techcombank…" autocomplete="off" required /></label>
+          <label>Số tài khoản<input class="input" id="pt-nt-stk" placeholder="0123456789" inputmode="numeric" autocomplete="off" required /></label>
+          <div class="pt-nt-nut">
+            <button type="submit" class="btn btn-primary" id="pt-nt-luu">Lưu thông tin</button>
+            <span class="pt-nt-bao" id="pt-nt-bao" hidden></span>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 5. Cài cho khách mới -->
+    <section class="card card-pad" id="pt-cai" hidden>
+      <div class="pt-cai">
+        <div>
+          <h2 class="card-title">Cài cho khách mới</h2>
+          <ol class="pt-buoc">
+            <li>Tải <b>công cụ cài nhanh</b> (rất nhẹ) và gửi sang máy khách qua UltraViewer.</li>
+            <li>Trên máy khách, mở công cụ và <b>đăng nhập tài khoản Partner của bạn</b>.</li>
+            <li>Công cụ tự cài HTSLive. Khách tạo tài khoản trong app → <b>tài khoản thuộc về bạn</b>, mọi đơn của khách chia bạn {hh}.</li>
+          </ol>
+        </div>
+        <a class="btn btn-primary" id="pt-tai-cong-cu" href="#" target="_blank" rel="noopener">Tải công cụ cài nhanh (Windows)</a>
+      </div>
+      <!-- 28-10-2026: khách dùng MacBook — một lệnh Terminal làm đúng việc của công cụ Windows. -->
+      <div class="pt-cai-mac">
+        <h3 class="pt-phu">Khách dùng MacBook / iMac</h3>
+        <ol class="pt-buoc">
+          <li>Trên máy Mac của khách, mở <b>Terminal</b> (⌘ + Space, gõ "Terminal", Enter).</li>
+          <li>Bấm <b>Chép lệnh cài cho Mac</b> bên dưới, gửi sang máy khách (UltraViewer / Zalo), dán vào Terminal rồi Enter.</li>
+          <li>Terminal hỏi <b>tài khoản Partner của bạn</b> (mật khẩu gõ không hiện chữ), rồi tự cài HTSLive và mở app. Khách đăng nhập / đăng ký → <b>tài khoản thuộc về bạn</b>.</li>
+        </ol>
+        <div class="pt-lenh-mac">
+          <code id="pt-lenh-mac">Đang chuẩn bị lệnh…</code>
+          <button type="button" class="btn btn-primary" id="pt-chep-lenh-mac" disabled>Chép lệnh cài cho Mac</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Khách -->
+    <section class="card card-pad" id="pt-khach-the" hidden>
+      <h2 class="card-title">Khách của bạn</h2>
+      <div class="pt-bang-cuon">
+        <table class="pt-bang">
+          <thead><tr><th>Khách</th><th>Ngày cài</th><th>Tổng chi</th><th>Hoa hồng</th></tr></thead>
+          <tbody id="pt-khach"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Sổ hoa hồng + chi trả -->
+    <section class="card card-pad" id="pt-so-the" hidden>
+      <h2 class="card-title">Sổ hoa hồng mua hàng</h2>
+      <p class="pt-lich">Mỗi đơn khách của bạn đã thanh toán là một dòng. Các dòng "Chờ nhận" được HuuTichSop chuyển khoản vào <b>ngày 15 hằng tháng</b><span id="pt-ky-ke"></span>.</p>
+      <div class="pt-bang-cuon">
+        <table class="pt-bang">
+          <thead><tr><th>Ngày</th><th>Đơn</th><th>Khách</th><th>Tiền đơn</th><th>Hoa hồng</th><th>Trạng thái</th></tr></thead>
+          <tbody id="pt-hoa-hong"></tbody>
+        </table>
+      </div>
+      <h3 class="pt-phu">Khách nạp KC — hoa hồng 20%</h3>
+      <p class="pt-lich">Mỗi lần khách của bạn nạp KC vào ví là một dòng, tính riêng với đơn mua hàng ở trên. Tổng chờ nhận: <b id="pt-kc-cho">0₫</b> · đã nhận: <b id="pt-kc-nhan">0₫</b>.</p>
+      <div class="pt-bang-cuon">
+        <table class="pt-bang">
+          <thead><tr><th>Ngày</th><th>Mã nạp</th><th>Khách</th><th>Số tiền nạp</th><th>Hoa hồng 20%</th><th>Trạng thái</th></tr></thead>
+          <tbody id="pt-hoa-hong-kc"></tbody>
+        </table>
+      </div>
+      <h3 class="pt-phu">Đã chi trả</h3>
+      <ul class="pt-chi-tra" id="pt-chi-tra"></ul>
+    </section>
+  </main>
+  <script src="/partner/partner.js?v=20261028-kc"></script>
+  <script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+</body>
+</html>

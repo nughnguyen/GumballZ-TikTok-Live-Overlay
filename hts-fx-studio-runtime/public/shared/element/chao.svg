@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600">
+  <!-- Cái chảo gang hoạt hình có sẵn của HTS FX Studio (vẽ tay, dùng tự do trong bộ hiệu ứng).
+       Góc nhìn 3D: nhìn chéo từ trên xuống, cán chảo chĩa về phía người xem (gần thì to ra).
+       Tâm miệng chảo nằm đúng giữa hình (200,300) để keyframe đặt chảo theo tâm cho dễ;
+       đáy chảo cách tâm ~123 đơn vị (combo dùng để tính chỗ chảo đè lên đầu). -->
+  <defs>
+    <linearGradient id="thanh" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0d0e11"/><stop offset="0.3" stop-color="#3a3e46"/><stop offset="0.5" stop-color="#555a64"/><stop offset="0.75" stop-color="#2a2d33"/><stop offset="1" stop-color="#0b0c0f"/>
+    </linearGradient>
+    <radialGradient id="long" cx="0.42" cy="0.62" r="0.75">
+      <stop offset="0" stop-color="#40444d"/><stop offset="0.55" stop-color="#23262c"/><stop offset="1" stop-color="#0e0f12"/>
+    </radialGradient>
+    <linearGradient id="vachTrong" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#15171b"/><stop offset="1" stop-color="#2c2f36"/>
+    </linearGradient>
+    <linearGradient id="mieng" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8a909c"/><stop offset="0.5" stop-color="#3b3f47"/><stop offset="1" stop-color="#1a1c21"/>
+    </linearGradient>
+    <linearGradient id="go" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#5a3016"/><stop offset="0.35" stop-color="#b8743d"/><stop offset="0.55" stop-color="#d89a5c"/><stop offset="0.8" stop-color="#8f5427"/><stop offset="1" stop-color="#4a2611"/>
+    </linearGradient>
+    <linearGradient id="co" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1b1d22"/><stop offset="0.5" stop-color="#6f7480"/><stop offset="1" stop-color="#1b1d22"/>
+    </linearGradient>
+    <radialGradient id="dauCan" cx="0.4" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#e2a66a"/><stop offset="1" stop-color="#7a4520"/>
+    </radialGradient>
+  </defs>
+
+  <!-- thành ngoài chảo (thấy phía trước vì nhìn chéo từ trên) -->
+  <path d="M30 300 C30 365 108 423 200 423 C292 423 370 365 370 300 Z" fill="url(#thanh)" stroke="#07080a" stroke-width="7" stroke-linejoin="round"/>
+  <!-- miệng chảo -->
+  <ellipse cx="200" cy="300" rx="170" ry="95" fill="url(#mieng)" stroke="#07080a" stroke-width="7"/>
+  <!-- lòng chảo: vách trong + đáy -->
+  <ellipse cx="200" cy="303" rx="153" ry="83" fill="url(#vachTrong)"/>
+  <ellipse cx="200" cy="318" rx="128" ry="64" fill="url(#long)"/>
+  <ellipse cx="200" cy="318" rx="128" ry="64" fill="none" stroke="#5c616c" stroke-width="2" opacity="0.5"/>
+  <!-- ánh bóng: viền miệng + lòng chảo -->
+  <path d="M52 268 C80 228 140 210 200 208" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.75"/>
+  <path d="M332 262 C342 272 348 282 350 292" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.45"/>
+  <ellipse cx="160" cy="330" rx="62" ry="22" transform="rotate(-12 160 330)" fill="#ffffff" opacity="0.07"/>
+  <path d="M110 318 C120 296 150 282 180 278" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" opacity="0.18"/>
+  <!-- phản chiếu ánh sáng trên thành ngoài -->
+  <path d="M70 345 C100 385 150 405 200 410" fill="none" stroke="#9aa0ab" stroke-width="5" stroke-linecap="round" opacity="0.35"/>
+
+  <!-- cán chảo chĩa về phía người xem, chếch xuống phải: cổ kim loại → tay cầm gỗ to dần (phối cảnh) -->
+  <path d="M186 380 L214 380 L226 446 L184 452 Z" fill="url(#co)" stroke="#07080a" stroke-width="6" stroke-linejoin="round"/>
+  <circle cx="201" cy="398" r="5" fill="#9aa0ab"/>
+  <circle cx="204" cy="426" r="5.5" fill="#9aa0ab"/>
+  <path d="M183 448 L222 428 L294 492 L210 545 Z" fill="url(#go)" stroke="#2b1609" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M198 448 L222 532" stroke="#f0bb82" stroke-width="6" stroke-linecap="round" opacity="0.55"/>
+  <path d="M214 442 L270 500" stroke="#3a1d0b" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
+  <!-- đầu cán (gần người xem nhất): mặt tròn quay về phía mình + lỗ treo -->
+  <ellipse cx="252" cy="518" rx="52" ry="38" transform="rotate(-32.7 252 518)" fill="url(#dauCan)" stroke="#2b1609" stroke-width="7"/>
+  <ellipse cx="256" cy="514" rx="14" ry="10" transform="rotate(-32.7 256 514)" fill="#2b1609"/>
+</svg>

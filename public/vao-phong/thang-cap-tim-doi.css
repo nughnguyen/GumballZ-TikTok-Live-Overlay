@@ -1,0 +1,1379 @@
+/* ==========================================================================
+   HIỆU ỨNG CHÚC MỪNG THÀNH VIÊN LÊN CẤP & GIA NHẬP TIM ĐỘI (24-10-2026)
+   - Chế độ "gia-nhap" (Lv.0 ➔ Lv.1): 2 Avatar (Người gửi & Chủ phòng) xuất hiện,
+     xoáy quyện và hợp nhất tạo thành Trái Tim Đội 3D, sau đó bung Đại Khung
+     vinh danh "ĐÃ TRỞ THÀNH THÀNH VIÊN ĐỘI CỦA [TÊN CHỦ PHÒNG]".
+   - Chế độ "thang-cap" (Lv.1 ➔ 50+): Tụ năng lượng, vỡ pha lê tiến hoá Huy hiệu
+     theo 6 bậc (Lv.1–9, 10–19, 20–29, 30–39, 40–49, 50+).
+   ========================================================================== */
+
+.tc-san-khau {
+  --tc-rong: min(calc(min(100vw, 56.25vh) * 0.96 * var(--co, 1)), 92vw);
+  --tc-a: #ffe59e;
+  --tc-b: #f59e0b;
+  --tc-c: #d97706;
+  --tc-nen: #2d1206;
+  --tc-nen-2: #120502;
+  --tc-sang: #ffad55;
+  --tc-tia: rgba(255, 190, 85, 0.55);
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  container-type: inline-size;
+}
+
+.tc-san-khau[hidden] {
+  display: none !important;
+}
+
+/* ---------- Bảng màu Chế độ Gia Nhập Lần Đầu (Lv.0 -> Lv.1) & 6 Bậc ---------- */
+.tc-san-khau[data-che-do="gia-nhap"] {
+  --tc-a: #fff0b8;
+  --tc-b: #ff3b79;
+  --tc-c: #f59e0b;
+  --tc-nen: #480926;
+  --tc-nen-2: #1c0311;
+  --tc-sang: #ff5599;
+  --tc-tia: rgba(255, 105, 165, 0.78);
+}
+
+.tc-san-khau[data-bac="1"]:not([data-che-do="gia-nhap"]) {
+  --tc-a: #ffe6b0;
+  --tc-b: #f59e0b;
+  --tc-c: #b45309;
+  --tc-nen: #381908;
+  --tc-nen-2: #170802;
+  --tc-sang: #ffaa44;
+  --tc-tia: rgba(255, 175, 75, 0.5);
+}
+.tc-san-khau[data-bac="2"] {
+  --tc-a: #fff2b2;
+  --tc-b: #fbbf24;
+  --tc-c: #d97706;
+  --tc-nen: #422006;
+  --tc-nen-2: #190a02;
+  --tc-sang: #ffd155;
+  --tc-tia: rgba(255, 212, 90, 0.6);
+}
+.tc-san-khau[data-bac="3"] {
+  --tc-a: #ffc2d1;
+  --tc-b: #f43f5e;
+  --tc-c: #be123c;
+  --tc-nen: #4c0519;
+  --tc-nen-2: #1c020a;
+  --tc-sang: #ff477e;
+  --tc-tia: rgba(255, 71, 126, 0.65);
+}
+.tc-san-khau[data-bac="4"] {
+  --tc-a: #ffd6f5;
+  --tc-b: #ec4899;
+  --tc-c: #a21caf;
+  --tc-nen: #4a044e;
+  --tc-nen-2: #1b0120;
+  --tc-sang: #ff5ce1;
+  --tc-tia: rgba(255, 92, 225, 0.68);
+}
+.tc-san-khau[data-bac="5"] {
+  --tc-a: #ede0ff;
+  --tc-b: #a855f7;
+  --tc-c: #6d28d9;
+  --tc-nen: #2e1065;
+  --tc-nen-2: #11042c;
+  --tc-sang: #c084fc;
+  --tc-tia: rgba(192, 132, 252, 0.72);
+}
+.tc-san-khau[data-bac="6"] {
+  --tc-a: #fff6bf;
+  --tc-b: #fbbf24;
+  --tc-c: #e11d48;
+  --tc-nen: #450a26;
+  --tc-nen-2: #190314;
+  --tc-sang: #ffd859;
+  --tc-tia: rgba(255, 216, 89, 0.82);
+}
+
+/* Canvas hạt 60fps toàn màn hình (Tia sáng, Pháo hoa Tim, Mảnh pha lê vỡ, Lông vũ) */
+.tc-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.tc-canvas-truoc {
+  z-index: 6;
+}
+
+/* ---------- Cụm Sân Khấu Trung Tâm ---------- */
+.tc-cum-chinh {
+  /* 24-10-2026 (chủ): neo MÉP DƯỚI theo mốc --cach như khung Top Tứ Linh
+     (.vp-top), thay cho căn giữa màn hình — băng rôn đứng thấp, ngang tầm khung
+     Top. Kẹp trong màn hình khi kéo lệch hai bên. (Bị một phiên Antigravity ghi
+     đè mất một lần — giữ nguyên khối này khi sửa file.) */
+  position: absolute;
+  z-index: 3;
+  width: var(--tc-rong);
+  aspect-ratio: 760 / 600;
+  left: clamp(1vw, calc(var(--x, 50%) - var(--tc-rong) / 2), calc(99vw - var(--tc-rong)));
+  bottom: calc(var(--cach, 30%) - 3%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  container-type: inline-size;
+  transform-origin: 50% 60%;
+  opacity: 0;
+  transform: scale(0.84) translateY(3cqw);
+  transition: opacity 0.38s cubic-bezier(0.2, 0.9, 0.3, 1),
+              transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.tc-san-khau.hien .tc-cum-chinh {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+.tc-san-khau.ra .tc-cum-chinh {
+  opacity: 0;
+  transform: scale(1.06) translateY(-3.5cqw);
+  transition: opacity 0.45s ease-in, transform 0.45s ease-in;
+}
+
+/* ---------- Hào quang & Vòng Ma Pháp Tinh Cầu sau lưng ---------- */
+.tc-hao-quang-nen {
+  position: absolute;
+  left: 50%;
+  top: 40%;
+  width: 82cqw;
+  height: 66cqw;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(ellipse at center,
+    var(--tc-sang) 0%,
+    var(--tc-tia) 35%,
+    transparent 72%);
+  opacity: 0.52;
+  filter: blur(1.4cqw);
+  animation: tc-tho-hao-quang 2s ease-in-out infinite;
+}
+
+@keyframes tc-tho-hao-quang {
+  0%, 100% { transform: translate(-50%, -50%) scale(0.95); opacity: 0.44; }
+  50% { transform: translate(-50%, -50%) scale(1.12); opacity: 0.78; }
+}
+
+.tc-tia-xoay {
+  position: absolute;
+  left: 50%;
+  top: 35%;
+  width: 78cqw;
+  height: 78cqw;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    from 0deg,
+    var(--tc-tia) 0deg 4deg,
+    transparent 4deg 18deg
+  );
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.9) 34%, transparent 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.9) 34%, transparent 68%);
+  animation: tc-quay-cham 16s linear infinite;
+  opacity: 0.68;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-tia-xoay,
+.tc-san-khau[data-bac="5"] .tc-tia-xoay,
+.tc-san-khau[data-bac="6"] .tc-tia-xoay {
+  opacity: 0.94;
+  animation-duration: 11s;
+}
+
+@keyframes tc-quay-cham {
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.tc-vong-ma-phap {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 46cqw;
+  height: 46cqw;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 0 1.2cqw var(--tc-sang));
+  opacity: 0.8;
+  animation: tc-quay-nguoc 18s linear infinite;
+}
+
+@keyframes tc-quay-nguoc {
+  to { transform: translate(-50%, -50%) rotate(-360deg); }
+}
+
+/* ==========================================================================
+   TẦNG TRÊN: SÂN KHẤU BIẾN HÌNH TRÁI TIM ĐỘI & KẾT HỢP 2 AVATAR
+   ========================================================================== */
+.tc-dinh-tim {
+  position: relative;
+  width: 84cqw;
+  height: 35cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: -2.8cqw;
+  z-index: 4;
+}
+
+/* ---------- MÀN KẾT HỢP 2 AVATAR (Dành riêng cho Lv.0 -> Lv.1) ---------- */
+.tc-man-hai-avt {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-man-hai-avt {
+  display: flex;
+}
+
+/* Cầu năng lượng tơ hồng nối giữa 2 Avatar lúc đang chuẩn bị hợp nhất */
+.tc-cau-to-hong {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  width: 42cqw;
+  height: 6cqw;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.tc-cau-tia {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 0.7cqw;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff3b79, #fff6b8 50%, #fbbf24);
+  box-shadow: 0 0 1.6cqw #ff3b79, 0 0 2.8cqw #fbbf24;
+  animation: tc-xung-cau 0.25s ease-in-out infinite alternate;
+}
+
+@keyframes tc-xung-cau {
+  from { transform: scaleY(0.85); filter: brightness(1); }
+  to { transform: scaleY(1.45); filter: brightness(1.45); }
+}
+
+.tc-cau-tim-nho {
+  position: relative;
+  width: 6.8cqw;
+  height: 6.8cqw;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 0 1.4cqw #fff) drop-shadow(0 0 2.2cqw #ff3b79);
+  animation: tc-tim-giua-dap 0.38s ease-in-out infinite alternate;
+}
+
+@keyframes tc-tim-giua-dap {
+  from { transform: scale(0.92) rotate(-8deg); }
+  to { transform: scale(1.22) rotate(8deg); }
+}
+
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-cau-to-hong {
+  animation: tc-cau-thu-hep 1.52s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+}
+
+@keyframes tc-cau-thu-hep {
+  0% { opacity: 0; width: 48cqw; transform: translate(-50%, -50%) scale(0.6); }
+  22% { opacity: 1; width: 40cqw; transform: translate(-50%, -50%) scale(1); }
+  62% { opacity: 1; width: 34cqw; transform: translate(-50%, -50%) scale(1.08); }
+  94% { opacity: 1; width: 2cqw; transform: translate(-50%, -50%) scale(1.55); filter: brightness(2.5); }
+  100% { opacity: 0; width: 0cqw; transform: translate(-50%, -50%) scale(0.2); }
+}
+
+/* Hai Khung Avatar 3D Bay Vào Hợp Nhất (Người Gửi bên trái, Chủ Phòng bên phải) */
+.tc-avt-bay {
+  position: absolute;
+  top: 45%;
+  width: 19cqw;
+  height: 22cqw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.tc-avt-bay-khung {
+  position: relative;
+  width: 16.5cqw;
+  height: 16.5cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-avt-bay-canh {
+  position: absolute;
+  top: 6%;
+  width: 9.5cqw;
+  height: 18cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1cqw #fbbf24);
+}
+
+.tc-avt-bay.trai .tc-avt-bay-canh {
+  left: -4.4cqw;
+  transform: rotate(-12deg);
+}
+
+.tc-avt-bay.phai .tc-avt-bay-canh {
+  right: -4.4cqw;
+  transform: rotate(12deg);
+}
+
+.tc-avt-bay-vm {
+  position: absolute;
+  top: -3.2cqw;
+  left: 50%;
+  width: 9.8cqw;
+  transform: translateX(-50%);
+  object-fit: contain;
+  z-index: 5;
+  filter: drop-shadow(0 0 0.9cqw #ffd859);
+}
+
+.tc-avt-bay-anh {
+  width: 12.2cqw;
+  height: 12.2cqw;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.3cqw solid #fff3c4;
+  box-shadow: 0 0 1.8cqw rgba(0, 0, 0, 0.85);
+  z-index: 2;
+}
+
+.tc-avt-bay-vong {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 3;
+  filter: drop-shadow(0 0.4cqw 0.8cqw rgba(0, 0, 0, 0.78))
+          drop-shadow(0 0 1.2cqw var(--tc-sang));
+}
+
+.tc-avt-bay-de {
+  position: absolute;
+  bottom: -1.1cqw;
+  left: 50%;
+  width: 13.5cqw;
+  transform: translateX(-50%);
+  object-fit: contain;
+  z-index: 4;
+}
+
+.tc-avt-bay-nhan {
+  margin-top: 1.2cqw;
+  padding: 0.32cqw 1.3cqw;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(28, 4, 18, 0.92), rgba(68, 10, 38, 0.92));
+  border: 0.18cqw solid #ffe59e;
+  box-shadow: 0 0.3cqw 0.7cqw rgba(0, 0, 0, 0.8), 0 0 0.9cqw var(--tc-sang);
+  color: #ffffff;
+  font-size: 1.45cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  max-width: 22cqw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  z-index: 5;
+}
+
+.tc-avt-bay.trai {
+  left: 50%;
+}
+
+.tc-avt-bay.phai {
+  left: 50%;
+}
+
+/* Quỹ đạo 2 Avatar xuất hiện hai bên -> đối diện truyền năng lượng -> lao vào tâm kết hợp */
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-avt-bay.trai {
+  animation: tc-hop-nhat-trai 1.54s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-avt-bay.phai {
+  animation: tc-hop-nhat-phai 1.54s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+@keyframes tc-hop-nhat-trai {
+  0% {
+    opacity: 0;
+    transform: translate(-195%, -50%) scale(0.45) rotate(-22deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(-142%, -52%) scale(1.06) rotate(-4deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(-128%, -55%) scale(1.02) rotate(5deg);
+    filter: drop-shadow(0 0 1.4cqw #ff477e) brightness(1.15);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-45%, -62%) scale(1.14) rotate(16deg);
+    filter: drop-shadow(0 0 2.8cqw #ffffff) brightness(1.85);
+  }
+  96% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.75) rotate(28deg);
+    filter: brightness(3) drop-shadow(0 0 4cqw #ffffff);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+}
+
+@keyframes tc-hop-nhat-phai {
+  0% {
+    opacity: 0;
+    transform: translate(95%, -50%) scale(0.45) rotate(22deg);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(42%, -52%) scale(1.06) rotate(4deg);
+  }
+  58% {
+    opacity: 1;
+    transform: translate(28%, -55%) scale(1.02) rotate(-5deg);
+    filter: drop-shadow(0 0 1.4cqw #ffd859) brightness(1.15);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-55%, -38%) scale(1.14) rotate(-16deg);
+    filter: drop-shadow(0 0 2.8cqw #ffffff) brightness(1.85);
+  }
+  96% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.75) rotate(-28deg);
+    filter: brightness(3) drop-shadow(0 0 4cqw #ffffff);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.15);
+  }
+}
+
+/* ---------- HUY HIỆU TIM ĐỘI 3D CHÍNH Ở GIỮA ---------- */
+/* Đôi cánh nguyệt quế / thiên thần 3D hai bên Huy Hiệu Tim */
+.tc-canh-3d {
+  position: absolute;
+  top: 10%;
+  width: 15cqw;
+  height: 28cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.75))
+          drop-shadow(0 0 1.1cqw var(--tc-sang));
+  opacity: 0;
+  transition: opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.tc-canh-3d.trai {
+  left: 19cqw;
+  transform-origin: 88% 78%;
+  transform: scale(0.5) rotate(-28deg);
+}
+
+.tc-canh-3d.phai {
+  right: 19cqw;
+  transform-origin: 12% 78%;
+  transform: scale(0.5) rotate(28deg);
+}
+
+.tc-san-khau[data-bac="1"]:not([data-che-do="gia-nhap"]) .tc-canh-3d {
+  display: none;
+}
+
+.tc-san-khau.da-dot-pha .tc-canh-3d.trai {
+  opacity: 1;
+  animation: tc-vo-canh-trai 2.1s ease-in-out infinite;
+}
+
+.tc-san-khau.da-dot-pha .tc-canh-3d.phai {
+  opacity: 1;
+  animation: tc-vo-canh-phai 2.1s ease-in-out infinite;
+}
+
+@keyframes tc-vo-canh-trai {
+  0%, 100% { transform: scale(1) rotate(-6deg); }
+  50% { transform: scale(1.12) rotate(9deg); }
+}
+
+@keyframes tc-vo-canh-phai {
+  0%, 100% { transform: scale(1) rotate(6deg); }
+  50% { transform: scale(1.12) rotate(-9deg); }
+}
+
+/* Vương miện 3D trên đỉnh Tim Đội */
+.tc-vuong-mien-dinh {
+  position: absolute;
+  top: -3.2cqw;
+  left: 50%;
+  width: 16.5cqw;
+  height: 7.6cqw;
+  transform: translateX(-50%) scale(0);
+  object-fit: contain;
+  filter: drop-shadow(0 0.4cqw 0.6cqw rgba(0, 0, 0, 0.7))
+          drop-shadow(0 0 1.2cqw #ffd859);
+  z-index: 6;
+  opacity: 0;
+  transition: transform 0.48s cubic-bezier(0.2, 1.15, 0.35, 1.25), opacity 0.32s ease;
+}
+
+.tc-san-khau[data-bac="1"]:not([data-che-do="gia-nhap"]) .tc-vuong-mien-dinh,
+.tc-san-khau[data-bac="2"]:not([data-che-do="gia-nhap"]) .tc-vuong-mien-dinh {
+  display: none;
+}
+
+.tc-san-khau.da-dot-pha .tc-vuong-mien-dinh {
+  opacity: 1;
+  transform: translateX(-50%) scale(1);
+  animation: tc-nhap-nho-vm 2.2s 0.45s ease-in-out infinite;
+}
+
+@keyframes tc-nhap-nho-vm {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-0.8cqw) scale(1.07); filter: drop-shadow(0 0 1.6cqw #ffe680) brightness(1.22); }
+}
+
+/* Lõi Trái Tim 3D */
+.tc-loi-tim {
+  position: relative;
+  width: 28cqw;
+  height: 28cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+/* Ở chế độ gia nhập: lúc 2 Avatar đang bay vào (pha-nap) thì lõi Trái Tim ẩn chờ nổ */
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-anh-tim-chinh,
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-o-so-cap {
+  opacity: 0;
+  transform: scale(0.1);
+}
+
+.tc-anh-tim-chinh {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 0.8cqw 1.3cqw rgba(0, 0, 0, 0.78))
+          drop-shadow(0 0 1.8cqw var(--tc-sang));
+  transform-origin: 50% 54%;
+  transition: transform 0.35s cubic-bezier(0.2, 1.1, 0.3, 1.2), filter 0.35s ease;
+}
+
+/* Pha 1 (Chế độ Thăng cấp thường): Nạp năng lượng rung rinh và sáng dần */
+.tc-san-khau:not([data-che-do="gia-nhap"]).pha-nap .tc-anh-tim-chinh {
+  animation: tc-rung-nap 0.88s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+}
+
+@keyframes tc-rung-nap {
+  0% { transform: scale(0.75); filter: brightness(0.95) drop-shadow(0 0 0.8cqw var(--tc-sang)); }
+  30% { transform: scale(0.92) rotate(-4deg); }
+  50% { transform: scale(0.98) rotate(4deg); filter: brightness(1.3) drop-shadow(0 0 2cqw var(--tc-sang)); }
+  70% { transform: scale(1.06) rotate(-5deg); }
+  88% { transform: scale(0.82) rotate(3deg); filter: brightness(2.2) contrast(1.2) drop-shadow(0 0 3.2cqw #ffffff); }
+  100% { transform: scale(1.32); filter: brightness(2.6) drop-shadow(0 0 4cqw #ffffff); }
+}
+
+/* Pha 2 & 3: Đột phá / Kết tinh Trái Tim Đội và nhịp đập uy lực */
+.tc-san-khau.da-dot-pha .tc-anh-tim-chinh {
+  opacity: 1;
+  animation: tc-bung-no-tim 0.62s cubic-bezier(0.18, 1.3, 0.32, 1) forwards,
+             tc-nhip-tim-lon 1.5s 0.62s ease-in-out infinite;
+}
+
+@keyframes tc-bung-no-tim {
+  0% { transform: scale(0.2) rotate(-12deg); filter: brightness(3.2) drop-shadow(0 0 5cqw #fff); }
+  55% { transform: scale(1.26) rotate(3deg); filter: brightness(1.5) drop-shadow(0 0 3.2cqw var(--tc-sang)); }
+  80% { transform: scale(0.95) rotate(-1deg); }
+  100% { transform: scale(1.08) rotate(0deg); }
+}
+
+@keyframes tc-nhip-tim-lon {
+  0%, 45%, 100% { transform: scale(1.06); }
+  15% { transform: scale(1.17); filter: drop-shadow(0 0.8cqw 1.4cqw rgba(0,0,0,0.8)) drop-shadow(0 0 2.6cqw var(--tc-sang)) brightness(1.16); }
+  28% { transform: scale(1.02); }
+}
+
+/* Cặp Huy Chương Đôi Gắn Kết nằm ngay trên hai thuỳ Trái Tim Đội sau khi 2 Avatar hợp nhất! */
+.tc-cap-avt-trong-tim {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4cqw;
+  z-index: 5;
+  opacity: 0;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-cap-avt-trong-tim {
+  display: flex;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-cap-avt-trong-tim {
+  animation: tc-hien-cap-avt-tim 0.58s 0.12s cubic-bezier(0.18, 1.35, 0.32, 1) forwards,
+             tc-nhip-cap-avt 1.5s 0.7s ease-in-out infinite;
+}
+
+@keyframes tc-hien-cap-avt-tim {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+  65% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); }
+  100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+}
+
+@keyframes tc-nhip-cap-avt {
+  0%, 45%, 100% { transform: translate(-50%, -50%) scale(1); }
+  15% { transform: translate(-50%, -50%) scale(1.09); }
+  28% { transform: translate(-50%, -50%) scale(0.98); }
+}
+
+.tc-avt-hat-tim {
+  position: relative;
+  width: 7.4cqw;
+  height: 7.4cqw;
+  border-radius: 50%;
+  padding: 0.28cqw;
+  background: linear-gradient(135deg, #fff8d6, #fbbf24 50%, #e11d48);
+  box-shadow: 0 0.35cqw 0.8cqw rgba(0, 0, 0, 0.85),
+              0 0 1.4cqw #ffd859;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-avt-hat-tim img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.18cqw solid #ffffff;
+}
+
+.tc-khoa-tim-giua {
+  width: 4.2cqw;
+  height: 4.2cqw;
+  margin: 0 -1.2cqw;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 0 0.8cqw #ffffff) drop-shadow(0 0 1.4cqw #ff3b79);
+}
+
+/* Vòng sóng xung kích (Shockwave Ring) khi nổ cấp / hợp nhất */
+.tc-song-xung-kich {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 24cqw;
+  height: 24cqw;
+  border-radius: 50%;
+  border: 0.55cqw solid #ffffff;
+  box-shadow: 0 0 2.4cqw var(--tc-sang), inset 0 0 2.4cqw var(--tc-sang);
+  transform: translate(-50%, -50%) scale(0.2);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tc-san-khau.da-dot-pha .tc-song-xung-kich {
+  animation: tc-song-lan 0.85s cubic-bezier(0.12, 0.8, 0.28, 1) forwards;
+}
+
+.tc-san-khau.da-dot-pha .tc-song-xung-kich.s2 {
+  border-color: var(--tc-a);
+  animation: tc-song-lan 1.05s 0.14s cubic-bezier(0.12, 0.8, 0.28, 1) forwards;
+}
+
+@keyframes tc-song-lan {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; border-width: 0.9cqw; }
+  100% { transform: translate(-50%, -50%) scale(3.1); opacity: 0; border-width: 0.05cqw; }
+}
+
+/* Huy hiệu số cấp nổi dưới Trái Tim */
+.tc-o-so-cap {
+  position: absolute;
+  bottom: 0.8cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 14.5cqw;
+  height: 4.8cqw;
+  padding: 0 2cqw;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(35, 6, 26, 0.95), rgba(12, 2, 12, 0.98));
+  border: 0.24cqw solid var(--tc-a);
+  box-shadow: 0 0.45cqw 1cqw rgba(0, 0, 0, 0.85),
+              0 0 1.3cqw var(--tc-sang),
+              inset 0 0.15cqw 0.35cqw rgba(255, 255, 255, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55cqw;
+  z-index: 6;
+  overflow: hidden;
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.2, 1.3, 0.3, 1);
+}
+
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-o-so-cap {
+  opacity: 1;
+  transform: translateX(-50%) scale(1.06);
+}
+
+.tc-o-so-cap small {
+  font-size: 1.7cqw;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  color: var(--tc-a);
+  text-shadow: 0 0.15cqw 0.3cqw #000;
+}
+
+.tc-cuon-so {
+  position: relative;
+  height: 3.6cqw;
+  min-width: 4.4cqw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-so-cu,
+.tc-so-moi {
+  font-size: 3.1cqw;
+  font-weight: 900;
+  line-height: 1;
+  background: linear-gradient(180deg, #ffffff 10%, var(--tc-a) 55%, var(--tc-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.2cqw 0.25cqw rgba(0, 0, 0, 0.9));
+}
+
+.tc-so-moi {
+  position: absolute;
+  opacity: 0;
+  transform: translateY(110%) scale(0.6);
+}
+
+.tc-san-khau.da-dot-pha .tc-so-cu {
+  animation: tc-so-cu-bay 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.tc-san-khau.da-dot-pha .tc-so-moi {
+  animation: tc-so-moi-vao 0.52s 0.14s cubic-bezier(0.18, 1.35, 0.32, 1) forwards;
+}
+
+@keyframes tc-so-cu-bay {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-120%) scale(0.5); filter: blur(2px); }
+}
+
+@keyframes tc-so-moi-vao {
+  0% { opacity: 0; transform: translateY(120%) scale(0.5); }
+  60% { opacity: 1; transform: translateY(-10%) scale(1.26); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Nhãn "LEVEL UP!" / "GIA NHẬP ĐỘI!" bật tung ở góc trên bên phải Trái Tim */
+.tc-nhan-levelup {
+  position: absolute;
+  right: 17cqw;
+  top: 1.8cqw;
+  padding: 0.45cqw 1.4cqw;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fff6b7 0%, #fbbf24 45%, #ef4444 100%);
+  border: 0.2cqw solid #ffffff;
+  color: #2b060d;
+  font-size: 1.45cqw;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 0 0.4cqw 0.9cqw rgba(0, 0, 0, 0.7), 0 0 1.2cqw var(--tc-sang);
+  transform: scale(0) rotate(12deg);
+  opacity: 0;
+  z-index: 7;
+}
+
+.tc-san-khau.da-dot-pha .tc-nhan-levelup {
+  animation: tc-bat-nhan 0.55s 0.22s cubic-bezier(0.18, 1.4, 0.32, 1) forwards;
+}
+
+@keyframes tc-bat-nhan {
+  0% { transform: scale(0) rotate(-18deg); opacity: 0; }
+  70% { transform: scale(1.18) rotate(8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(6deg); opacity: 1; }
+}
+
+/* ==========================================================================
+   TẦNG DƯỚI: ĐẠI BĂNG RÔN VINH DANH & KHUNG THÀNH VIÊN ĐỘI
+   ========================================================================== */
+.tc-bang-vinh-danh {
+  position: relative;
+  width: 90cqw;
+  min-height: 23.5cqw;
+  padding: 3.2cqw 4.2cqw 2.6cqw;
+  box-sizing: border-box;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2cqw;
+}
+
+/* Khung kim loại & đá quý SVG của Đại Băng Rôn */
+.tc-khung-svg {
+  position: absolute;
+  inset: -6% -4%;
+  width: 108%;
+  height: 112%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: -1;
+  filter: drop-shadow(0 0.9cqw 1.6cqw rgba(0, 0, 0, 0.85))
+          drop-shadow(0 0 1.5cqw var(--tc-tia));
+}
+
+.tc-duong-nang-luong {
+  stroke-dasharray: 95 620;
+  animation: tc-chay-vien 2.6s linear infinite;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-duong-nang-luong,
+.tc-san-khau[data-bac="5"] .tc-duong-nang-luong,
+.tc-san-khau[data-bac="6"] .tc-duong-nang-luong {
+  animation-duration: 1.5s;
+  stroke-width: 3.4;
+}
+
+@keyframes tc-chay-vien {
+  to { stroke-dashoffset: -715; }
+}
+
+/* Dải ruy-băng tiêu đề trên đỉnh băng rôn */
+.tc-ruy-bang-tren {
+  position: absolute;
+  top: -1.6cqw;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.55cqw 3.4cqw;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--tc-c), var(--tc-b) 50%, var(--tc-c));
+  border: 0.2cqw solid #fff5d6;
+  box-shadow: 0 0.35cqw 0.8cqw rgba(0, 0, 0, 0.75), 0 0 1cqw var(--tc-sang);
+  color: #ffffff;
+  font-size: 1.5cqw;
+  font-weight: 900;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  text-shadow: 0 0.15cqw 0.3cqw rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  z-index: 5;
+}
+
+/* Viên ngọc Ruby 3D hai đầu băng rôn */
+.tc-ngoc-goc {
+  position: absolute;
+  top: 50%;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  transform: translateY(-50%);
+  object-fit: contain;
+  filter: drop-shadow(0 0 0.8cqw var(--tc-sang));
+  z-index: 5;
+  animation: tc-ngoc-sang 1.8s ease-in-out infinite;
+}
+
+.tc-ngoc-goc.trai { left: -1.2cqw; }
+.tc-ngoc-goc.phai { right: -1.2cqw; animation-delay: 0.9s; }
+
+@keyframes tc-ngoc-sang {
+  0%, 100% { transform: translateY(-50%) scale(1); filter: drop-shadow(0 0 0.7cqw var(--tc-sang)); }
+  50% { transform: translateY(-50%) scale(1.14); filter: drop-shadow(0 0 1.4cqw #fff) brightness(1.25); }
+}
+
+/* ---------- BỐ CỤC 1: THĂNG CẤP THƯỜNG (Lv.1 -> 50+) ---------- */
+.tc-than-bang {
+  display: flex;
+  align-items: center;
+  gap: 2.4cqw;
+  position: relative;
+  z-index: 2;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-than-bang {
+  display: none;
+}
+
+/* ---------- BỐ CỤC 2: GIA NHẬP ĐỘI LẦN ĐẦU (Lv.0 -> Lv.1) ---------- */
+.tc-than-gia-nhap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 0.85cqw;
+  position: relative;
+  z-index: 2;
+  padding: 0.4cqw 1cqw 0.2cqw;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-than-gia-nhap {
+  display: flex;
+}
+
+/* Dòng 1: [Avt Người Gửi] Tên Người Gửi + Huy hiệu TIM ĐỘI LV.1 */
+.tc-gn-dong-nguoi {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2cqw;
+  flex-wrap: wrap;
+}
+
+.tc-gn-avt-nho {
+  width: 4.4cqw;
+  height: 4.4cqw;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.22cqw solid #ffe59e;
+  box-shadow: 0 0 0.9cqw #ff3b79;
+}
+
+.tc-gn-ten-nguoi {
+  font-size: 3.2cqw;
+  font-weight: 900;
+  background: linear-gradient(180deg, #ffffff 15%, #fff2c2 65%, #ffd166 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.22cqw 0.35cqw rgba(0, 0, 0, 0.95));
+  max-width: 52cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-gn-huy-hieu-lv1 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45cqw;
+  padding: 0.28cqw 1.15cqw;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff3b79, #e11d48 60%, #9f1239);
+  border: 0.18cqw solid #fff0b8;
+  box-shadow: 0 0.25cqw 0.6cqw rgba(0, 0, 0, 0.65), 0 0 1cqw #ff3b79;
+  color: #ffffff;
+  font-size: 1.5cqw;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+}
+
+.tc-gn-huy-hieu-lv1 img {
+  width: 2cqw;
+  height: 2cqw;
+  object-fit: contain;
+}
+
+/* Dòng 2: Kiểu chữ Vinh Danh "ĐÃ TRỞ THÀNH THÀNH VIÊN ĐỘI CỦA" */
+.tc-gn-khau-hieu {
+  font-size: 1.95cqw;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #ffdbe9;
+  text-shadow: 0 0.18cqw 0.35cqw rgba(0, 0, 0, 0.95),
+               0 0 1cqw rgba(255, 71, 126, 0.85);
+}
+
+/* Dòng 3: Khung Huy Chương Vinh Danh Tên Chủ Phòng (Streamer) cực hoành tráng */
+.tc-gn-khung-chu-phong {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3cqw;
+  padding: 0.65cqw 3.2cqw 0.65cqw 1.4cqw;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 235, 140, 0.32), transparent 70%),
+    linear-gradient(90deg, rgba(65, 10, 32, 0.95), rgba(110, 14, 48, 0.95) 50%, rgba(65, 10, 32, 0.95));
+  border: 0.24cqw solid #ffd859;
+  box-shadow: 0 0.45cqw 1.1cqw rgba(0, 0, 0, 0.85),
+              0 0 1.8cqw rgba(255, 216, 89, 0.65),
+              inset 0 0.15cqw 0.4cqw rgba(255, 255, 255, 0.4);
+  transform: scale(0.92);
+  transition: transform 0.45s cubic-bezier(0.18, 1.35, 0.32, 1), box-shadow 0.45s ease;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-gn-khung-chu-phong {
+  transform: scale(1.04);
+  box-shadow: 0 0.5cqw 1.3cqw rgba(0, 0, 0, 0.9),
+              0 0 2.5cqw rgba(255, 216, 89, 0.92),
+              inset 0 0.18cqw 0.5cqw rgba(255, 255, 255, 0.65);
+}
+
+.tc-gn-avt-chu-nho {
+  width: 5cqw;
+  height: 5cqw;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.24cqw solid #ffd859;
+  box-shadow: 0 0 1cqw #ffd859;
+}
+
+.tc-gn-ten-chu-phong {
+  font-size: 3.45cqw;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #fff5b8 38%, #fbbf24 72%, #d97706 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0.24cqw 0.35cqw rgba(0, 0, 0, 0.95))
+          drop-shadow(0 0 0.9cqw rgba(251, 191, 36, 0.55));
+  max-width: 54cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tc-gn-icon-vm {
+  width: 4.2cqw;
+  height: 2.2cqw;
+  object-fit: contain;
+  filter: drop-shadow(0 0 0.6cqw #ffd859);
+}
+
+/* ---------- Chi tiết Bố cục Thăng Cấp Thường ---------- */
+.tc-cum-avatar {
+  position: relative;
+  width: 13.2cqw;
+  height: 13.2cqw;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-avt-anh {
+  width: 9.8cqw;
+  height: 9.8cqw;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.25cqw solid var(--tc-a);
+  box-shadow: 0 0 1cqw rgba(0, 0, 0, 0.8);
+  z-index: 1;
+}
+
+.tc-avt-vong {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 2;
+  filter: drop-shadow(0 0.25cqw 0.45cqw rgba(0, 0, 0, 0.7));
+}
+
+.tc-avt-de {
+  position: absolute;
+  bottom: -0.9cqw;
+  left: 50%;
+  width: 10.6cqw;
+  transform: translateX(-50%);
+  object-fit: contain;
+  z-index: 3;
+}
+
+.tc-cot-thong-tin {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65cqw;
+}
+
+.tc-hang-ten {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  flex-wrap: nowrap;
+}
+
+.tc-ten-thanh-vien {
+  font-size: 3.35cqw;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 0.22cqw 0.45cqw rgba(0, 0, 0, 0.92),
+               0 0 1.1cqw var(--tc-tia);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 44cqw;
+}
+
+.tc-nhan-doi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45cqw;
+  padding: 0.28cqw 1.1cqw;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0.14cqw solid var(--tc-a);
+  color: var(--tc-a);
+  font-size: 1.45cqw;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tc-nhan-doi img {
+  width: 1.85cqw;
+  height: 1.85cqw;
+  object-fit: contain;
+}
+
+.tc-hang-chuyen-cap {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  flex-wrap: wrap;
+}
+
+.tc-chip-cap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5cqw;
+  padding: 0.32cqw 1.25cqw;
+  border-radius: 0.9cqw;
+  font-weight: 900;
+  font-size: 1.85cqw;
+  letter-spacing: 0.03em;
+}
+
+.tc-chip-cap.cu {
+  background: rgba(255, 255, 255, 0.1);
+  border: 0.14cqw solid rgba(255, 255, 255, 0.28);
+  color: rgba(255, 245, 235, 0.78);
+}
+
+.tc-mui-ten-cap {
+  font-size: 2.1cqw;
+  font-weight: 900;
+  color: var(--tc-a);
+  text-shadow: 0 0 0.8cqw var(--tc-sang);
+  animation: tc-mui-ten-nhay 0.9s ease-in-out infinite;
+}
+
+@keyframes tc-mui-ten-nhay {
+  0%, 100% { transform: translateX(0); opacity: 0.8; }
+  50% { transform: translateX(0.45cqw); opacity: 1; }
+}
+
+.tc-chip-cap.moi {
+  background: linear-gradient(135deg, var(--tc-b), var(--tc-c));
+  border: 0.18cqw solid #ffffff;
+  color: #ffffff;
+  box-shadow: 0 0.25cqw 0.7cqw rgba(0, 0, 0, 0.6), 0 0 1.1cqw var(--tc-sang);
+  transform: scale(0.9);
+  transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.3, 1);
+}
+
+.tc-san-khau.da-dot-pha .tc-chip-cap.moi {
+  transform: scale(1.06);
+}
+
+.tc-chip-cap img {
+  width: 2.2cqw;
+  height: 2.2cqw;
+  object-fit: contain;
+}
+
+.tc-danh-hieu-bac {
+  font-size: 1.75cqw;
+  font-weight: 800;
+  color: var(--tc-a);
+  text-shadow: 0 0.15cqw 0.3cqw #000;
+  letter-spacing: 0.03em;
+}
+
+/* ---------- Thanh Năng Lượng Điểm Tim Đội (Heart Me Progress Bar) ---------- */
+.tc-thanh-tien-do-vung {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45cqw;
+  margin-top: 0.2cqw;
+}
+
+.tc-tien-do-nhan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.42cqw;
+  font-weight: 800;
+  color: #fff6e5;
+  text-shadow: 0 0.12cqw 0.25cqw #000;
+}
+
+.tc-tien-do-nhan b {
+  color: var(--tc-a);
+}
+
+.tc-thanh-ray {
+  position: relative;
+  height: 2.1cqw;
+  border-radius: 999px;
+  background: rgba(8, 2, 14, 0.82);
+  border: 0.18cqw solid rgba(255, 240, 200, 0.42);
+  box-shadow: inset 0 0.2cqw 0.5cqw rgba(0, 0, 0, 0.85);
+  overflow: visible;
+}
+
+.tc-thanh-day {
+  position: relative;
+  height: 100%;
+  width: var(--tc-pt, 18%);
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--tc-c) 0%, var(--tc-b) 55%, #ffffff 100%);
+  box-shadow: 0 0 1.1cqw var(--tc-sang);
+  transition: width 0.88s cubic-bezier(0.22, 0.85, 0.32, 1);
+  overflow: hidden;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-thanh-day {
+  transition-duration: 1.48s;
+}
+
+.tc-thanh-day::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.78) 50%, transparent 75%);
+  transform: translateX(-120%);
+  animation: tc-quet-thanh 1.4s linear infinite;
+}
+
+@keyframes tc-quet-thanh {
+  to { transform: translateX(120%); }
+}
+
+/* Linh vật Heart Me chạy ở đầu thanh năng lượng */
+.tc-con-tro-tim {
+  position: absolute;
+  top: 50%;
+  left: var(--tc-pt, 18%);
+  width: 3.8cqw;
+  height: 3.8cqw;
+  transform: translate(-50%, -52%);
+  object-fit: contain;
+  filter: drop-shadow(0 0.2cqw 0.4cqw rgba(0, 0, 0, 0.8))
+          drop-shadow(0 0 0.8cqw #ffffff);
+  transition: left 0.88s cubic-bezier(0.22, 0.85, 0.32, 1);
+  z-index: 4;
+  animation: tc-nhay-heart-me 0.6s ease-in-out infinite alternate;
+}
+
+.tc-san-khau[data-che-do="gia-nhap"] .tc-con-tro-tim {
+  transition-duration: 1.48s;
+}
+
+@keyframes tc-nhay-heart-me {
+  from { transform: translate(-50%, -48%) scale(0.96) rotate(-6deg); }
+  to { transform: translate(-50%, -58%) scale(1.12) rotate(8deg); }
+}
+
+/* Vệt ánh kim quét ngang toàn bộ Đại Băng Rôn */
+.tc-vet-quet-bang {
+  position: absolute;
+  inset: 8% 4%;
+  overflow: hidden;
+  border-radius: 2cqw;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.tc-vet-quet-bang::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0;
+  background: linear-gradient(112deg, transparent 36%, rgba(255, 255, 255, 0.45) 50%, transparent 64%);
+  transform: translateX(-130%);
+}
+
+.tc-san-khau.da-dot-pha .tc-vet-quet-bang::after {
+  animation: tc-quet-bang 2.4s 0.15s ease-in-out infinite;
+}
+
+@keyframes tc-quet-bang {
+  0% { transform: translateX(-130%); }
+  48%, 100% { transform: translateX(130%); }
+}
+
+/* Gia nhập (24-10-2026, chủ): "xong (hợp nhất) mới hiện chữ và khung" — băng rôn
+   vinh danh ẩn suốt màn hai avatar bay lại, bật lên ngay sau cú nổ hợp nhất. */
+.tc-san-khau[data-che-do="gia-nhap"] .tc-bang-vinh-danh {
+  transition: opacity 0.45s ease 0.12s, transform 0.65s cubic-bezier(0.2, 1.35, 0.4, 1) 0.12s, filter 0.65s ease 0.12s;
+}
+.tc-san-khau[data-che-do="gia-nhap"].pha-nap .tc-bang-vinh-danh {
+  opacity: 0;
+  transform: translateY(5cqw) scale(0.82);
+  filter: blur(0.6cqw);
+  transition: none;
+}
+
+/* Gia nhập (24-10-2026, chủ): hợp nhất xong là ĐÚNG trái tim Tân Binh Tim Ấm —
+   không còn hai avatar trong hai thuỳ, không cánh nguyệt quế / vương miện (như
+   bậc 1 thường). Avatar người gửi + chủ phòng chỉ còn ở khung chữ bên dưới. */
+.tc-san-khau[data-che-do="gia-nhap"] .tc-cap-avt-trong-tim,
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-cap-avt-trong-tim,
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-canh-3d,
+.tc-san-khau[data-che-do="gia-nhap"].da-dot-pha .tc-vuong-mien-dinh {
+  display: none !important;
+}
+
+/* Ảnh nhỏ chủ phòng LIVE dưới ảnh người lên cấp (24-10-2026). Thiếu khối này
+   ảnh hiện cỡ thật, đè cả băng rôn. */
+.tc-avt-chu {
+  position: absolute;
+  left: 50%;
+  bottom: -5.4cqw;
+  width: 5cqw;
+  height: 5cqw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  object-fit: cover;
+  border: 0.3cqw solid #fff;
+  box-shadow: 0 0 0 0.25cqw var(--tc-b), 0 0.3cqw 0.8cqw rgba(0, 0, 0, 0.7);
+  z-index: 4;
+}
+.tc-avt-chu[hidden] {
+  display: none;
+}

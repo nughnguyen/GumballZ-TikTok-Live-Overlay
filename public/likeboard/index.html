@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Lớp phủ màn hình</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="/likeboard/likeboard.css?v=20261017-top-layout" />
+  <link rel="stylesheet" href="/likeboard/lop-phu.css?v=20261202-noel" />
+  <!-- Bốn hủ 3D (PNG + chữ nổi SVG, jar-3d/): nạp SAU lop-phu.css. -->
+  <link rel="stylesheet" href="/likeboard/jar-3d/jar-3d.css" />
+  <!-- Khung hoàng gia Top 1/2/3 cho hàng top trong hủ (top-frames/). -->
+  <link rel="stylesheet" href="/likeboard/top-frames/gumballz-live-adapter.css" />
+  <!-- Vòng quay may mắn (khối "vongquay"). -->
+  <link rel="stylesheet" href="/vong-quay/vong-quay.css" />
+  <!-- Khung vinh danh (khối "vinhdanh", 28-10-2026). -->
+  <link rel="stylesheet" href="/vinh-danh/vinh-danh.css?v=20261028-lp2" />
+  <!-- Live Fest (khối "livefest", 21-11-2026). -->
+  <link rel="stylesheet" href="/likeboard/live-fest.css?v=20261121" />
+</head>
+<body>
+  <!-- Hủ quà: canvas phủ kín khung hình, nằm DƯỚI mọi khối (vẽ thành hủ và các
+       viên quà). Xem hu-qua.js. -->
+  <canvas id="hu-canvas" class="hu-canvas" hidden></canvas>
+  <!-- LỚP PHỦ MÀN HÌNH: một trang phủ kín khung hình OBS, mỗi khối một chỗ.
+       Vị trí và cỡ của từng .khoi do lop-phu.js đặt theo cấu hình người dùng
+       kéo thả trong app. Mở trang với ?chinh=1 là chế độ kéo thả (khung xem
+       trước trong trang cài đặt). -->
+  <div class="khoi" id="khoi-likeboard" data-khoi="likeboard" data-ten="Bảng xếp hạng thả tim">
+  <!-- Hidden until the LIVE session is actually connected; see likeboard.js -->
+  <div class="board" id="board" hidden>
+    <!-- Khung hoa văn: chỉ tone Hoàng Kim bật lên, các tone khác ẩn hoàn toàn.
+         Bốn góc dùng chung một hình, ba góc còn lại lật bằng CSS. -->
+    <div class="ornaments" aria-hidden="true">
+      <svg class="orn orn-corner orn-tl" viewBox="0 0 44 44">
+        <path d="M4 42V14C4 8 8 4 14 4h28" />
+        <path d="M11 42V19c0-4.5 3.5-8 8-8h23" />
+        <path d="M7 28c6.5 0 11-4.5 11-11" />
+        <circle cx="18" cy="17" r="2.2" />
+      </svg>
+      <svg class="orn orn-corner orn-tr" viewBox="0 0 44 44">
+        <path d="M4 42V14C4 8 8 4 14 4h28" />
+        <path d="M11 42V19c0-4.5 3.5-8 8-8h23" />
+        <path d="M7 28c6.5 0 11-4.5 11-11" />
+        <circle cx="18" cy="17" r="2.2" />
+      </svg>
+      <svg class="orn orn-corner orn-bl" viewBox="0 0 44 44">
+        <path d="M4 42V14C4 8 8 4 14 4h28" />
+        <path d="M11 42V19c0-4.5 3.5-8 8-8h23" />
+        <path d="M7 28c6.5 0 11-4.5 11-11" />
+        <circle cx="18" cy="17" r="2.2" />
+      </svg>
+      <svg class="orn orn-corner orn-br" viewBox="0 0 44 44">
+        <path d="M4 42V14C4 8 8 4 14 4h28" />
+        <path d="M11 42V19c0-4.5 3.5-8 8-8h23" />
+        <path d="M7 28c6.5 0 11-4.5 11-11" />
+        <circle cx="18" cy="17" r="2.2" />
+      </svg>
+      <svg class="orn orn-mid orn-top" viewBox="0 0 72 14">
+        <path d="M2 7h22c3 0 4-2 6-2" />
+        <path d="M70 7H48c-3 0-4-2-6-2" />
+        <path class="orn-gem" d="M36 1l5.5 6-5.5 6-5.5-6z" />
+      </svg>
+      <svg class="orn orn-mid orn-bottom" viewBox="0 0 72 14">
+        <path d="M2 7h22c3 0 4 2 6 2" />
+        <path d="M70 7H48c-3 0-4 2-6 2" />
+        <path class="orn-gem" d="M36 1l5.5 6-5.5 6-5.5-6z" />
+      </svg>
+    </div>
+
+    <div class="title">
+      <span class="title-heart">💗</span>
+      <span class="title-text">BXH Tap Tap</span>
+      <span class="title-heart">💗</span>
+    </div>
+
+    <div class="podium" id="podium"></div>
+
+    <div class="list-frame">
+      <div class="list-window">
+        <div class="list" id="list"></div>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="total" id="total">0</div>
+    </div>
+
+    <div class="goal-row">
+      <span class="heart heart-left">💗</span>
+      <span class="goal-text" id="goal-text">Mục tiêu: 100 tim</span>
+      <span class="heart heart-right">💗</span>
+    </div>
+
+    <!-- Milestone card, overlaid on the middle of the board when a viewer
+         crosses a tap-tap threshold. Inside .board so it centres on it. -->
+    <div class="milestone" id="milestone">
+      <div class="milestone-frame">
+        <img class="milestone-avatar" id="milestone-avatar" alt="" referrerpolicy="no-referrer" />
+        <img class="milestone-crown" src="/likeboard/vua-tap-tap-frame.png" alt="Vua Tap Tap" />
+      </div>
+      <div class="milestone-name-row">
+        <span class="milestone-name" id="milestone-name"></span>
+        <span class="milestone-mult" id="milestone-mult">x1</span>
+      </div>
+      <div class="milestone-desc" id="milestone-desc"></div>
+    </div>
+  </div>
+  </div>
+
+  <!-- Hủ quà: tên trên miệng hủ, thanh báo "ai vừa tặng gì ×N", và hộp trong
+       suốt #hu-than để kéo thả / đổi cỡ. Thành hủ và viên quà vẽ trên canvas. -->
+  <!-- Trò chơi Hủ quà (27-10-2026): hai khối kéo thả riêng — trạm gắp của phe
+       trộm và độ cao đường bay của máy bay trả quà. Trên OBS chỉ hiện khi đang
+       diễn; trong khung kéo thả luôn hiện mờ để đặt chỗ. Xem hu-tro-choi.js. -->
+  <div class="khoi khoi-tc" id="khoi-tramgap" data-khoi="tramgap" hidden>
+    <img class="tg-tram-mau" id="tg-tram-mau" src="/likeboard/tro-choi/gap/tram-1.webp?v=20261027-gap" alt="" draggable="false" />
+  </div>
+  <div class="khoi khoi-tc" id="khoi-maybay" data-khoi="maybay" hidden>
+    <img class="tg-bay-mau" id="tg-bay-mau" src="/likeboard/tro-choi/gap/bay-1.webp?v=20261027-gap" alt="" draggable="false" />
+  </div>
+  <div class="tc-san" id="tc-san" aria-hidden="true"></div>
+  <!-- Vòng quay may mắn (04-10-2026): một khối như mọi khối khác — vong-quay.js
+       diễn lượt quay trong .vq-san, lop-phu.js đặt chỗ / đổi cỡ / bật tắt. -->
+  <div class="khoi" id="khoi-vongquay" data-khoi="vongquay" hidden>
+    <div class="vq-san trong-khoi" id="vq-san" hidden>
+      <div class="vq-tieu-de" id="vq-tieu-de" hidden></div>
+      <canvas class="vq-banh" id="vq-banh"></canvas>
+      <div class="vq-kq" id="vq-kq" hidden>
+        <div class="vq-kq-ai" id="vq-kq-ai"></div>
+        <div class="vq-kq-chu" id="vq-kq-chu"></div>
+      </div>
+      <canvas class="vq-kq-khung" id="vq-kq-khung" hidden></canvas>
+      <div class="vq-khoa" id="vq-khoa" hidden>🔒 Vòng quay chưa mở<small>Bấm “Dùng thử 30 ngày” ở phần cài đặt bên trái</small></div>
+      <div class="vq-cho" id="vq-cho" hidden></div>
+    </div>
+  </div>
+  <canvas class="vq-phao" id="vq-phao"></canvas>
+
+  <!-- Khung vinh danh (28-10-2026): khối của Lớp phủ — vinh-danh.js vẽ các thẻ
+       vào #vd-san, lop-phu.js đặt chỗ / đổi cỡ / bật tắt như mọi khối. -->
+  <div class="khoi" id="khoi-vinhdanh" data-khoi="vinhdanh" hidden><div class="vd-san trong-khoi" id="vd-san"></div></div>
+
+  <!-- Live Fest (21-11-2026): cột icon quà + phiếu của sự kiện, live-fest.js vẽ. -->
+  <div class="khoi" id="khoi-livefest" data-khoi="livefest" hidden><div class="lf-cot" id="lf-cot" hidden></div></div>
+
+  <div class="khoi" id="khoi-hu" data-khoi="hu" hidden>
+    <div class="hu-khung">
+      <div class="hu-thong-bao" id="hu-thong-bao">
+        <span class="hu-tb-ava-khung" id="hu-tb-ava-khung"><img class="hu-tb-ava" id="hu-tb-ava" alt="" referrerpolicy="no-referrer" /><i class="hu-tb-hang" id="hu-tb-hang"></i></span>
+        <div class="hu-tb-chu">
+          <b class="hu-tb-ten" id="hu-tb-ten"></b>
+          <span class="hu-tb-dong">đã tặng <img class="hu-tb-anh" id="hu-tb-anh" alt="" referrerpolicy="no-referrer" hidden /><span id="hu-tb-qua"></span></span>
+        </div>
+        <span class="hu-tb-so" id="hu-tb-so"></span>
+        <i class="hu-tb-vach"></i>
+      </div>
+      <div class="hu-than" id="hu-than">
+        <div class="hu-ten" id="hu-ten"></div>
+        <!-- Top 3 người tặng nhiều nhất phiên: khung vàng / bạc / đồng. -->
+        <div class="hu-top" id="hu-top" hidden>
+          <div class="hu-top-o hang-2" data-hang="2" hidden>
+            <div class="hu-top-khung"><img alt="" referrerpolicy="no-referrer" /><b>2</b></div>
+            <span class="hu-top-ten"></span>
+            <span class="hu-top-so"></span>
+          </div>
+          <div class="hu-top-o hang-1" data-hang="1" hidden>
+            <span class="hu-top-vuong">👑</span><div class="hu-top-khung"><img alt="" referrerpolicy="no-referrer" /><b>1</b></div>
+            <span class="hu-top-ten"></span>
+            <span class="hu-top-so"></span>
+          </div>
+          <div class="hu-top-o hang-3" data-hang="3" hidden>
+            <div class="hu-top-khung"><img alt="" referrerpolicy="no-referrer" /><b>3</b></div>
+            <span class="hu-top-ten"></span>
+            <span class="hu-top-so"></span>
+          </div>
+        </div>
+        <!-- Đáy hủ: một dòng chạy lần lượt top 1 → top 10 người tặng (tên + số xu). -->
+        <div class="hu-chay" id="hu-chay" hidden><div class="hu-chay-dong" id="hu-chay-dong"></div></div>
+        <!-- Trò chơi Đạo Chích & Thiên Thần Hộ Mệnh: khiên bảo vệ + sân khấu nhân vật hoạt hình -->
+        <div class="hu-khien-nhan hu-mat-xu" id="hu-khien-nhan" hidden><span class="hu-khien-icon">🦝</span><span>Đã bị trộm mất</span><b id="hu-khien-so">0</b><span>xu</span></div>
+        <div class="hu-san-choi" id="hu-san-choi" aria-hidden="true"></div>
+        <div class="hu-khoa" id="hu-khoa" hidden>🔒 Hủ quà chưa mở<small>Bấm “Dùng thử 30 ngày” ở phần cài đặt bên trái</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Các danh sách quà tặng: mỗi danh sách một .khoi, lop-phu.js dựng theo
+       cấu hình (người dùng tạo thêm / xoá bớt trong app), qua-tang.js vẽ ô. -->
+
+  <!-- Thứ tự có nghĩa: likeboard.js dựng socket dùng chung, qua-tang.js mở ra
+       window.BangQua, lop-phu.js nghe cấu hình rồi đặt chỗ cho mọi khối. -->
+  <!-- Mẫu BXH Rồng Vàng (trả phí): bảng vẽ bằng canvas, xem likeboard.js. -->
+  <script src="/likeboard/dragon-leaderboard/leaderboard.js"></script>
+  <script src="/likeboard/likeboard.js?v=20261014-xin"></script>
+  <script src="/likeboard/qua-tang.js?v=20261121-cuonchu"></script>
+  <script src="/likeboard/jar-3d/text-3d.js?v=20261202-noel"></script>
+  <script src="/likeboard/jar-3d/jar-3d.js?v=20261202-noel"></script>
+  <script src="/likeboard/top-frames/top-frames.js"></script>
+  <script src="/likeboard/top-frames/gumballz-live-adapter.js"></script>
+  <!-- Cây thông Noel (02-12-2026): số đo + phần vẽ cây, nạp TRƯỚC hu-qua.js. -->
+  <script src="/likeboard/cay-thong/so-do.js?v=20261202"></script>
+  <script src="/likeboard/cay-thong/cay-thong.js?v=20261203-svg"></script>
+  <script src="/likeboard/gift-size.js"></script>
+  <script src="/likeboard/jar-top-layout.js?v=20261019-tam"></script>
+  <script src="/likeboard/hu-tro-choi.js?v=20261027-gap3"></script>
+  <script src="/likeboard/hu-qua.js?v=20261203-day"></script>
+  <script src="/vong-quay/banh-xe.js"></script>
+  <script src="/vong-quay/vong-quay.js"></script>
+  <script src="/vao-phong/svga.min.js"></script>
+  <script src="/vinh-danh/ghep-khung.js?v=v3"></script>
+  <script src="/vinh-danh/vinh-danh.js?v=20261028-v4"></script>
+  <script src="/likeboard/live-fest.js?v=20261121"></script>
+  <script src="/likeboard/lop-phu.js?v=20261121-lf"></script>
+</body>
+</html>

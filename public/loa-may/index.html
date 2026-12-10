@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Loa máy — GumballZ Live</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+    <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/shared/phat-tieng.js"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--surface-app);
+      color: var(--ink-muted);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <!-- Trang này chạy trong một cửa sổ ẨN của app: nó chính là cái loa.
+       Không ai nhìn thấy nó, nhưng nếu có ai mở bằng trình duyệt thì ít nhất
+       phải hiểu mình đang xem cái gì. -->
+  <p>
+    Cửa sổ phát tiếng của GumballZ Live.<br />
+    Ô Music / Sound Effect kêu ở đây, ra thẳng loa của máy này.
+  </p>
+
+  <script>
+    const socket = io();
+
+    // Vào phòng "loa-may" mỗi lần nối lại, đúng cách trang overlay vào phòng
+    // của nó. Nối lại được (app ngủ dậy, server khởi động lại) thì phải tự vào
+    // lại, nếu không cái loa im lặng mà không ai biết.
+    socket.on("connect", () => socket.emit("join-loa-may"));
+
+    taoBoPhatTieng(socket);
+  </script>
+</body>
+</html>

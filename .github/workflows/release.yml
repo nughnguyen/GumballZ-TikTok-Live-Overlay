@@ -1,0 +1,45 @@
+# Phát hành bản Windows mới cho GumballZ Live.
+#
+# Cách dùng: đổi "version" trong package.json, commit, rồi tạo tag trùng số đó
+# và push tag lên GitHub:
+#   git tag v1.9.33
+#   git push origin v1.9.33
+#
+# Workflow này chạy trên máy Windows của GitHub, cài dependencies, đóng gói
+# bằng electron-builder rồi đăng bản cài (.exe) lên đúng release của tag đó,
+# KÈM file latest.yml. electron-updater trong app đọc latest.yml đó để biết
+# có bản mới (xem electron/updater.js — feed provider "github", repo
+# nughnguyen/GumballZ-TikTok-Live-Overlay).
+#
+# Chưa có package-lock.json trong repo nên bước cài dùng "npm install" (không
+# dùng "npm ci"). Sau lần build thành công đầu tiên, commit file
+# package-lock.json sinh ra rồi đổi bước cài sang "npm ci" cho chắc chắn.
+name: Release Windows
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Lấy code
+        uses: actions/checkout@v4
+
+      - name: Cài Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Cài dependencies
+        run: npm install
+
+      - name: Build + đăng release (kèm latest.yml)
+        run: npx electron-builder --publish always
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

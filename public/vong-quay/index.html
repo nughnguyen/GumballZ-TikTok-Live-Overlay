@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Vòng quay may mắn</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="/vong-quay/vong-quay.css" />
+  <style>
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+    }
+  </style>
+</head>
+<body>
+  <!-- Vòng quay may mắn trên OBS (04-10-2026). Một Browser Source riêng, nên
+       dán vào khung nào cũng được: vòng quay tự căn giữa và vừa khung. Mở với
+       ?chinh=1 là khung xem trước trong app (luôn hiện, kể cả khi chưa có lượt
+       quay hay chưa có quyền dùng). -->
+  <div class="vq-san" id="vq-san" hidden>
+    <div class="vq-tieu-de" id="vq-tieu-de" hidden></div>
+    <canvas class="vq-banh" id="vq-banh"></canvas>
+    <div class="vq-kq" id="vq-kq" hidden>
+      <div class="vq-kq-ai" id="vq-kq-ai"></div>
+      <div class="vq-kq-chu" id="vq-kq-chu"></div>
+    </div>
+    <!-- Kết quả của kiểu Thiên thần / Ác quỷ: khung tách từ SVGA của chủ, chữ
+         vẽ vào vùng tối bên trong — xem hienKetQua / veKq trong vong-quay.js. -->
+    <canvas class="vq-kq-khung" id="vq-kq-khung" hidden></canvas>
+    <div class="vq-khoa" id="vq-khoa" hidden>🔒 Vòng quay chưa mở<small>Bấm “Dùng thử 30 ngày” ở phần cài đặt bên phải</small></div>
+    <div class="vq-cho" id="vq-cho" hidden></div>
+  </div>
+  <canvas class="vq-phao" id="vq-phao"></canvas>
+  <script src="/vong-quay/banh-xe.js"></script>
+  <script src="/vong-quay/vong-quay.js"></script>
+</body>
+</html>

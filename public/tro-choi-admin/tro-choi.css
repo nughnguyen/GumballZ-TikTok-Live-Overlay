@@ -1,0 +1,181 @@
+/* Trang "Trò chơi đếm giờ" (/tro-choi-admin, GumballZ Live 18-11-2026). Bố cục chép từ bản viết cho GumballZ Studio:
+   biến màu + kiểu nút / ô nhập của Studio đặt lại ở đây, theo bảng màu đỏ–đen của theme.css. Trang không nạp
+   Tailwind → tự đặt body.flex (sidebar.js thêm lớp "flex" để thanh bên + cột nội dung nằm ngang). */
+html, body.flex { height: 100%; }
+body.flex { display: flex; margin: 0; }
+#tro-choi, #tg-hop, #tg-thong-bao {
+  --nen: #0f0f12; --khung: var(--surface-card, #1a1a1f); --khung2: #212127; --vien: var(--line, #2b2b32); --chu: var(--ink, #e3e3e8); --mo: var(--ink-muted, #8b8b96);
+  --do: var(--brand-red, #e5394b); --do-dam: #c42a3b; --xanh: #2ecc71; --vang: #f5c542; --lam: #22d3ee;
+}
+#tro-choi { position: relative; height: 100%; min-height: 0; font-size: 14px; color: var(--chu); }
+#tro-choi [hidden], #tg-hop[hidden], #tg-hop [hidden] { display: none !important; }
+#tro-choi button, #tg-hop button { padding: 7px 12px; border-radius: 8px; border: 0; background: var(--do); color: #fff; font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+#tro-choi button:hover, #tg-hop button:hover { background: var(--do-dam); }
+#tro-choi button.phu, #tg-hop button.phu { background: #2a2a31; color: var(--chu); }
+#tro-choi button.phu:hover, #tg-hop button.phu:hover { background: #393942; }
+#tro-choi button.nho, #tg-hop button.nho { padding: 4px 10px; font-size: 12px; }
+#tro-choi button.rong { width: 100%; }
+#tro-choi button:disabled { opacity: .45; cursor: default; }
+#tro-choi button.icon, #tg-hop button.icon { background: transparent; color: var(--chu); font-size: 15px; padding: 4px 8px; }
+#tro-choi button.icon:hover, #tg-hop button.icon:hover { background: #2a2a31; }
+#tro-choi input:not([type=range]):not([type=checkbox]), #tro-choi select, #tg-hop input:not([type=checkbox]) {
+  background: #121216; color: var(--chu); border: 1px solid var(--vien); border-radius: 8px; padding: 7px 10px; font: inherit; min-width: 0; }
+#tro-choi input:focus, #tro-choi select:focus, #tg-hop input:focus { outline: 1px solid var(--do); border-color: var(--do); }
+#tro-choi label { display: block; margin: 6px 0; color: var(--mo); font-size: 12px; }
+#tro-choi label.ngang { display: inline-flex; align-items: center; gap: 6px; margin: 0; }
+#tro-choi .mo, #tg-hop .mo { color: var(--mo); }
+#tro-choi .nho, #tg-hop .nho { font-size: 12px; }
+.tg-chu-studio { margin: 6px 0 0; }
+.tg-khung { position: absolute; inset: 0; display: flex; flex-direction: column; min-height: 0; }
+.tg-thanh { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; padding: 18px 22px 12px; flex-wrap: wrap; }
+.tg-thanh-chu .trang-mo { margin: 0; }
+.tg-thanh-chu .trang-ten { margin: 2px 0 0; }
+
+/* hộp thoại + thông báo (chung.js) */
+#tg-hop { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px; background: #000b; }
+.tg-hop-the { position: relative; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px 22px; border-radius: 18px; background: var(--khung); border: 1px solid var(--vien); color: var(--chu); box-shadow: 0 24px 60px #000c; }
+.tg-hop-the.rong { width: min(860px, 100%); }
+.tg-hop-dong { position: absolute; top: 10px; right: 10px; }
+#tg-hop label { display: block; margin: 8px 0 0; color: var(--mo); font-size: 12px; }
+#tg-hop label input { width: 100%; margin-top: 4px; }
+#tg-thong-bao { position: fixed; right: 18px; bottom: 18px; z-index: 90; display: flex; flex-direction: column; gap: 8px; max-width: 380px; }
+#tg-thong-bao > div { padding: 10px 14px; border-radius: 10px; font-size: 13px; background: #1f1f25; color: var(--chu); border: 1px solid var(--vien); box-shadow: 0 10px 30px #0009; }
+#tg-thong-bao > .ok { border-color: #2c7a4b; background: #12301f; }
+#tg-thong-bao > .loi { border-color: #8a2a33; background: #3a1418; }
+.tg-thanh .gian, .tg-hang .gian { flex: 1; }
+.tg-den { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; background: #1d1d22; border: 1px solid var(--vien); font-size: 12px; font-weight: 600; }
+.tg-den::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #6b6b75; }
+.tg-den.bat::before { background: var(--xanh); box-shadow: 0 0 8px var(--xanh); }
+.tg-than { flex: 1; min-height: 0; display: grid; grid-template-columns: 240px minmax(0, 1fr) 320px; }
+.tg-trai, .tg-giua, .tg-phai { min-height: 0; overflow: auto; }
+.tg-trai { padding: 14px; border-right: 1px solid var(--vien); background: #0d0d10cc; }
+.tg-trai > button.rong { margin: 0 0 12px; }
+.tg-giua { padding: 18px 22px 40px; }
+.tg-phai { padding: 14px; border-left: 1px solid var(--vien); background: #0d0d10cc; }
+@media (max-width: 1100px) { .tg-than { grid-template-columns: 200px minmax(0, 1fr); } .tg-phai { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--vien); } }
+
+/* danh sách trò */
+.tg-ds { display: flex; flex-direction: column; gap: 6px; }
+#tro-choi button.tg-o { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 9px 10px; border-radius: 10px; background: transparent; color: var(--chu); border: 1px solid transparent; font-weight: 400; white-space: normal; }
+#tro-choi button.tg-o:hover { background: #1c1c21; }
+#tro-choi button.tg-o.dang { background: #22161a; border-color: #5a2328; }
+.tg-o-bt { font-size: 22px; }
+.tg-o-chu { display: flex; flex-direction: column; min-width: 0; }
+.tg-o-chu b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-tt { font-size: 11px; color: var(--mo); }
+.tg-tt.chay { color: var(--xanh); }
+.tg-tt.dung { color: var(--vang); }
+.tg-tt.tat { color: #8a5a5a; }
+.tg-trong-ds { padding: 8px 4px; }
+
+/* lời chào khi chưa có trò */
+.tg-chao { max-width: 560px; margin: 8vh auto 0; text-align: center; }
+.tg-chao-bt { font-size: 64px; }
+.tg-chao h2 { margin: 6px 0 10px; }
+.tg-chao p { line-height: 1.6; margin: 0 0 18px; }
+
+/* trang cài */
+.tg-trang { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+.tg-dau { display: flex; align-items: center; gap: 12px; }
+.tg-dau-bt { font-size: 34px; }
+.tg-dau-chu { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#tro-choi input.tg-ten { font-size: 20px; font-weight: 700; background: transparent; border-color: transparent; padding: 4px 6px; }
+#tro-choi input.tg-ten:hover { border-color: var(--vien); }
+.tg-bat { color: var(--chu); font-size: 13px; }
+.tg-the { background: var(--khung); border: 1px solid var(--vien); border-radius: 16px; padding: 16px 18px; }
+.tg-the h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 15px; }
+.tg-the > p { margin: 0 0 8px; }
+.tg-so { display: inline-grid; place-items: center; min-width: 28px; height: 22px; padding: 0 6px; border-radius: 7px; background: #3a1418; color: #ff8a8a; font-size: 11px; font-weight: 800; }
+.tg-dau-the { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.tg-hang { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tg-hang input, .tg-hang select { flex: 1; min-width: 180px; }
+.tg-hai { display: grid; grid-template-columns: minmax(0, 1fr) 140px; gap: 12px; }
+.tg-ba { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tg-ba select, .tg-hai input { width: 100%; }
+.tg-the label > input:not([type=checkbox]):not([type=range]), .tg-the label > select { width: 100%; margin-top: 4px; }
+.tg-the label > .tg-hang { margin-top: 4px; }
+.tg-meo { margin: 8px 0 0; padding: 9px 12px; border-radius: 10px; font-size: 12px; line-height: 1.55; color: var(--mo); background: #1a1626; border: 1px solid #332a4a; }
+.tg-hang-chon { gap: 10px; }
+.tg-chon { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: #121216; border: 1px solid var(--vien); }
+#tro-choi .tg-chon button { padding: 5px 13px; font-size: 12.5px; border-radius: 999px; background: transparent; color: var(--mo); }
+#tro-choi .tg-chon button:hover { background: #26262d; color: var(--chu); }
+#tro-choi .tg-chon button[aria-checked="true"] { background: var(--do); color: #fff; }
+.tg-the input[type=range] { width: 100%; accent-color: var(--do); }
+@media (max-width: 760px) { .tg-ba, .tg-hai { grid-template-columns: 1fr; } }
+
+/* danh sách quà của kiểu Cộng / trừ giờ */
+.tg-ds-qua { display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+.tg-dong-qua { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto auto auto auto; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--vien); background: #121215; }
+.tg-anh { display: grid; place-items: center; width: 40px; height: 40px; font-size: 22px; }
+.tg-anh img { width: 40px; height: 40px; object-fit: contain; }
+.tg-ten-qua { display: flex; flex-direction: column; min-width: 0; }
+.tg-ten-qua b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tg-ten-qua small { font-size: 11px; }
+.tg-dau-cong { display: inline-flex; border-radius: 9px; overflow: hidden; border: 1px solid var(--vien); }
+#tro-choi .tg-dau-cong button { border-radius: 0; background: transparent; color: var(--mo); padding: 5px 10px; font-size: 12px; font-weight: 800; }
+#tro-choi .tg-dau-cong button:hover { background: #26262d; }
+#tro-choi .tg-dau-cong button.cong[aria-pressed="true"] { background: #123d26; color: #5dff9a; }
+#tro-choi .tg-dau-cong button.tru[aria-pressed="true"] { background: #4a1418; color: #ff8a8a; }
+.tg-giay { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--mo); }
+.tg-giay input { width: 70px; text-align: right; }
+.tg-trong { margin: 6px 0 0; padding: 18px; text-align: center; color: var(--mo); border: 1px dashed var(--vien); border-radius: 12px; }
+@media (max-width: 760px) { .tg-dong-qua { grid-template-columns: 40px minmax(0, 1fr) auto; } }
+
+/* cột phải */
+.tg-dk { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.tg-dk-tt { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--mo); }
+.tg-dk-tt .cham { width: 9px; height: 9px; border-radius: 50%; background: #5b5a66; }
+.tg-dk-tt.chay { color: var(--chu); }
+.tg-dk-tt.chay .cham { background: var(--xanh); box-shadow: 0 0 8px var(--xanh); }
+.tg-dk-tt.dung .cham { background: var(--vang); }
+.tg-dong-ho { font-size: 44px; font-weight: 900; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; padding: 2px 0; }
+.tg-dong-ho.gan-het { color: #ff5d5d; }
+.tg-nut-luoi { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+#tro-choi .tg-nut-luoi button { padding: 7px 4px; font-size: 12.5px; }
+.tg-ket { margin-top: 0; }
+.tg-xem { position: relative; width: 100%; max-width: 270px; margin: 2px auto 0; aspect-ratio: 9 / 16; border-radius: 12px; overflow: hidden; border: 1px solid var(--vien);
+  background: linear-gradient(#ffffff0d 1px, transparent 1px) 0 0 / 10% 10%, linear-gradient(90deg, #ffffff0d 1px, transparent 1px) 0 0 / 10% 10%, linear-gradient(160deg, #2a1d3d, #0d0c14 65%); }
+.tg-xem iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: normal; }
+.tg-ls-dau { font-weight: 700; }
+.tg-ls { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; font-size: 12px; max-height: 220px; overflow: auto; }
+.tg-ls li { display: flex; gap: 8px; align-items: baseline; }
+.tg-ls b { flex: none; min-width: 52px; text-align: right; font-variant-numeric: tabular-nums; }
+.tg-ls b.cong { color: #5dff9a; }
+.tg-ls b.tru { color: #ff8a8a; }
+.tg-ls span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mo); }
+.tg-ls:empty::before { content: "Chưa có gì."; color: var(--mo); }
+
+/* hộp tạo trò + chọn quà (nằm trong #ch-hop) */
+.tg-tao-hop h3, .tg-qua-hop h3 { margin: 0 0 6px; }
+.tg-kieu-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 12px 0; }
+#tg-hop button.tg-kieu { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 14px; text-align: left; white-space: normal; border-radius: 14px; background: #1d1d22; color: var(--chu); border: 1px solid var(--vien); font-weight: 400; }
+#tg-hop button.tg-kieu:hover { border-color: var(--do); background: #24161a; }
+.tg-kieu-bt { font-size: 28px; }
+.tg-kieu small { color: var(--mo); line-height: 1.45; }
+#tg-hop button.tg-mau { border-color: var(--do); background: #2a1418; }
+.tg-qua-hop input[type=search] { width: 100%; margin: 6px 0 10px; }
+.tg-qua-luoi { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 52vh; overflow: auto; padding: 2px; }
+#tg-hop button.tg-qua { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 6px; border-radius: 12px; background: #17171b; color: var(--chu); border: 1px solid var(--vien); font-weight: 600; font-size: 11px; white-space: normal; }
+#tg-hop button.tg-qua:hover { background: #222228; }
+#tg-hop button.tg-qua img { width: 44px; height: 44px; object-fit: contain; }
+#tg-hop button.tg-qua small { color: var(--vang); font-weight: 700; }
+#tg-hop button.tg-qua.chon { border-color: var(--do); box-shadow: inset 0 0 0 2px var(--do); }
+#tg-hop button.tg-qua.chon::after { content: "✓"; position: absolute; top: 4px; right: 6px; width: 17px; height: 17px; border-radius: 50%; background: var(--do); color: #fff; font-size: 11px; line-height: 17px; }
+.tg-qua-chan { margin-top: 12px; }
+
+.tg-o-phim { font-family: ui-monospace, Consolas, monospace; font-weight: 700; cursor: pointer; min-width: 0; flex: 1; }
+.tg-o-phim:focus { outline: 2px solid #f5c542; }
+.tg-canh-studio { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 10px 0 4px; }
+.tg-canh-studio .mo { flex: 1 1 240px; }
+
+/* Tay nắm kéo thả đồng hồ trên khung xem trước (23-11-2026) */
+.tg-keo { position: absolute; z-index: 2; border: 2px dashed #ff8fb8; border-radius: 10px; cursor: move; touch-action: none; background: rgba(255, 143, 184, .08); }
+.tg-keo:hover { background: rgba(255, 143, 184, .18); }
+.tg-keo[hidden] { display: none; }
+.tg-keo-co { position: absolute; right: -2px; bottom: -2px; width: 16px; height: 16px; border-radius: 50%; background: #ff5c93; border: 2px solid #fff; cursor: nwse-resize; }
+.tg-keo-ghi { text-align: center; margin-top: 4px; }
+/* Quà vừa nhận (26-11-2026) — món quà thật bị bỏ qua hiện màu vàng kèm lý do. */
+.tg-qua-nhan li span { white-space: normal; }
+.tg-qua-nhan li.ok b { color: #5dff9a; }
+.tg-qua-nhan li.bo-qua { color: #ffd166; }
+.tg-qua-nhan li.bo-qua b { color: #ffd166; }

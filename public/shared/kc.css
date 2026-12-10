@@ -1,0 +1,12 @@
+.gumballz-kc-unit{display:inline-flex;align-items:center;gap:.18em;white-space:nowrap;vertical-align:baseline}
+.gumballz-kc-unit>.gumballz-kc-icon{width:1em;height:1em;vertical-align:0;filter:drop-shadow(0 0 2px #ffbf3525)}
+.nav-wallet{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 12px;padding:8px 9px;border:1px solid #e9b34a30;border-radius:10px;background:linear-gradient(110deg,#ffc4530b,#cc9b3503);color:var(--ink)}
+.nav-wallet[hidden]{display:none!important}
+.nav-wallet-main{min-width:0;display:flex;flex-direction:column;gap:2px}
+.nav-wallet-label{font-size:10px;color:var(--ink-muted);line-height:1.2}
+.nav-wallet-balance{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.35;white-space:nowrap}
+.nav-wallet.is-stale .nav-wallet-balance{opacity:.65}
+.nav-wallet-topup{flex:none;border:1px solid #e7b64d50;border-radius:7px;background:#edb64a14;color:#f8d487;padding:5px 7px;font:700 10px/1.2 system-ui;cursor:pointer;white-space:nowrap}
+.nav-wallet-topup:hover{background:#edb64a24;border-color:#edb64a88}
+.nav-wallet-topup:focus-visible{outline:2px solid #f4ce7e;outline-offset:2px}
+@media(max-width:640px){.nav-wallet{display:none}}

@@ -1,0 +1,26 @@
+{
+ "ten": "Cute · Cún Mây Xanh",
+ "loai": "v3",
+ "anh": "hoan-chinh.png",
+ "svga": "khung.svga",
+ "xemTruoc": "xem-truoc.webp",
+ "rong": 1024,
+ "cao": 1024,
+ "lo": {
+  "cx": 512,
+  "cy": 470,
+  "r": 210
+ },
+ "oTen": {
+  "x": 321,
+  "y": 793,
+  "rong": 380,
+  "cao": 64,
+  "imageKey": "name",
+  "mau": "#1f5fa8",
+  "vien": "#ffffff"
+ },
+ "mau": "bac",
+ "nguon": "Bộ Cute 28-10-2026 — E:/avatar-cute/ct-04-cun-may-xanh (manifest cute-1)",
+ "day": 906
+}

@@ -1,0 +1,125 @@
+/* Lớp phủ Trò chơi (GumballZ Live, 18-11-2026) — đồng hồ chung mọi kiểu. Ba màu: lua / bang / vang. */
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: transparent; }
+* { box-sizing: border-box; }
+
+.dg-san {
+  position: fixed; inset: 0; display: flex; justify-content: center; pointer-events: none;
+  font-family: "Segoe UI", "SF Pro Display", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Cỡ theo bề ngang khung: nguồn 1080 px rộng → 1vw = 10,8 px. */
+  --u: calc(1vw * var(--co, 1));
+}
+.dg-san.tren { align-items: flex-start; padding-top: 14vh; }
+.dg-san.giua { align-items: center; }
+.dg-san.duoi { align-items: flex-end; padding-bottom: 20vh; }
+/* Vị trí tự do (kéo thả trên trang cài): tâm khối ở left/top; dùng thuộc tính translate để không đụng transform của hoạt ảnh. */
+.dg-san.tu-do { display: block; }
+.dg-san.tu-do .dg-khoi { position: absolute; translate: -50% -50%; }
+
+.dg-khoi { position: relative; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * 1.6); }
+.dg-khoi[hidden] { display: none; }
+.dg-khoi.vao { animation: dg-vao 0.6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.dg-khoi.ra { animation: dg-ra 0.5s ease-in both; }
+
+/* màu theo kiểu */
+/* 🌸 hong — dễ thương nhẹ nhàng (23-11-2026): nền hồng sữa, chữ tròn không viết hoa, viền mềm. */
+.dg-san.hong { --c1: #ff8fb8; --c2: #ffd6e6; --nen: rgba(255, 240, 246, .93); --sang: rgba(255, 143, 184, .45); }
+.dg-san.hong .dg-the { color: #7a2949; box-shadow: 0 0 0 calc(var(--u) * .45) #ffb3cf, 0 calc(var(--u) * 1) calc(var(--u) * 4) rgba(255, 105, 160, .35); }
+.dg-san.hong .dg-tieu-de { text-transform: none; letter-spacing: .01em; font-weight: 800; color: #c2185b; background: none; -webkit-background-clip: initial; background-clip: initial; filter: none; }
+.dg-san.hong .dg-so { color: #e0407a; text-shadow: 0 calc(var(--u) * .35) 0 rgba(255, 255, 255, .9); }
+.dg-san.hong .dg-thanh { background: rgba(224, 64, 122, .14); }
+.dg-san.hong .dg-dung { background: #fff0f6; color: #c2185b; border-color: #ff8fb8; }
+.dg-san.hong .dg-het { background: linear-gradient(180deg, #ff9ec4, #ff5c93); border-color: #fff; box-shadow: 0 0 calc(var(--u) * 4) rgba(255, 92, 147, .7); }
+.dg-san.hong .dg-khoi.gan-het .dg-so { color: #ff3b7f; }
+.dg-san.hong .dg-luat span { background: rgba(255, 240, 246, .9); color: #7a2949; border-color: #ffb3cf; }
+.dg-san.hong .dg-luat .cong b { color: #1f9d5b; }
+.dg-san.hong .dg-luat .tru b { color: #e0407a; }
+
+.dg-san.lua { --c1: #ff3d3d; --c2: #ff9a1f; --nen: rgba(30, 6, 8, .82); --sang: rgba(255, 70, 40, .65); }
+.dg-san.bang { --c1: #3fb6ff; --c2: #b8f0ff; --nen: rgba(4, 18, 36, .82); --sang: rgba(80, 190, 255, .6); }
+.dg-san.vang { --c1: #ffb300; --c2: #fff1a8; --nen: rgba(30, 20, 2, .82); --sang: rgba(255, 196, 40, .6); }
+
+.dg-the {
+  position: relative; min-width: calc(var(--u) * 46); padding: calc(var(--u) * 2.2) calc(var(--u) * 4) calc(var(--u) * 2.4);
+  border-radius: calc(var(--u) * 4); text-align: center; color: #fff;
+  background: radial-gradient(120% 140% at 50% 0%, rgba(255, 255, 255, .14), transparent 60%), var(--nen);
+  border: calc(var(--u) * .45) solid transparent;
+  background-clip: padding-box;
+  box-shadow: 0 0 0 calc(var(--u) * .45) var(--c1), 0 0 calc(var(--u) * 5) var(--sang), inset 0 0 calc(var(--u) * 3) rgba(0, 0, 0, .55);
+}
+.dg-tieu-de {
+  font-size: calc(var(--u) * 3.4); font-weight: 900; letter-spacing: .08em; text-transform: uppercase; line-height: 1.1;
+  background: linear-gradient(180deg, #fff, var(--c2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 calc(var(--u) * .25) 0 rgba(0, 0, 0, .6));
+}
+.dg-tieu-de:empty { display: none; }
+.dg-so {
+  font-size: calc(var(--u) * 13); font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; letter-spacing: .02em;
+  margin-top: calc(var(--u) * .6); color: #fff;
+  text-shadow: 0 0 calc(var(--u) * 2) var(--sang), 0 calc(var(--u) * .5) 0 rgba(0, 0, 0, .55);
+}
+.dg-so.nhay { animation: dg-nhay 0.35s ease-out; }
+.dg-thanh { height: calc(var(--u) * 1.3); margin-top: calc(var(--u) * 1.4); border-radius: 99px; background: rgba(255, 255, 255, .14); overflow: hidden; }
+.dg-thanh i { display: block; height: 100%; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--c1), var(--c2));
+  transform-origin: left center; transition: transform .25s linear; }
+
+/* 10 giây cuối */
+.dg-khoi.gan-het .dg-so { color: #ff4d4d; animation: dg-tim 1s ease-in-out infinite; }
+.dg-khoi.gan-het .dg-the { box-shadow: 0 0 0 calc(var(--u) * .45) #ff3030, 0 0 calc(var(--u) * 6) rgba(255, 40, 40, .8), inset 0 0 calc(var(--u) * 3) rgba(0, 0, 0, .55); }
+
+.dg-dung, .dg-het {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-8deg); white-space: nowrap;
+  padding: calc(var(--u) * .8) calc(var(--u) * 2.6); border-radius: calc(var(--u) * 1.6);
+  font-size: calc(var(--u) * 6); font-weight: 900; letter-spacing: .04em;
+}
+.dg-dung { font-size: calc(var(--u) * 4); background: rgba(0, 0, 0, .78); color: #ffd36e; border: calc(var(--u) * .35) solid #ffd36e; }
+.dg-het { background: linear-gradient(180deg, #ff4b4b, #b80f0f); color: #fff; border: calc(var(--u) * .4) solid #fff;
+  box-shadow: 0 0 calc(var(--u) * 4) rgba(255, 40, 40, .9); animation: dg-dong 0.5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.dg-dung[hidden], .dg-het[hidden] { display: none; }
+
+/* Bảng luật cho người xem: quà nào cộng / trừ bao nhiêu */
+.dg-luat { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--u) * 1); max-width: calc(var(--u) * 80); }
+.dg-luat:empty { display: none; }
+.dg-luat span {
+  display: inline-flex; align-items: center; gap: calc(var(--u) * .6); padding: calc(var(--u) * .5) calc(var(--u) * 1.4) calc(var(--u) * .5) calc(var(--u) * .6);
+  border-radius: 99px; background: rgba(0, 0, 0, .62); color: #fff; font-size: calc(var(--u) * 2.4); font-weight: 800;
+  border: calc(var(--u) * .2) solid rgba(255, 255, 255, .18);
+}
+.dg-luat img { width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); object-fit: contain; }
+.dg-luat .cong b { color: #5dff9a; }
+.dg-luat .tru b { color: #ff6b6b; }
+
+/* Thẻ "+30s" bay lên khi có người tặng */
+/* Gốc thẻ bay: ngay trên mép trên của thẻ đồng hồ, bay lên trên — không đè chữ trong thẻ. */
+.dg-bay { position: absolute; left: 50%; top: calc(var(--u) * -1); width: 0; height: 0; z-index: 2; }
+.dg-bay > div {
+  position: absolute; left: 0; top: 0; transform: translate(-50%, 0); display: flex; align-items: center; gap: calc(var(--u) * 1);
+  padding: calc(var(--u) * .7) calc(var(--u) * 2) calc(var(--u) * .7) calc(var(--u) * .8); border-radius: 99px; white-space: nowrap;
+  font-weight: 900; color: #fff; font-size: calc(var(--u) * 3.2); background: rgba(0, 0, 0, .78);
+  animation: dg-bay 2.6s cubic-bezier(.15, .9, .3, 1) both;
+}
+.dg-bay > div.cong { border: calc(var(--u) * .3) solid #3ddc84; box-shadow: 0 0 calc(var(--u) * 3) rgba(61, 220, 132, .7); }
+.dg-bay > div.tru { border: calc(var(--u) * .3) solid #ff4b4b; box-shadow: 0 0 calc(var(--u) * 3) rgba(255, 75, 75, .7); }
+.dg-bay > div.cong .dg-giay { color: #5dff9a; }
+.dg-bay > div.tru .dg-giay { color: #ff7070; }
+.dg-bay img { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); border-radius: 50%; object-fit: cover; background: rgba(255, 255, 255, .1); }
+.dg-bay img.qua { border-radius: 0; object-fit: contain; background: none; }
+.dg-bay small { font-size: calc(var(--u) * 2.3); font-weight: 700; opacity: .9; max-width: calc(var(--u) * 30); overflow: hidden; text-overflow: ellipsis; }
+
+@keyframes dg-vao { from { opacity: 0; transform: translateY(calc(var(--u) * -8)) scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes dg-ra { to { opacity: 0; transform: scale(.85); } }
+@keyframes dg-nhay { 0% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes dg-tim { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@keyframes dg-dong { from { opacity: 0; transform: translate(-50%, -50%) rotate(-8deg) scale(2.4); } to { opacity: 1; transform: translate(-50%, -50%) rotate(-8deg) scale(1); } }
+@keyframes dg-bay {
+  0% { opacity: 0; transform: translate(-50%, -60%) scale(.6); }
+  12% { opacity: 1; transform: translate(-50%, calc(-100% - var(--u) * 1.5)) scale(1.08); }
+  70% { opacity: 1; transform: translate(-50%, calc(-100% - var(--u) * 4)) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, calc(-100% - var(--u) * 8)) scale(.95); }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* OBS không bật cờ này; chỉ máy người dùng tự chọn mới tắt hoạt ảnh. Thẻ bay vẫn phải hiện rồi biến. */
+  .dg-khoi.gan-het .dg-so { animation: none; }
+}
+
+/* Khung vẽ thêm của từng kiểu trò chơi (GumballZTroChoi.dangKy) — trống thì ẩn. */
+.dg-them:empty { display: none; }

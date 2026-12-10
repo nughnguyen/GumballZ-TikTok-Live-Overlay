@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bảng điều khiển</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <script src="/shared/tailwind.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/shared/hop-thoai.js"></script>
+  <script src="/shared/icon.js"></script>
+  <script src="/shared/tim-qua.js?v=20261110"></script>
+  <style>
+    /* Cửa sổ này sống trên đầu OBS, nên nó luôn tối bất kể các trang khác làm
+       gì — nhưng vẫn lấy màu nhấn, bo góc và nhịp chuyển từ cùng bộ token. */
+    html, body { height: 100%; overflow: hidden; }
+    body { background: var(--surface-app); color: var(--ink); }
+    #pad-bar { background: var(--surface-card); border-bottom: 1px solid var(--line); }
+    #pad-resize { background: var(--surface-card); border-top: 1px solid var(--line); }
+    .pad-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      background: var(--surface-sunken); color: var(--ink);
+      border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--normal) var(--ease),
+                  transform var(--fast) var(--ease), color var(--normal) var(--ease);
+    }
+    .pad-btn:hover { background: #33333a; color: #fff; }
+    .pad-btn:active { transform: scale(0.93); transition-duration: 60ms; }
+    #tile-size, #sound-tile-size {
+      accent-color: var(--tt-red);
+      width: 54px;
+      min-width: 0;
+    }
+    /* Tiêu đề đứng chung hàng với mấy nút thì nó phải là thứ CO LẠI, không
+       phải thứ đẩy nút ra khỏi thanh: dock trong OBS có khi chỉ rộng 200px. */
+    .ctl-bar .ctl-head {
+      margin-bottom: 0;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    /* Cụm − [thanh] + đi liền một khối cạnh tiêu đề của chính lưới nó chỉnh. */
+    .ctl-size { display: inline-flex; align-items: center; gap: 4px; flex: 0 1 auto; min-width: 0; }
+
+    /* Dòng trạng thái: một chấm màu và mấy chữ. Không phải nút, không bấm được
+       — đây là thứ để liếc qua chứ không phải để thao tác. */
+    .pad-status {
+      display: inline-flex; align-items: center; gap: 6px; min-width: 0;
+      font-size: 11px; font-weight: 600; color: var(--ink-muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .pad-status-dot {
+      width: 7px; height: 7px; border-radius: 999px; flex-shrink: 0;
+      background: var(--ink-muted);
+    }
+    .pad-status.is-live .pad-status-dot { background: var(--ok); animation: pulse-dot 2s var(--ease) infinite; }
+    .pad-status.is-live { color: var(--ink); }
+    .pad-status.is-warn .pad-status-dot { background: var(--warn); }
+    .pad-status.is-error .pad-status-dot { background: var(--danger); }
+    /* Cửa sổ — hoặc cái dock trong OBS — chính là nút chỉnh kích thước: ô giữ
+       nguyên cỡ, còn số cột chạy theo bề ngang được cấp. */
+    #pad-grid,
+    #sound-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(var(--tile, 76px), 1fr));
+      gap: var(--tile-gap, 6px);
+      align-content: start;
+    }
+    /* Không bôi đen chữ trong lúc kéo cửa sổ bằng thanh tiêu đề. */
+    body.dragging, body.dragging * { user-select: none; cursor: move !important; }
+    #pad-resize { cursor: nwse-resize; }
+    /* Dock hẹp tới mức mất thanh trượt thì vẫn còn − và +. */
+    @media (max-width: 320px) {
+      #tile-size, #sound-tile-size { display: none; }
+    }
+    @media (max-width: 230px) {
+      #btn-add span, #btn-add-sound span { display: none; }
+    }
+    .tile, .sound-tile {
+      transition: transform var(--fast) var(--ease), box-shadow var(--normal) var(--ease);
+    }
+    .tile:hover, .sound-tile:hover { transform: translateY(-1px); }
+    .tile:active, .sound-tile:active { transform: scale(0.95); transition-duration: 60ms; }
+
+    /* Thân bảng là một cột co giãn: những khối cố định giữ nguyên cỡ, còn nhật
+       ký nhận hết chỗ thừa. Nhờ vậy cửa sổ cao thì nhật ký dài ra chứ không để
+       trống đáy, cửa sổ thấp thì nó co lại và tự cuộn. */
+    main { display: flex; flex-direction: column; }
+
+    /* ---------- Đỏ – đen 2026 ----------
+       Gọn để điều khiển, rõ để bấm đúng: nhãn nhóm chữ in hoa nằm trái, ô bo
+       tròn viền đỏ khi đang phát, Dừng/Chạy là hai nút lớn, chip lọc đỏ. Mật
+       độ vẫn ưu tiên dock hẹp cạnh OBS — không nới khoảng trống thừa. */
+    #pad-bar { background: var(--surface-nav); border-bottom: 1px solid var(--line); min-height: 40px; padding: 6px 12px; }
+    .pad-status { font-size: 12.5px; font-weight: 700; color: var(--ink-muted); }
+    .pad-status.is-live { color: var(--ink-strong); }
+    .pad-status-dot { width: 8px; height: 8px; }
+    .pad-status.is-live .pad-status-dot { background: var(--tt-red); animation: pad-live 1.9s var(--ease) infinite; }
+    @keyframes pad-live { 50% { opacity: 0.35; } }
+    @media (prefers-reduced-motion: reduce) { .pad-status.is-live .pad-status-dot { animation: none; } }
+
+    /* Chế độ app (cửa sổ chính đang là Bảng điều khiển, ?cheDo=app): nút về
+       Bảng Thiết Lập đứng đầu thanh, trạng thái dạt sang phải chỉ còn chấm tín
+       hiệu + tên tài khoản (chữ trạng thái đầy đủ nằm trong tooltip). Trong
+       dock của OBS không có nút này — thanh vẫn như cũ. */
+    .pad-thiet-lap {
+      display: inline-flex; align-items: center; gap: 7px; flex-shrink: 0;
+      height: 30px; padding: 0 12px 0 9px;
+      border: 1px solid rgba(255, 150, 172, 0.55); border-radius: 10px;
+      background: var(--gumballz-red-gradient, linear-gradient(135deg, #ff4b6c, #dc2449));
+      color: #fff; --gumballz-nhan: currentColor;
+      font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(220, 36, 73, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: filter var(--fast) var(--ease), transform var(--fast) var(--ease);
+      -webkit-app-region: no-drag;
+    }
+    .pad-thiet-lap[hidden] { display: none; }
+    .pad-thiet-lap:hover { filter: brightness(1.08); }
+    .pad-thiet-lap:active { transform: scale(0.97); }
+    .pad-thiet-lap .gumballz-icon { width: 15px; height: 15px; }
+    body.che-do-app .pad-status { margin-left: auto; }
+    body.che-do-app .pad-status-text { color: var(--ink-strong); }
+    @media (max-width: 300px) { .pad-thiet-lap span { display: none; } }
+
+    /* Nút Tắt hết (icon Stop): đỏ để đọc ra ngay là "tắt tiếng". */
+    .pad-stop-all { color: #fff; background: var(--gumballz-red-gradient, #e8284d); border-color: transparent; --gumballz-nhan: currentColor; }
+    .pad-stop-all.hidden { display: none; }
+    /* Nút chung tạm dừng / tiếp tục nhạc: đứng GIỮA dòng tiêu đề SFX / MUSIC. */
+    .pad-nhac { margin-inline: auto; border-radius: 999px; --gumballz-nhan: currentColor; }
+    .pad-nhac:disabled { opacity: 0.35; cursor: default; }
+    .pad-nhac.dang-keu { color: #fff; background: var(--gumballz-red-gradient, #e8284d); border-color: transparent; }
+    .pad-nhac.dang-dung { color: #1a1206; background: #f5b85a; border-color: transparent; }
+    .pad-nhac .gumballz-icon { width: 13px; height: 13px; }
+
+    .ctl-block { padding: 10px 12px; border-top: 1px solid var(--line); }
+    .ctl-head {
+      margin-bottom: 8px; padding: 0; border: 0; background: none;
+      font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-align: left;
+      color: var(--ink-muted);
+    }
+    .ctl-bar { gap: 6px; margin-bottom: 8px; }
+    .vol-label { flex-shrink: 0; font-size: 12px; font-weight: 600; color: var(--ink); }
+    @media (max-width: 300px) { .vol-label { display: none; } }
+
+    .pad-btn {
+      height: 24px; min-width: 24px;
+      border: 1px solid var(--line-strong); border-radius: 8px;
+      background: var(--surface-raise); color: var(--ink-strong);
+      gap: 4px;
+    }
+    .pad-btn:hover { background: #25222b; border-color: var(--line-accent); }
+    .pad-btn .gumballz-icon { width: 14px; height: 14px; }
+    .pad-btn.dang-bat { background: var(--gumballz-red-gradient); border-color: transparent; color: #fff; }
+    .pad-btn.dang-bat .gumballz-icon { color: #fff; --gumballz-nhan: currentColor; }
+
+    .tile { border-radius: 14px !important; border-color: var(--line); }
+    .tile .preview-thumb { border-radius: inherit; }
+
+    .ctl-row { gap: 8px; }
+    .ctl-btn { height: 40px; border-radius: 12px; font-size: 13px; background: var(--surface-raise); gap: 8px; }
+    .ctl-btn .gumballz-icon { width: 18px; height: 18px; }
+    .ctl-btn.is-on {
+      background: var(--gumballz-red-gradient); border-color: transparent; color: #fff;
+      box-shadow: 0 6px 16px rgba(220, 36, 73, 0.28);
+    }
+    .ctl-btn.is-on .gumballz-icon { color: #fff; --gumballz-nhan: currentColor; }
+    .ctl-btn.is-off { background: rgba(240, 169, 60, 0.1); border-color: rgba(240, 169, 60, 0.5); color: #f5b85a; }
+    .ctl-btn.is-off .gumballz-icon { color: #f5b85a; --gumballz-nhan: #f5b85a; }
+
+    .ctl-chip { padding: 5px 14px; font-size: 12px; border-radius: 999px; }
+    .ctl-chip.is-active { background: var(--gumballz-red-gradient); border-color: transparent; color: #fff; }
+    .ctl-chip-clear { padding: 5px 10px; }
+    .ctl-log-row { background: #18171c; border: 1px solid rgba(255,255,255,0.04); border-radius: 10px; }
+    .vol-icon .gumballz-icon { width: 18px; height: 18px; }
+    #pad-resize { background: var(--surface-nav); }
+
+    /* ---------- Kết nối nhanh (ID TikTok + Kết nối ngay) ----------
+       Nằm trên thanh trên cùng, bên phải nút về Bảng Thiết Lập. Cả khung đổi
+       màu theo trạng thái — liếc từ xa là biết còn đọc được phòng hay không:
+       xám = chưa vào, vàng nhấp nháy = đang vào / chờ lên sóng, xanh lá phát
+       sáng = ĐANG LIVE, đỏ = lỗi. */
+    .pad-status[hidden] { display: none; }
+    .ket-noi { flex: 1 1 auto; min-width: 0; margin-left: auto; max-width: 420px; container-type: inline-size; -webkit-app-region: no-drag; }
+    .kn-khung {
+      display: flex; align-items: center; gap: 5px; min-width: 0;
+      height: 32px; padding: 0 3px 0 9px;
+      border: 1.5px solid var(--line-strong); border-radius: 11px;
+      background: var(--surface-sunken);
+      transition: border-color var(--normal) var(--ease), box-shadow var(--normal) var(--ease),
+                  background-color var(--normal) var(--ease);
+    }
+    .kn-khung:focus-within { border-color: var(--line-accent); }
+    .kn-cham { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background: var(--ink-muted); }
+    .kn-a { flex-shrink: 0; font-size: 12px; font-weight: 800; color: var(--ink-muted); }
+    .kn-id {
+      flex: 1 1 auto; min-width: 0; height: 100%;
+      background: transparent; border: 0; outline: none;
+      color: var(--ink-strong); font: inherit; font-size: 12px; font-weight: 700;
+    }
+    .kn-id::placeholder { color: var(--ink-muted); font-weight: 500; }
+    .kn-id[readonly] { cursor: default; }
+    .kn-nhan {
+      flex-shrink: 0; padding: 2px 6px; border-radius: 6px;
+      font-size: 9.5px; font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
+      background: rgba(240, 169, 60, 0.14); color: #f5b85a;
+    }
+    .kn-nhan[hidden] { display: none; }
+    .kn-nut {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+      height: 24px; padding: 0 10px 0 8px; border-radius: 8px;
+      border: 1px solid rgba(255, 150, 172, 0.5);
+      background: var(--gumballz-red-gradient); color: #fff; --gumballz-nhan: currentColor;
+      font: inherit; font-size: 11px; font-weight: 800; white-space: nowrap; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 36, 73, 0.3);
+      transition: filter var(--fast) var(--ease), transform var(--fast) var(--ease);
+    }
+    .kn-nut:hover { filter: brightness(1.08); }
+    .kn-nut:active { transform: scale(0.96); }
+    .kn-nut .gumballz-icon { width: 13px; height: 13px; }
+    .kn-nut.la-ngat {
+      background: var(--surface-raise); border-color: var(--line-strong);
+      color: var(--ink); box-shadow: none;
+    }
+    .kn-nut.la-ngat .gumballz-icon { display: none; }
+    /* Lỗi kết nối: một dải mảnh ngay dưới thanh trên. */
+    .kn-loi {
+      flex-shrink: 0; margin: 0; padding: 4px 12px;
+      font-size: 10.5px; line-height: 1.35; color: var(--danger);
+      background: rgba(255, 74, 95, 0.08); border-bottom: 1px solid rgba(255, 74, 95, 0.25);
+    }
+    .kn-loi[hidden] { display: none; }
+
+    .ket-noi[data-tt="connecting"] .kn-khung,
+    .ket-noi[data-tt="reconnecting"] .kn-khung,
+    .ket-noi[data-tt="waiting"] .kn-khung {
+      border-color: rgba(240, 169, 60, 0.75);
+      animation: kn-cho 1.4s var(--ease) infinite;
+    }
+    .ket-noi[data-tt="connecting"] .kn-cham,
+    .ket-noi[data-tt="reconnecting"] .kn-cham,
+    .ket-noi[data-tt="waiting"] .kn-cham { background: var(--warn); }
+    @keyframes kn-cho {
+      50% { border-color: rgba(240, 169, 60, 0.25); }
+    }
+
+    .ket-noi[data-tt="connected"] .kn-khung {
+      border-color: var(--ok);
+      background: linear-gradient(90deg, rgba(42, 209, 127, 0.16), rgba(42, 209, 127, 0.05));
+      box-shadow: 0 0 0 2px rgba(42, 209, 127, 0.16), 0 0 18px rgba(42, 209, 127, 0.22);
+    }
+    .ket-noi[data-tt="connected"] .kn-cham {
+      background: var(--ok);
+      box-shadow: 0 0 0 0 rgba(42, 209, 127, 0.6);
+      animation: kn-song 1.8s var(--ease) infinite;
+    }
+    .ket-noi[data-tt="connected"] .kn-a { color: var(--ok); }
+    .ket-noi[data-tt="connected"] .kn-nhan { background: rgba(42, 209, 127, 0.18); color: #6ff0ac; }
+    @keyframes kn-song {
+      70% { box-shadow: 0 0 0 6px rgba(42, 209, 127, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(42, 209, 127, 0); }
+    }
+
+    .ket-noi[data-tt="error"] .kn-khung { border-color: var(--danger); background: rgba(255, 74, 95, 0.07); }
+    .ket-noi[data-tt="error"] .kn-cham { background: var(--danger); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .kn-khung, .kn-cham { animation: none !important; }
+    }
+    /* Ô kết nối chật (cửa sổ hẹp, hay dock của OBS): bỏ nhãn trạng thái rồi
+       tới icon — màu khung đã nói đủ; ID TikTok phải còn chỗ để đọc. */
+    @container (max-width: 250px) {
+      .kn-nhan { display: none !important; }
+      .kn-nut .gumballz-icon { display: none; }
+      .kn-nut { padding: 0 8px; }
+    }
+    @container (max-width: 170px) {
+      .kn-a { display: none; }
+      .kn-nut:not(.la-ngat) span { display: none; }
+      .kn-nut:not(.la-ngat) .gumballz-icon { display: inline-block; }
+    }
+
+    /* ---------- Nút nhạc có chữ + nút Tắt hết cạnh bên ---------- */
+    .pad-nhac-nhom { display: inline-flex; align-items: center; gap: 5px; margin-inline: auto; flex-shrink: 0; }
+    .pad-nhac-nhom .pad-nhac { margin: 0; }
+    .pad-nhac {
+      height: 24px; padding: 0 10px 0 8px; gap: 5px;
+      font-size: 10.5px; font-weight: 800; white-space: nowrap;
+    }
+    .pad-nhac.dang-keu { box-shadow: 0 0 0 2px rgba(250, 56, 89, 0.28), 0 4px 14px rgba(220, 36, 73, 0.4); }
+    .pad-nhac.dang-dung {
+      box-shadow: 0 0 0 2px rgba(245, 184, 90, 0.35), 0 4px 14px rgba(245, 184, 90, 0.35);
+      animation: nhac-cho 1.6s var(--ease) infinite;
+    }
+    @keyframes nhac-cho { 50% { box-shadow: 0 0 0 5px rgba(245, 184, 90, 0.08), 0 4px 14px rgba(245, 184, 90, 0.2); } }
+    @media (prefers-reduced-motion: reduce) { .pad-nhac.dang-dung { animation: none; } }
+    .pad-stop-all { width: 24px; height: 24px; }
+    @media (max-width: 330px) { .pad-nhac .nhac-chu { display: none; } .pad-nhac { padding: 0 6px; } }
+
+    /* ---------- Bắn thử quà (trong khối Hiệu ứng tự động) ---------- */
+    .thu-qua { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; min-width: 0; }
+    .thu-qua .tq-chon { flex: 1 1 auto; width: auto; min-width: 0; height: 32px; font-size: 12px; padding: 0 8px 0 4px; gap: 6px; }
+    .thu-qua .tq-chon img { width: 24px; height: 24px; border-radius: 6px; }
+    .thu-qua .tq-sl { width: 52px; height: 32px; padding: 0 6px; font-size: 12px; text-align: center; flex-shrink: 0; }
+    .thu-qua .tq-tong { height: 32px; min-width: 0; padding: 0 8px; font-size: 12px; gap: 4px; flex-shrink: 0; border-radius: 10px; }
+    .tq-ban {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 5px;
+      height: 32px; padding: 0 11px 0 9px; border-radius: 10px;
+      border: 1px solid rgba(255, 150, 172, 0.5);
+      background: var(--gumballz-red-gradient); color: #fff; --gumballz-nhan: currentColor;
+      font: inherit; font-size: 12px; font-weight: 800; white-space: nowrap; cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 36, 73, 0.3);
+    }
+    .tq-ban:hover { filter: brightness(1.08); }
+    .tq-ban:active { transform: scale(0.96); }
+    .tq-ban .gumballz-icon { width: 15px; height: 15px; }
+    .tq-bao { margin: -2px 0 8px; font-size: 10.5px; color: var(--ok); }
+    .tq-bao.loi { color: var(--danger); }
+    .tq-bao[hidden] { display: none; }
+    @media (max-width: 330px) { .tq-ban span { display: none; } .tq-ban { padding: 0 9px; } .thu-qua .tq-tong { display: none; } }
+
+    /* Hộp kho quà để đổi món bắn thử. */
+    .tq-hop {
+      width: min(560px, 100%); max-height: min(80vh, 640px);
+      display: flex; flex-direction: column; gap: 10px; padding: 14px;
+      background: linear-gradient(160deg, #1f1d25, #151419);
+      border: 1px solid #4a2b39; border-radius: 18px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+    }
+    .tq-hop-dau { display: flex; align-items: center; gap: 8px; }
+    .tq-hop-dau input { flex: 1; min-width: 0; height: 30px; font-size: 12px; }
+    .tq-luoi {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 6px;
+      overflow-y: auto; align-content: start; padding: 2px;
+    }
+    .tq-o {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 3px 5px; border-radius: 10px; cursor: pointer;
+      background: var(--surface-sunken); border: 1px solid var(--line); color: var(--ink);
+    }
+    .tq-o:hover { border-color: var(--line-accent); }
+    .tq-o.dang-chon { border-color: var(--tt-red); box-shadow: 0 0 0 1px var(--tt-red); }
+    .tq-o img { width: 34px; height: 34px; object-fit: contain; }
+    .tq-o b { width: 100%; font-size: 9.5px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tq-o small { display: inline-flex; align-items: center; gap: 2px; font-size: 9.5px; font-weight: 800; color: #f5b85a; }
+
+    /* Dừng / Chạy: dẹt lại (29-09-2026) — chừa chỗ cho hàng Bắn thử phía trên. */
+    /* Chùa — sư phụ (08-11-2026): lời hứa đang nợ, chỉ hiện khi trò Chùa đang chạy. */
+    #chua-section .ctl-btn { height: 30px; border-radius: 9px; font-size: 12px; gap: 6px; }
+    .su-phu-cho { display: flex; flex-direction: column; gap: 4px; margin-bottom: 6px; }
+    .su-phu-hua { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 8px; background: rgba(179, 38, 26, .25); border: 1px solid rgba(255, 211, 110, .55); font-size: 11.5px; }
+    .su-phu-hua span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .su-phu-hua button { flex: none; height: 22px; padding: 0 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: #ffd36e; color: #5a2206; cursor: pointer; }
+    .su-phu-bao { margin: 4px 0 0; font-size: 10.5px; color: var(--ink-soft); }
+    #fx-section .ctl-btn { height: 30px; border-radius: 9px; font-size: 12px; gap: 6px; }
+    #fx-section .ctl-btn .gumballz-icon { width: 14px; height: 14px; }
+  </style>
+</head>
+<body class="flex h-full flex-col">
+  <div id="app-loading" role="status" aria-label="Đang tải GumballZ Live"><div class="ring"></div></div>
+  <script>
+    // Goi khi trang da nap xong du lieu dau tien. Co "load" lam luoi an toan:
+    // trang nao quen goi thi man cho van tu tat, khong bao gio ket lai.
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 80); });
+  </script>
+  <!-- Thanh trên cùng chỉ còn MỘT dòng: đang đọc được buổi live hay không.
+       Mọi nút chỉnh đã dọn xuống đúng khối mà nó điều khiển — nút cỡ ô nằm cạnh
+       tiêu đề của chính lưới đó. Bảng này thường bị co còn một dải hẹp cạnh
+       OBS, nên mỗi hàng ở đây lấy mất đúng một hàng ô. Thanh vẫn là chỗ để kéo
+       cửa sổ đi. -->
+  <header id="pad-bar" class="flex shrink-0 items-center gap-1.5 px-2 py-1">
+    <button type="button" id="pad-thiet-lap" class="pad-thiet-lap" title="Về lại các trang thiết lập (Phát Video Tự Động, Stream Deck, Tính năng nâng cao)" hidden><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-settings"></use></svg><span>Chuyển sang Bảng Thiết Lập</span></button>
+    <!-- Dòng trạng thái cũ (chấm + tài khoản) nay nằm trong tooltip của ô kết
+         nối bên cạnh; giữ phần tử vì pad.js vẫn ghi vào nó. -->
+    <span id="pad-status" class="pad-status" title="Trạng thái đọc dữ liệu buổi LIVE" hidden>
+      <span id="pad-status-dot" class="pad-status-dot"></span>
+      <span id="pad-status-text" class="pad-status-text">Đang xem lại…</span>
+    </span>
+    <!-- Kết nối nhanh vào phòng LIVE: gõ ID TikTok, bấm "Kết nối ngay". Cùng
+         hàng, bên phải nút về Bảng Thiết Lập (29-09-2026, theo yêu cầu chủ).
+         Khung đổi màu theo trạng thái — xanh lá phát sáng là đang đọc được
+         phòng, vàng là đang vào / đang chờ lên sóng, đỏ là lỗi. -->
+    <div class="ket-noi" id="ket-noi" data-tt="idle">
+      <div class="kn-khung">
+        <span class="kn-cham" aria-hidden="true"></span>
+        <span class="kn-a" aria-hidden="true">@</span>
+        <input id="kn-id" class="kn-id" type="text" placeholder="ID TikTok" autocomplete="off" spellcheck="false" aria-label="ID TikTok của phòng LIVE" />
+        <span id="kn-nhan" class="kn-nhan" hidden></span>
+        <button type="button" id="kn-nut" class="kn-nut"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-live-connect"></use></svg><span>Kết nối ngay</span></button>
+      </div>
+    </div>
+  </header>
+  <p id="kn-loi" class="kn-loi" hidden></p>
+
+  <main class="min-h-0 flex-1 overflow-y-auto">
+
+    <!-- Âm lượng tổng lên trên cùng: nó chi phối cả hai lớp bên dưới nên đứng
+         trên cả hai, chứ không nằm kẹp ở giữa. -->
+    <div class="ctl-block vol-row" id="master-volume-row">
+      <span class="vol-label">Âm lượng tổng</span>
+      <span class="vol-icon" id="master-volume-icon" title="Âm lượng tổng"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-volume"></use></svg></span>
+      <input type="range" min="0" max="100" value="100" class="vol-range" id="master-volume" title="Âm lượng tổng" />
+      <span class="ctl-num"><span id="master-volume-label">100</span>%</span>
+    </div>
+
+    <div class="ctl-block">
+      <div class="ctl-bar">
+        <span class="ctl-head grow">VIDEO STREAM</span>
+        <span class="ctl-size">
+          <button type="button" id="btn-smaller" class="pad-btn h-5 w-5 shrink-0" title="Ô nhỏ lại">−</button>
+          <input type="range" id="tile-size" min="44" max="150" step="2" title="Kích thước ô video" />
+          <button type="button" id="btn-bigger" class="pad-btn h-5 w-5 shrink-0" title="Ô to lên">+</button>
+        </span>
+      </div>
+      <!-- Thêm ô = ô "+" cuối lưới (nút "Thêm ô" trên thanh đã bỏ 28-09-2026: trùng việc). -->
+      <div id="pad-grid" style="--tile: 76px"></div>
+      <p id="pad-empty" class="ctl-empty hidden">Bấm ô + để thêm ô video</p>
+    </div>
+
+    <!-- Music / Sound Effect. Nằm ngay dưới lưới video vì hai thứ này được bấm
+         cùng một nhịp giữa buổi live: bắn hiệu ứng rồi vỗ tay đè lên. Tiếng đi
+         ra bằng chính overlay Stream Deck, nên không phải dựng thêm gì trong
+         OBS. -->
+    <div class="ctl-block">
+      <div class="ctl-bar">
+        <span class="ctl-head">SFX / MUSIC</span>
+        <!-- Giữa dòng: nút chung tạm dừng / tiếp tục nhạc (có chữ, nổi bật) và
+             ngay cạnh nó là nút Tắt hết (icon Stop, chỉ hiện khi có tiếng). -->
+        <span class="pad-nhac-nhom">
+          <button type="button" id="btn-nhac" class="pad-btn pad-nhac shrink-0" disabled title="Chưa có nhạc nào đang phát" aria-label="Tạm dừng nhạc"></button>
+          <button type="button" id="btn-sound-stop-all" class="pad-btn pad-stop-all shrink-0 hidden"
+                  title="Tắt hết mọi tiếng đang kêu" aria-label="Tắt hết"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-stop"></use></svg></button>
+        </span>
+        <span class="ctl-size">
+          <button type="button" id="btn-sound-smaller" class="pad-btn h-5 w-5 shrink-0" title="Ô nhỏ lại">−</button>
+          <input type="range" id="sound-tile-size" min="44" max="150" step="2" title="Kích thước ô âm thanh" />
+          <button type="button" id="btn-sound-bigger" class="pad-btn h-5 w-5 shrink-0" title="Ô to lên">+</button>
+        </span>
+      </div>
+      <div id="sound-grid" style="--tile: 76px"></div>
+      <p id="sound-empty" class="ctl-empty hidden">Bấm ô + để thêm ô âm thanh</p>
+    </div>
+
+    <!-- Cả khối này biến mất khi cầu dao hiệu ứng ngoài thanh bên bị tắt: hệ
+         thống đã ngắt rồi thì Dừng/Chạy không còn gì để điều khiển, mà một cặp
+         nút bấm vào không ra gì thì tệ hơn cả không có nút. -->
+    <div class="ctl-block hidden" id="chua-section">
+      <div class="ctl-head">🏯 CHÙA — SƯ PHỤ</div>
+      <div class="su-phu-cho" id="su-phu-cho"></div>
+      <p class="su-phu-bao" id="su-phu-bao"></p>
+    </div>
+
+    <div class="ctl-block" id="fx-section">
+      <div class="ctl-head">HIỆU ỨNG TỰ ĐỘNG</div>
+      <!-- Bắn thử quà: y hệt khối "Bắn thử quà (combo)" ở trang Phát Video Tự Động
+           — một lượt tặng có số lượng, luật thắng chạy thật lên overlay. -->
+      <div class="thu-qua">
+        <button type="button" id="tq-chon" class="gift-pick tq-chon" title="Bấm để đổi quà">
+          <img id="tq-anh" class="is-empty" alt="" />
+          <span id="tq-ten">Đang tải kho quà…</span>
+          <span class="gift-pick-caret">▾</span>
+        </button>
+        <input id="tq-sl" type="number" min="1" max="9999" value="1" class="input tq-sl" title="Số lượng" aria-label="Số lượng" />
+        <span id="tq-tong" class="combo-total tq-tong" title="Tổng giá trị">—</span>
+        <button type="button" id="tq-ban" class="tq-ban"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-test"></use></svg><span>Bắn thử</span></button>
+      </div>
+      <p id="tq-bao" class="tq-bao" hidden></p>
+      <div class="ctl-row">
+        <button type="button" id="btn-fx-pause" class="ctl-btn" title="Cắt ngay video hiệu ứng đang phát và giữ hàng đợi lại. Bấm Chạy là đi tiếp từ món kế tiếp. Không đụng tới Video Stream."><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-pause"></use></svg>Dừng</button>
+        <button type="button" id="btn-fx-resume" class="ctl-btn" title="Cho hàng đợi hiệu ứng chạy tiếp"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-play"></use></svg>Chạy</button>
+      </div>
+    </div>
+
+    <div class="ctl-block ctl-block-log">
+      <div class="ctl-bar">
+        <span class="vol-icon" title="Nhật ký sự kiện"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-activity-log"></use></svg></span>
+        <button type="button" class="ctl-chip is-active" id="chip-gift" data-filter="gift">Quà</button>
+        <button type="button" class="ctl-chip" id="chip-all" data-filter="all">Tất cả</button>
+        <span class="ctl-spacer"></span>
+        <button type="button" class="ctl-chip ctl-chip-clear" id="btn-log-clear" title="Xoá hết nhật ký (mọi cửa sổ) và cắt sạch sóng: hiệu ứng đang chạy tắt ngay, hàng đợi bị bỏ. Nhật ký rỗng vẫn bấm được — dùng nó khi OBS còn hiệu ứng mà ở đây không còn dòng nào.">✕</button>
+      </div>
+      <div id="ctl-log" class="ctl-log"></div>
+      <p id="ctl-log-empty" class="ctl-empty">Chưa có quà.</p>
+    </div>
+
+  </main>
+
+  <div id="pad-resize" class="flex h-3 shrink-0 items-center justify-end pr-1">
+    <span class="text-[9px] leading-none" style="color: var(--ink-muted)">◢</span>
+  </div>
+
+  <script src="/shared/thumbs.js"></script>
+  <script src="/deck/deck-core.js?v=20261010-ui-polish"></script>
+  <script src="/deck/deck-menu.js"></script>
+  <script src="/deck/chon-video.js"></script>
+  <script src="/deck/sound-board.js?v=20261010-ui-polish"></script>
+  <script src="/deck/pad.js?v=20261108-xam"></script>
+</body>
+</html>

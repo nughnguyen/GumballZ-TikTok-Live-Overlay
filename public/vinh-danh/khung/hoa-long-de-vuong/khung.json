@@ -1,0 +1,27 @@
+{
+ "ten": "Hỏa Long Đế Vương",
+ "loai": "v3",
+ "anh": "hoan-chinh.png",
+ "svga": "khung.svga",
+ "xemTruoc": "xem-truoc.webp",
+ "rong": 1024,
+ "cao": 1024,
+ "lo": {
+  "cx": 512,
+  "cy": 532,
+  "r": 210
+ },
+ "oTen": {
+  "x": 356,
+  "y": 796,
+  "rong": 312,
+  "cao": 64,
+  "imageKey": "name",
+  "mau": "#ffffff",
+  "vien": "#4a0505",
+  "minFont": 12
+ },
+ "mau": "do",
+ "day": 924,
+ "nguon": "V4 28-10-2026 — E:/avatar-vinh-danh-v4/vd-01 (manifest v4)"
+}

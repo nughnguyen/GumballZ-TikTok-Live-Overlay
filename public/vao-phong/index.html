@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hiệu ứng vào phòng</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="/vao-phong/vao-phong.css?v=20261024-tay8" />
+  <link rel="stylesheet" href="/vao-phong/tim-doi.css?v=20261019-mep-duoi" />
+  <link rel="stylesheet" href="/vao-phong/thang-cap-tim-doi.css?v=20261024-sua1" />
+</head>
+<body>
+  <!-- Hiệu ứng vào phòng (08-10-2026): MỘT Browser Source riêng, cỡ bằng khung
+       hình stream. Video ở vùng đáy (mặc định 35%), mép trên mờ dần; khung tên
+       SVGA căn giữa phía trên vùng video. ?chinh=1 = khung xem trước trong app
+       (hiện đường gióng vùng video và chỗ khung). -->
+  <div class="vp-video" id="vp-video-vung"><video id="vp-video" playsinline preload="auto"></video></div>
+  <div class="vp-khung" id="vp-khung"><div id="vp-svga"></div><div id="vp-superfan" hidden></div></div>
+  <!-- Khung Top 1–4 (Tứ Linh, 19-10-2026): WebM alpha có sẵn + dải tên người xem. -->
+  <div class="vp-top" id="vp-top"><video playsinline muted preload="auto"></video><img class="vp-top-avt" alt="" /><div class="vp-top-ten"><b></b><span></span></div></div>
+  <div class="vp-gioi" id="vp-gioi-video" hidden><span>Vào phòng · Vùng video</span></div>
+  <div class="vp-gioi vp-gioi-khung" id="vp-gioi-khung" hidden><span>Vào phòng · Khung tên</span></div>
+  <!-- Chỉnh chỗ + cỡ băng rôn Lên cấp tim đội (24-10-2026, chỉ ?chinh=1). -->
+  <div class="vp-gioi vp-gioi-tc" id="vp-gioi-tc" hidden><span>Lên cấp tim đội · kéo để dời</span></div>
+  <script src="/vao-phong/svga.min.js"></script>
+  <script src="/vao-phong/danh-hieu.js?v=20261019-bang-phu"></script>
+  <script src="/vao-phong/hien-thi.js?v=20261018-fit-text"></script>
+  <script src="/vao-phong/thang-cap-tim-doi.js?v=20261026-chu"></script>
+  <script src="/vao-phong/vao-phong.js?v=20261104-timdoi"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+ "ten": "Cute · Gấu Mật Ong",
+ "loai": "v3",
+ "anh": "hoan-chinh.png",
+ "svga": "khung.svga",
+ "xemTruoc": "xem-truoc.webp",
+ "rong": 1024,
+ "cao": 1024,
+ "lo": {
+  "cx": 512,
+  "cy": 470,
+  "r": 210
+ },
+ "oTen": {
+  "x": 322,
+  "y": 766,
+  "rong": 380,
+  "cao": 64,
+  "imageKey": "name",
+  "mau": "#8a5200",
+  "vien": "#ffffff"
+ },
+ "mau": "vang",
+ "nguon": "Bộ Cute 28-10-2026 — E:/avatar-cute/ct-03-gau-mat-ong (manifest cute-1)",
+ "day": 875
+}

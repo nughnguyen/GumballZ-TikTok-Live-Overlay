@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 48">
+  <!-- Hoa sen (04-11-2026, Chùa Công Đức) — thay con cá cạnh điểm KC trên dải Top / bảng công đức. -->
+  <defs>
+    <linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3ef"/><stop offset=".55" stop-color="#ff9cc4"/><stop offset="1" stop-color="#e8558f"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3f8"/><stop offset="1" stop-color="#ff7fb0"/></linearGradient>
+    <linearGradient id="l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be08a"/><stop offset="1" stop-color="#3f9a4f"/></linearGradient>
+  </defs>
+  <path d="M6 40c8-4 17-5 26-5s18 1 26 5c-7 5-16 7-26 7S13 45 6 40z" fill="url(#l)"/>
+  <path d="M32 38C22 37 8 31 4 20c9-1 18 3 24 11z" fill="url(#c)"/>
+  <path d="M32 38c10-1 24-7 28-18-9-1-18 3-24 11z" fill="url(#c)"/>
+  <path d="M32 38c-8-3-15-11-15-22 7 2 13 9 15 17z" fill="url(#g)"/>
+  <path d="M32 38c8-3 15-11 15-22-7 2-13 9-15 17z" fill="url(#g)"/>
+  <path d="M32 39c-6-6-8-16-0-30 8 14 6 24 0 30z" fill="url(#c)"/>
+  <path d="M32 33c-2-5-2-12 0-19 2 7 2 14 0 19z" fill="#fff" fill-opacity=".55"/>
+  <circle cx="32" cy="38" r="3" fill="#ffd45a"/>
+</svg>

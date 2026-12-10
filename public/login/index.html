@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Đăng nhập — GumballZ Live</title>
+    <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+    <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+    <style>
+      .login-page {
+        min-height: calc(100dvh - env(titlebar-area-height, 0px));
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .login-card {
+        width: 100%;
+        max-width: 400px;
+      }
+      .login-logo {
+        display: block;
+        height: 72px;
+        margin: 0 auto 12px;
+      }
+      .login-ten {
+        text-align: center;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink-strong);
+      }
+      .login-phu {
+        margin: 4px 0 22px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+      .login-error {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        background: var(--danger-soft);
+        color: var(--danger);
+        font-size: 14px;
+      }
+      .login-error[hidden] {
+        display: none;
+      }
+
+      /* ---------- Đỏ – đen 2026 (mẫu 08) ----------
+         Một thẻ giữa màn hình trên nền than có quầng đỏ mờ: logo lớn, tiêu đề
+         lớn, hai tab tách rời, nút đỏ lớn. Chữ trong tiêu đề và nút do JS đổi
+         theo chế độ đăng nhập / đăng ký — CSS chỉ lo dáng. */
+      body {
+        background:
+          radial-gradient(900px 620px at 50% 42%, rgba(170, 26, 60, 0.22), transparent 70%),
+          var(--surface-app);
+      }
+      .gumballz-the {
+        border-radius: 28px;
+        border: 1px solid #4a2b39;
+        background: linear-gradient(170deg, #1f1d25, #141318);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        padding: 34px 34px 26px;
+      }
+      .gumballz-the .btn-primary {
+        height: 46px;
+        font-size: 14px;
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+  <div id="app-loading" role="status" aria-label="Đang tải GumballZ Live"><div class="ring"></div></div>
+  <script>
+    // Goi khi trang da nap xong du lieu dau tien. Co "load" lam luoi an toan:
+    // trang nao quen goi thi man cho van tu tat, khong bao gio ket lai.
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 80); });
+  </script>
+    <main class="login-page">
+      <form class="card gumballz-the login-card" id="login-form">
+        <img class="login-logo" src="/shared/logo.png" alt="GumballZ Live" />
+        <h1 class="login-ten">Đăng nhập quản trị</h1>
+        <p class="login-phu">Nhập mật khẩu quản trị của máy chạy GumballZ Live</p>
+        <div class="field">
+          <label class="field-label" for="password">Mật khẩu quản trị</label>
+          <input
+            class="input"
+            type="password"
+            id="password"
+            name="password"
+            autocomplete="current-password"
+            required
+            autofocus
+          />
+        </div>
+        <button class="btn btn-primary" type="submit" id="submit" style="width: 100%; margin-top: 16px">
+          Đăng nhập
+        </button>
+        <p class="login-error" id="error" hidden></p>
+      </form>
+    </main>
+    <script src="/login-assets/login.js"></script>
+  </body>
+</html>

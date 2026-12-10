@@ -1,0 +1,2204 @@
+/* Lớp phủ màn hình — chỗ đứng của từng khối, bảng quà tặng, và chế độ kéo thả.
+   Mọi cỡ đo ở đây tính cho khung 1080 px (cạnh ngắn của khung hình); lop-phu.js
+   nhân cả khối lên theo cỡ thật của Browser Source, nên khung 720×1280 trông y
+   hệt khung 1080×1920, chỉ nhỏ hơn. */
+
+/* ---------- Khối ---------- */
+.khoi {
+  position: fixed;
+  width: max-content;
+  /* Mặc định trước khi cấu hình về: góc dưới phải, như bảng thả tim xưa nay. */
+  right: 1.5%;
+  bottom: 0.8%;
+  transform-origin: right bottom;
+}
+
+.khoi[hidden] {
+  display: none;
+}
+
+/* ---------- Danh sách quà tặng ----------
+   Hai kiểu: .kieu-luoi (ô vuông, ảnh trồi lên mép trên) và .kieu-thanh (thanh
+   ngang: ảnh bên trái, chữ bên phải). Lưới luôn đủ cột × dòng người dùng đặt;
+   chỗ trống là .qo-trong. */
+.qua-bang {
+  --o-rong: 150px;
+  --t-rong: 420px;
+  display: grid;
+  grid-template-columns: repeat(var(--cot, 3), var(--o-rong));
+  gap: 14px 10px;
+  font-family: "Segoe UI", "PingFang SC", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.qua-bang.kieu-thanh {
+  grid-template-columns: repeat(var(--cot, 1), var(--t-rong));
+  gap: 12px 18px;
+}
+
+.qua-bang[hidden] {
+  display: none;
+}
+
+/* Cuộn trên sóng (qua-tang.js đặt bề rộng / bề cao khung đúng số cột / dòng
+   hiện ra). Phần đệm chừa chỗ cho ảnh quà trồi lên mép trên, "+N" bay lên và
+   thanh thời gian dưới ô — margin âm trả lại đúng chừng đó nên khối không
+   phình ra. Hai mép theo chiều chạy mờ dần để ô trượt vào / ra mềm. */
+.qua-khung {
+  box-sizing: content-box;
+  overflow: hidden;
+}
+.qua-khung[hidden] {
+  display: none;
+}
+.qua-khung.cuon-ngang {
+  padding: 70px 10px 24px;
+  margin: -70px -10px -24px;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 10px, #000 calc(100% - 10px), transparent 100%);
+}
+.qua-khung.cuon-doc {
+  padding: 18px 40px;
+  margin: -18px -40px;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+}
+.qua-khung > .qua-bang {
+  will-change: transform;
+}
+/* Kiểu "vòng lặp": bảng thật + bản sao nối đuôi trong một dải trượt. Không cho
+   co lại — dải nằm trong khung hẹp hơn nó, co thì lưới bị bóp. */
+.qua-dai {
+  display: flex;
+  align-items: flex-start;
+  width: max-content;
+  will-change: transform;
+}
+.qua-dai > .qua-bang {
+  flex-shrink: 0;
+}
+.qua-bang-sao {
+  pointer-events: none;
+}
+
+/* Ảnh quà to, chữ nhỏ — như bản mẫu: người xem nhận ra món quà bằng hình,
+   chữ chỉ là lời nhắn phụ. */
+.qo {
+  position: relative;
+  width: var(--o-rong);
+  height: 196px;
+}
+
+/* Thân ô: bắt đầu từ lưng chừng ảnh quà, nên ảnh trồi lên khỏi mép trên. Ba
+   lớp chồng nhau — nền tối (luôn có), nền vàng (dẫn đầu / vừa nhận quà) và
+   viền sáng chạy vòng (vừa nhận quà) — đổi qua lại bằng opacity. */
+.qo-the {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52px;
+  bottom: 0;
+  border-radius: 14px;
+}
+
+.qo-nen,
+.qo-vang,
+.qo-vien {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.qo-nen {
+  background: rgba(46, 44, 56, 0.78);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.qo-vang {
+  overflow: hidden;
+  background: linear-gradient(180deg, #ffd740 0%, #f2b50f 40%, #cf8c04 100%);
+  border: 3px solid #ffe97a;
+  box-shadow:
+    inset 0 0 14px rgba(255, 246, 170, 0.75),
+    inset 0 -10px 18px rgba(140, 80, 0, 0.35),
+    0 0 18px rgba(255, 196, 40, 0.55);
+  opacity: 0;
+  transition: opacity 0.45s ease;
+}
+
+.qo.vang .qo-vang,
+.qo.chay .qo-vang {
+  opacity: 1;
+}
+
+/* Vệt loé lướt qua nền vàng — chỉ khi ô vừa nhận quà. */
+.qo-vang::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  bottom: -30%;
+  left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+  transform: skewX(-18deg);
+  opacity: 0;
+}
+
+.qo.chay .qo-vang::after {
+  opacity: 1;
+  animation: qo-loe 2.4s ease-in-out infinite;
+}
+
+@keyframes qo-loe {
+  0%,
+  45% {
+    left: -70%;
+  }
+  80%,
+  100% {
+    left: 135%;
+  }
+}
+
+/* Viền sáng chạy vòng quanh ô: một dải chuyển màu hình nón xoay tròn, khoét
+   rỗng ở giữa chỉ chừa lại vành 6px. Hai đầu sáng đối xứng nhau, như bản mẫu. */
+@property --goc {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.qo-vien {
+  inset: -4px;
+  border-radius: 18px;
+  padding: 6px;
+  background: conic-gradient(
+    from var(--goc),
+    rgba(255, 214, 64, 0) 0deg,
+    rgba(255, 214, 64, 0) 100deg,
+    #ffc21a 150deg,
+    #fffbe6 178deg,
+    rgba(255, 214, 64, 0) 182deg,
+    rgba(255, 214, 64, 0) 280deg,
+    #ffc21a 330deg,
+    #fffbe6 358deg,
+    rgba(255, 214, 64, 0) 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  filter: drop-shadow(0 0 8px rgba(255, 210, 60, 1));
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.qo.chay .qo-vien {
+  opacity: 1;
+  animation: qo-quay 1.8s linear infinite;
+}
+
+@keyframes qo-quay {
+  to {
+    --goc: 360deg;
+  }
+}
+
+/* Ảnh quà: đè lên mép trên thân ô. ĐỨNG YÊN — chỉ chuyển động khi ô đang
+   chạy viền vàng. */
+.qo-anh-khung {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 104px;
+  height: 104px;
+  margin-left: -52px;
+  z-index: 2;
+}
+
+.qo-anh {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.35));
+  user-select: none;
+}
+
+.qo-anh-trong {
+  font-size: 68px;
+  line-height: 104px;
+  text-align: center;
+}
+
+.qo.chay .qo-anh {
+  animation: qo-nhun 1.3s ease-in-out infinite;
+}
+
+@keyframes qo-nhun {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+  25% {
+    transform: translateY(-7px) rotate(-6deg) scale(1.06);
+  }
+  50% {
+    transform: translateY(0) rotate(0) scale(1);
+  }
+  75% {
+    transform: translateY(-4px) rotate(6deg) scale(1.04);
+  }
+}
+
+/* Viên thuốc mang con số. */
+.qo-so {
+  position: absolute;
+  left: 50%;
+  top: 98px;
+  transform: translateX(-50%);
+  height: 42px;
+  min-width: 80px;
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+}
+
+.qo-so-nen {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(20, 18, 26, 0.85);
+  transition: background-color 0.4s ease;
+}
+
+.qo.vang .qo-so-nen,
+.qo.chay .qo-so-nen {
+  background: rgba(78, 44, 0, 0.5);
+}
+
+.qo-so-chu {
+  position: relative;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1;
+  color: #f6e8a2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+.qo.vang .qo-so-chu,
+.qo.chay .qo-so-chu {
+  color: #fff7da;
+}
+
+/* Chữ trên ô: nhỏ, đậm. Vừa ô thì nằm giữa; dài hơn thì chạy ngang. */
+.qo-nhan {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 148px;
+  height: 38px;
+  overflow: hidden;
+  z-index: 3;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 38px;
+  color: #fff;
+  letter-spacing: -0.1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8), 0 0 5px rgba(0, 0, 0, 0.35);
+}
+
+.qo-nhan.co-cuon {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 12px), transparent 100%);
+}
+
+.qo-nhan-cuon {
+  display: flex;
+  justify-content: center;
+  min-width: 100%;
+  width: max-content;
+  white-space: nowrap;
+}
+
+.qo-nhan-chu {
+  flex-shrink: 0;
+}
+
+.qo-nhan-cuon.dang-cuon {
+  justify-content: flex-start;
+  animation: qo-cuon var(--cuon-giay, 6s) linear infinite;
+}
+
+.qo-nhan-cuon.dang-cuon .qo-nhan-chu {
+  padding-right: 40px;
+}
+
+@keyframes qo-cuon {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.qo.vang .qo-nhan,
+.qo.chay .qo-nhan {
+  text-shadow: 0 1px 2px rgba(110, 58, 0, 0.9), 0 0 5px rgba(110, 58, 0, 0.5);
+}
+
+/* ---------- Cú nảy khi nhận quà ---------- */
+.qo.nhan-qua {
+  animation: qo-nay 0.7s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+
+@keyframes qo-nay {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12);
+  }
+  60% {
+    transform: scale(0.97);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.qo-cong {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  font-size: 26px;
+  font-weight: 900;
+  color: #ffe066;
+  white-space: nowrap;
+  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.75), 0 0 10px rgba(255, 170, 0, 0.55);
+  opacity: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 5;
+}
+
+.qo-cong.bay {
+  animation: qo-bay 1.3s ease-out forwards;
+}
+
+@keyframes qo-bay {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 10px) scale(0.7);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.12);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -62px) scale(1);
+  }
+}
+
+/* ---------- Kiểu thanh ngang ----------
+   Ảnh quà bên trái trồi ra khỏi mép trái của thanh (như ô vuông trồi lên mép
+   trên), viên thuốc số nằm dưới chân ảnh, chữ to bên phải. Cùng ba lớp nền /
+   vàng / viền sáng như ô vuông, nên hiệu ứng nhận quà y hệt. */
+.kieu-thanh .qo {
+  width: var(--t-rong);
+  height: 100px;
+}
+
+.kieu-thanh .qo-the {
+  left: 48px;
+  right: 0;
+  top: 10px;
+  bottom: 10px;
+  border-radius: 18px;
+}
+
+.kieu-thanh .qo-vien {
+  border-radius: 22px;
+}
+
+.kieu-thanh .qo-anh-khung {
+  left: 0;
+  top: 0;
+  width: 96px;
+  height: 96px;
+  margin-left: 0;
+}
+
+.kieu-thanh .qo-anh-trong {
+  font-size: 62px;
+  line-height: 96px;
+}
+
+.kieu-thanh .qo-so {
+  left: 48px;
+  top: 66px;
+  height: 34px;
+  min-width: 60px;
+  padding: 0 10px;
+}
+
+.kieu-thanh .qo-so-chu {
+  font-size: 24px;
+}
+
+.kieu-thanh .qo-nhan {
+  left: 108px;
+  right: 18px;
+  top: 28px;
+  height: 44px;
+  font-size: 32px;
+  line-height: 44px;
+}
+
+.kieu-thanh .qo-nhan-cuon {
+  justify-content: flex-start;
+}
+
+.kieu-thanh .qo-cong {
+  left: 48px;
+  top: 4px;
+}
+
+/* ---------- Chỗ trống trong lưới ----------
+   Trên sóng: giữ đúng chỗ nhưng vô hình — cái người dùng xếp trong app là cái
+   người xem thấy. Trong khung kéo thả: khung nét đứt có dấu "+", bấm vào để đặt
+   quà. */
+.qo-trong {
+  position: relative;
+  width: var(--o-rong);
+  height: 196px;
+  visibility: hidden;
+}
+
+.kieu-thanh .qo-trong {
+  width: var(--t-rong);
+  height: 100px;
+}
+
+.che-do-chinh .qo-trong {
+  visibility: visible;
+  cursor: pointer;
+}
+
+.qo-trong-cong {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 52px;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px dashed rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  background: rgba(20, 20, 26, 0.4);
+  color: rgba(255, 255, 255, 0.85);
+  font: 300 76px/1 "Segoe UI", system-ui, sans-serif;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.kieu-thanh .qo-trong-cong {
+  top: 10px;
+  bottom: 10px;
+  border-radius: 18px;
+  font-size: 64px;
+}
+
+.che-do-chinh .qo-trong:hover .qo-trong-cong {
+  border-color: #25f4ee;
+  background: rgba(37, 244, 238, 0.14);
+  color: #25f4ee;
+}
+
+/* ---------- Chế độ kéo thả (?chinh=1) ----------
+   Trang đang nằm trong khung xem trước, thu nhỏ còn chừng một phần ba — nên
+   viền, chữ và tay nắm đều dày gấp ba so với thứ muốn nhìn thấy. */
+.che-do-chinh .khoi {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.che-do-chinh .khoi.dang-keo {
+  cursor: grabbing;
+}
+
+.che-do-chinh .khoi::after {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  border: 5px dashed rgba(255, 255, 255, 0.7);
+  border-radius: 20px;
+  pointer-events: none;
+  z-index: 50;
+}
+
+.che-do-chinh .khoi:hover::after {
+  border-color: #25f4ee;
+}
+
+.che-do-chinh .khoi.dang-chon::after {
+  border: 6px solid #fe2c55;
+  box-shadow: 0 0 0 4px rgba(254, 44, 85, 0.25);
+}
+
+.che-do-chinh .khoi::before {
+  content: attr(data-nhan);
+  position: absolute;
+  left: -14px;
+  bottom: calc(100% + 20px);
+  padding: 4px 11px;
+  border-radius: 9px;
+  background: rgba(0, 0, 0, 0.78);
+  color: #fff;
+  font: 700 22px/1.2 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 51;
+}
+
+.che-do-chinh .khoi.dang-chon::before {
+  background: #e51447;
+}
+
+.che-do-chinh .khoi[data-ngang="phai"]::before {
+  left: auto;
+  right: -14px;
+}
+
+/* Khối sát mép trên thì nhãn xuống dưới, kẻo nó trồi ra ngoài khung. */
+.che-do-chinh .khoi.nhan-duoi::before {
+  bottom: auto;
+  top: calc(100% + 22px);
+}
+
+.che-do-chinh .khoi.dang-tat > * {
+  opacity: 0.35;
+}
+
+/* Chữ sửa được ngay trên khung: rê chuột vào thì gạch chân chấm, bấm đúp để
+   sửa. */
+.che-do-chinh .qo-nhan,
+.che-do-chinh .title-text {
+  cursor: text;
+}
+
+.che-do-chinh .qo-nhan:hover,
+.che-do-chinh .title-text:hover {
+  text-decoration: underline dashed rgba(255, 255, 255, 0.8);
+  text-underline-offset: 4px;
+}
+
+.che-do-chinh .dang-sua-chu {
+  outline: 4px solid #fe2c55;
+  outline-offset: 4px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.55);
+  cursor: text;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+  overflow: visible;
+  user-select: text;
+}
+
+.che-do-chinh .qo.o-chon .qo-the {
+  outline: 5px solid #25f4ee;
+  outline-offset: 6px;
+}
+
+/* Tay nắm đổi cỡ: bốn góc (tròn) + bốn cạnh (thanh dẹt) của khối đang chọn. */
+.tay-co {
+  position: fixed;
+  z-index: 120;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: #fff;
+  border: 7px solid #fe2c55;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  touch-action: none;
+}
+
+.tay-co.canh {
+  width: 64px;
+  height: 26px;
+  margin: -13px 0 0 -32px;
+  border-radius: 13px;
+  border-width: 6px;
+}
+
+.tay-co.canh[data-hx="-1"],
+.tay-co.canh[data-hx="1"] {
+  width: 26px;
+  height: 64px;
+  margin: -32px 0 0 -13px;
+}
+
+.tay-co[hidden] {
+  display: none;
+}
+
+.co-hien {
+  position: fixed;
+  z-index: 121;
+  padding: 6px 14px;
+  border-radius: 10px;
+  background: #e51447;
+  color: #fff;
+  font: 800 30px/1.2 "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+  transform: translate(-50%, -140%);
+}
+
+.co-hien[hidden] {
+  display: none;
+}
+
+.duong-giong {
+  position: fixed;
+  z-index: 100;
+  background: #25f4ee;
+  box-shadow: 0 0 6px rgba(37, 244, 238, 0.8);
+  pointer-events: none;
+}
+
+.duong-giong.doc {
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+}
+
+.duong-giong.ngang {
+  left: 0;
+  right: 0;
+  height: 4px;
+  margin-top: -2px;
+}
+
+.duong-giong[hidden] {
+  display: none;
+}
+
+/* ---------- Hủ quà ----------
+   Thành hủ và viên quà vẽ trên canvas #hu-canvas (dưới mọi khối). Khối DOM chỉ
+   mang tên trên miệng hủ, thanh báo và hộp trong suốt #hu-than (440×560) mà
+   canvas đọc vị trí + cỡ mỗi khung hình. Xem hu-qua.js. */
+.hu-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.hu-canvas[hidden] {
+  display: none;
+}
+
+#khoi-hu {
+  --hu-vien: #2f7fe0;
+  --hu-bong: #1b4f9c;
+}
+#khoi-hu[data-mau="hong"] {
+  --hu-vien: #e0457f;
+  --hu-bong: #9c2152;
+}
+#khoi-hu[data-mau="vang"] {
+  --hu-vien: #d99a12;
+  --hu-bong: #8a5a00;
+}
+#khoi-hu[data-mau="tim"] {
+  --hu-vien: #8b5cf6;
+  --hu-bong: #4c2a99;
+}
+
+.hu-khung {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 66px;
+  width: 470px;
+}
+
+.hu-than {
+  position: relative;
+  width: 440px;
+  height: 560px;
+}
+
+/* Tên kênh trên miệng hủ: chữ nổi viền dày, nhún nhẹ — như bản mẫu 2.
+   Cỡ (--hu-ten-co) và màu (--hu-ten-mau) do hu-qua.js đặt theo cfg.coChu /
+   cfg.mauChu, tên dài tự thu nhỏ; mặc định đúng 70px chữ trắng như xưa nay.
+   Viền, bóng và chỗ đứng co giãn theo cỡ chữ để chữ nhỏ không bị viền đè. Bốn
+   skin mới đặt chữ vào bảng tên — xem jar-skins/gumballz-jar-skin.css. */
+.hu-ten {
+  position: absolute;
+  left: 50%;
+  top: calc(4.5px - var(--hu-ten-co, 70px) * 0.55);
+  transform: translateX(-50%);
+  max-width: 520px;
+  padding: 0 10px;
+  white-space: nowrap;
+  font: 900 var(--hu-ten-co, 70px) / 1.1 "Segoe UI Black", "Arial Rounded MT Bold", "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 1px;
+  color: var(--hu-ten-mau, #fff);
+  -webkit-text-stroke: calc(var(--hu-ten-co, 70px) / 14) var(--hu-vien);
+  paint-order: stroke fill;
+  text-shadow:
+    0 calc(var(--hu-ten-co, 70px) * 0.086) 0 var(--hu-bong),
+    0 calc(var(--hu-ten-co, 70px) * 0.17) calc(var(--hu-ten-co, 70px) * 0.29) rgba(0, 0, 0, 0.45);
+  animation: hu-ten-nhun 3.2s ease-in-out infinite;
+  z-index: 2;
+}
+
+.hu-ten[hidden],
+.hu-ten:empty {
+  display: none;
+}
+
+@keyframes hu-ten-nhun {
+  0%,
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(-1.5deg);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-8px) rotate(1.5deg);
+  }
+}
+
+/* Thanh báo: ai vừa tặng gì ×N. Vạch vàng ở đáy chạy lùi hết thời gian hiện. */
+.hu-thong-bao {
+  position: relative;
+  width: 470px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 22px 6px 12px;
+  border-radius: 999px;
+  background: rgba(22, 19, 30, 0.86);
+  border: 2px solid rgba(255, 214, 90, 0.55);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  font-family: "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(-14px) scale(0.96);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+
+.hu-thong-bao[hidden] {
+  display: none;
+}
+
+/* Nhỏ lại một chút (04-10-2026, theo yêu cầu chủ). zoom thu cả chỗ chiếm
+   trong khối, transform vẫn để dành cho hoạt ảnh hiện / ẩn. */
+.hu-thong-bao {
+  zoom: 0.82;
+}
+
+.hu-thong-bao.hien {
+  visibility: visible;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.2, 1.4, 0.4, 1), visibility 0s;
+}
+
+/* Ảnh người tặng trong khung; top 1 / 2 / 3 của phiên thì khung vàng / bạc /
+   đồng (cùng bộ màu với hàng top trong hủ), top 1 thêm vương miện. */
+.hu-tb-ava-khung {
+  position: relative;
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.hu-tb-ava {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2a2633;
+}
+
+.hu-tb-hang {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  font: 900 16px/1 "Segoe UI", system-ui, sans-serif;
+  font-style: normal;
+  color: #3b2600;
+}
+
+.hu-tb-ava-khung[class*="hang-"] .hu-tb-hang {
+  display: flex;
+}
+
+.hu-tb-ava-khung.hang-1::before {
+  content: "👑";
+  position: absolute;
+  left: 50%;
+  top: -30px;
+  font-size: 30px;
+  line-height: 1;
+  transform: translateX(-50%) rotate(-8deg);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+  animation: hu-vuong 1.8s ease-in-out infinite;
+}
+
+/* ---------- Khung vinh danh vàng / bạc / đồng (dùng chung) ---------- */
+@property --goc-top {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+.hang-1 > .hu-top-khung,
+.hu-tb-ava-khung.hang-1,
+.hang-1 .hu-top-khung b,
+.hu-tb-ava-khung.hang-1 .hu-tb-hang {
+  background: conic-gradient(from var(--goc-top), #fff7b8, #ffc107, #ff8f00, #ffd54f, #fff7b8);
+}
+
+.hang-2 > .hu-top-khung,
+.hu-tb-ava-khung.hang-2,
+.hang-2 .hu-top-khung b,
+.hu-tb-ava-khung.hang-2 .hu-tb-hang {
+  background: conic-gradient(from var(--goc-top), #ffffff, #cfd8dc, #8fa3ad, #eceff1, #ffffff);
+}
+
+.hang-3 > .hu-top-khung,
+.hu-tb-ava-khung.hang-3,
+.hang-3 .hu-top-khung b,
+.hu-tb-ava-khung.hang-3 .hu-tb-hang {
+  background: conic-gradient(from var(--goc-top), #ffe3c2, #e0965a, #9c5226, #f3c197, #ffe3c2);
+}
+
+.hang-1 > .hu-top-khung,
+.hu-tb-ava-khung.hang-1 {
+  box-shadow: 0 0 20px rgba(255, 193, 7, 0.8);
+}
+
+.hang-2 > .hu-top-khung,
+.hu-tb-ava-khung.hang-2 {
+  box-shadow: 0 0 16px rgba(220, 230, 240, 0.7);
+}
+
+.hang-3 > .hu-top-khung,
+.hu-tb-ava-khung.hang-3 {
+  box-shadow: 0 0 16px rgba(224, 150, 90, 0.7);
+}
+
+.hu-top-khung,
+.hu-tb-ava-khung[class*="hang-"] {
+  animation: hu-top-quay 4s linear infinite;
+}
+
+@keyframes hu-top-quay {
+  to {
+    --goc-top: 360deg;
+  }
+}
+
+/* Không có ảnh (hay ảnh lỗi): chữ cái đầu trên nền tối. */
+.khong-anh > img {
+  visibility: hidden;
+}
+
+.khong-anh::after {
+  content: attr(data-chu);
+  position: absolute;
+  inset: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5b4b8a, #2a2633);
+  color: #fff;
+  font: 900 30px/1 "Segoe UI", system-ui, sans-serif;
+}
+
+/* ---------- Top 3 trong hủ ---------- */
+.hu-top {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 116px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 14px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.hu-top[hidden],
+.hu-top-o[hidden] {
+  display: none;
+}
+
+.hu-top.mau {
+  opacity: 0.55;
+}
+
+.hu-top-o {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 124px;
+  animation: hu-top-noi 3.4s ease-in-out infinite;
+}
+
+.hu-top-o.hang-1 {
+  order: 2;
+  width: 146px;
+  margin-top: -14px;
+}
+
+.hu-top-o.hang-2 {
+  order: 1;
+  margin-top: 30px;
+  animation-delay: -1.1s;
+}
+
+.hu-top-o.hang-3 {
+  order: 3;
+  margin-top: 30px;
+  animation-delay: -2.2s;
+}
+
+.hu-top-o.moi {
+  animation: hu-top-pop 0.65s cubic-bezier(0.2, 1.6, 0.4, 1), hu-top-noi 3.4s ease-in-out 0.65s infinite;
+}
+
+.hu-top-khung {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  padding: 6px;
+  border-radius: 50%;
+}
+
+.hang-1 > .hu-top-khung {
+  width: 120px;
+  height: 120px;
+  padding: 7px;
+}
+
+.hu-top-khung img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #2a2633;
+  border: 3px solid rgba(0, 0, 0, 0.35);
+  box-sizing: border-box;
+}
+
+.hu-top-khung b {
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  font: 900 20px/1 "Segoe UI", system-ui, sans-serif;
+  color: #3b2600;
+  z-index: 1;
+}
+
+.hu-top-vuong {
+  font-size: 46px;
+  line-height: 1;
+  margin-bottom: -12px;
+  z-index: 2;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.45));
+  animation: hu-vuong 1.8s ease-in-out infinite;
+}
+
+/* Tên dài xuống tối đa hai dòng thay vì bị cắt cụt ở dòng đầu. */
+.hu-top-ten {
+  margin-top: 14px;
+  max-width: 100%;
+  font: 800 20px/1.12 "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  color: #fff;
+  -webkit-text-stroke: 4px rgba(20, 16, 30, 0.8);
+  paint-order: stroke fill;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  word-break: break-word;
+}
+
+.hang-1 .hu-top-ten {
+  color: #ffe27a;
+  font-size: 22px;
+}
+
+@keyframes hu-top-noi {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes hu-top-pop {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes hu-vuong {
+  0%,
+  100% {
+    transform: translateX(var(--vuong-x, 0)) rotate(-8deg) translateY(0);
+  }
+  50% {
+    transform: translateX(var(--vuong-x, 0)) rotate(8deg) translateY(-4px);
+  }
+}
+
+.hu-tb-ava-khung.hang-1::before {
+  --vuong-x: -50%;
+}
+
+.hu-tb-chu {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.15;
+}
+
+.hu-tb-ten {
+  font-size: 28px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hu-tb-dong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 22px;
+  color: #d8d2e6;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.hu-tb-anh {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.hu-tb-anh[hidden] {
+  display: none;
+}
+
+.hu-tb-so {
+  flex-shrink: 0;
+  font-size: 42px;
+  font-weight: 900;
+  color: #ffd23f;
+  -webkit-text-stroke: 2px #6b4a00;
+  paint-order: stroke fill;
+}
+
+.hu-tb-so.nay {
+  animation: hu-tb-nay 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes hu-tb-nay {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.35);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.hu-tb-vach {
+  position: absolute;
+  left: 34px;
+  right: 34px;
+  bottom: 7px;
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #ffe066, #ffb700);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.hu-thong-bao.chay-vach .hu-tb-vach {
+  animation: hu-tb-vach var(--tb-giay, 4s) linear forwards;
+}
+
+@keyframes hu-tb-vach {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Chưa có quyền dùng (chỉ trong khung kéo thả): hủ vẫn hiện để đặt chỗ, kèm
+   lời nhắc mở khoá. */
+.hu-khoa {
+  position: absolute;
+  left: 40px;
+  right: 40px;
+  top: 42%;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: rgba(15, 12, 22, 0.82);
+  color: #fff;
+  text-align: center;
+  font: 800 30px/1.3 "Segoe UI", system-ui, sans-serif;
+  z-index: 3;
+}
+
+.hu-khoa small {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 600;
+  color: #cfc8dc;
+}
+
+.hu-khoa[hidden] {
+  display: none;
+}
+
+.che-do-chinh .hu-ten {
+  cursor: text;
+}
+
+.che-do-chinh .hu-ten:hover {
+  text-decoration: underline dashed rgba(255, 255, 255, 0.8);
+  text-underline-offset: 6px;
+}
+
+/* Trong khung kéo thả thanh báo luôn giữ chỗ (mờ) để thấy nó nằm đâu. */
+.che-do-chinh .hu-thong-bao:not(.hien) {
+  visibility: visible;
+  opacity: 0.35;
+  transform: none;
+}
+
+/* ---------- Bốn hủ 3D (jar-3d/, 28-09-2026) ----------
+   hu-qua.js đặt data-skin lên #khoi-hu khi PNG của hủ đã tải xong. PNG là khung
+   VUÔNG 440×440, nên hộp #hu-than đổi sang vuông theo (classic vẫn 440×560).
+   Tên hủ nằm trong bảng tên của PNG: chỗ đứng + cỡ do GumballZJar3D.styleTitle đặt
+   thẳng lên phần tử (theo %), chữ nổi là SVG của text-3d.js — ở đây chỉ gỡ
+   những thứ của chữ classic (nhún, dịch giữa, viền, bóng). */
+#khoi-hu[data-skin] .hu-than {
+  height: 440px;
+}
+
+/* Chữ đã vào bảng tên, không còn nhô trên miệng hủ như classic: thanh báo xích
+   lại gần (vành PNG còn chừa ~24px trong suốt phía trên). */
+#khoi-hu[data-skin] .hu-khung {
+  gap: 30px;
+}
+
+#khoi-hu[data-skin] .hu-ten {
+  transform: none;
+  animation: none;
+  max-width: none;
+  padding: 0;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  z-index: 2;
+}
+
+/* jar-3d.css tắt chuột trên tên (dành cho trang xem thử); trong khung kéo thả
+   phải bật lại để nhấp đúp sửa tên. */
+.che-do-chinh #khoi-hu[data-skin] .hu-ten {
+  pointer-events: auto;
+}
+
+.che-do-chinh #khoi-hu[data-skin] .hu-ten:hover {
+  text-decoration: none;
+  outline: 2px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* Đang sửa: chữ nổi đã thay bằng chữ thường (lop-phu.js) — cỡ vừa gõ, dễ đọc. */
+#khoi-hu[data-skin] .hu-ten.dang-sua-chu {
+  font: 800 32px/1.2 "Segoe UI", system-ui, sans-serif !important;
+  color: #fff;
+  overflow: visible;
+}
+
+/* Hủ 3D thấp hơn: hàng top 3 nhỏ lại, đứng ngay dưới bảng tên. */
+#khoi-hu[data-skin] .hu-top {
+  top: 150px;
+  transform: scale(0.8);
+  transform-origin: 50% 0;
+}
+
+/* Khung hoàng gia (top-frames/): vương miện của khung nhô cao hơn khung tròn cũ,
+   nên hạ cả hàng xuống một chút cho khỏi chạm bảng tên / miệng hủ. */
+.hu-top.gumballz-ranks-ready {
+  top: 150px;
+}
+#khoi-hu[data-skin] .hu-top.gumballz-ranks-ready {
+  top: 164px;
+  transform: scale(0.86);
+}
+.hu-top.gumballz-ranks-ready .hu-top-o.hang-1 {
+  margin-top: 0;
+}
+.hu-top.gumballz-ranks-ready .hu-top-o.hang-2,
+.hu-top.gumballz-ranks-ready .hu-top-o.hang-3 {
+  margin-top: 26px;
+}
+
+/* ---------- Hủ quà: số món dưới tên top 3 + dòng chạy ở đáy hủ (03-10-2026) ----------
+   "×N" = số món người đó đã tặng trong phiên. Dòng chạy: một người một lượt,
+   top 1 → top 10 (tên + số xu) rồi quay lại — hu-qua.js veChay(). */
+.hu-top-so {
+  display: flex;
+  align-items: center;
+  margin-top: 2px;
+  font: 900 18px/1 "Segoe UI", system-ui, sans-serif;
+  color: #ffe27a;
+  -webkit-text-stroke: 4px rgba(20, 16, 30, 0.85);
+  paint-order: stroke fill;
+  letter-spacing: 0.5px;
+}
+
+.hu-top-so:empty {
+  display: none;
+}
+
+.hang-1 .hu-top-so {
+  font-size: 20px;
+}
+
+.hu-top-so .hu-xu {
+  width: 20px;
+  height: 20px;
+  margin-left: 4px;
+}
+
+/* Nằm DƯỚI hẳn đáy hủ, cách một khoảng nhỏ (04-10-2026). Hộp 3D còn chừa
+   ~15px trong suốt dưới đáy PNG nên kéo lên một chút cho cùng khoảng hở. */
+.hu-chay {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 8px);
+  transform: translateX(-50%);
+  width: 340px;
+  height: 46px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border-radius: 23px;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(40, 26, 8, 0.92), rgba(16, 10, 4, 0.92));
+  border: 2px solid rgba(255, 210, 110, 0.85);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 200, 0.35);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.hu-chay[hidden] {
+  display: none;
+}
+
+.hu-chay.mau {
+  opacity: 0.55;
+}
+
+#khoi-hu[data-skin] .hu-chay {
+  top: calc(100% - 6px);
+  width: 300px;
+}
+
+.hu-chay-dong {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 100%;
+  color: #fff;
+  font: 800 21px/1 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+}
+
+.hu-chay-dong.vao {
+  animation: hu-chay-vao 0.45s cubic-bezier(0.2, 1.2, 0.4, 1);
+}
+
+.hu-chay-hang {
+  flex: none;
+  font-size: 24px;
+  color: #ffd76a;
+}
+
+.hu-chay-ten {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hu-chay-xu {
+  flex: none;
+  color: #ffd76a;
+  font-weight: 900;
+}
+
+.hu-chay-xu {
+  display: flex;
+  align-items: center;
+}
+
+.hu-xu {
+  width: 24px;
+  height: 24px;
+  margin-left: 6px;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.5));
+}
+
+@keyframes hu-chay-vao {
+  0% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Vạc Halloween: the donor row fits the round chamber below the plaque. */
+#khoi-hu[data-skin="halloween"] .hu-top,
+#khoi-hu[data-skin="halloween"] .hu-top.gumballz-ranks-ready {top:159px;transform:scale(.72);}
+#khoi-hu[data-skin="halloween"] .hu-chay {top:calc(100% + 5px);width:300px;border-color:#df9044;background:linear-gradient(180deg,#351246,#170b22);box-shadow:0 0 14px #9b3fc044,inset 0 1px 0 #ffd28c55;}
+#khoi-hu[data-skin="halloween"] .hu-chay-hang,
+#khoi-hu[data-skin="halloween"] .hu-top-so {color:#ffc776;}
+
+/* Thanh thời gian hiệu ứng còn lại, ngay DƯỚI ô quà, dài bằng ô (12-10-2026).
+   Nằm trong khoảng trống giữa hai hàng ô (gap 14px / 12px) nên không đẩy lưới.
+   qua-tang.js đặt scaleX từ đầy về 0 bằng transition tuyến tính. */
+.qo-dem {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: calc(100% + 4px);
+  height: 6px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(20, 16, 28, 0.62);
+  box-shadow: inset 0 0 0 1px rgba(255, 233, 122, 0.35);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.qo-dem.hien { opacity: 1; }
+.qo-dem i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ffe97a, #ffc21a 55%, #ff9d00);
+  box-shadow: 0 0 8px rgba(255, 196, 40, 0.8);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+/* Hàng ô cuối cùng cũng có chỗ cho thanh thời gian (nằm ngoài mép dưới ô). */
+.qua-bang { padding-bottom: 12px; }
+
+/* Chờ lượt (12-10-2026): món đã tặng nhưng hiệu ứng chưa tới lượt chạy — thanh
+   đầy, đứng yên, có vệt sáng lướt qua; ô vàng "thở" nhẹ. Tới lượt thì bỏ lớp này
+   và thanh bắt đầu lùi. */
+.qo-dem.cho i {
+  background:
+    linear-gradient(100deg, transparent 0 35%, rgba(255, 255, 255, 0.85) 50%, transparent 65% 100%) 0 0 / 220% 100% no-repeat,
+    linear-gradient(90deg, #ffe97a, #ffc21a 55%, #ff9d00);
+  animation: qo-cho-luot 1.4s linear infinite;
+}
+@keyframes qo-cho-luot { from { background-position: 120% 0, 0 0; } to { background-position: -120% 0, 0 0; } }
+.qo.cho-luot .qo-the { animation: qo-tho 1.6s ease-in-out infinite; }
+@keyframes qo-tho {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.18) drop-shadow(0 0 8px rgba(255, 210, 60, 0.75)); }
+}
+
+/* Donor podium remains on the jar face. Geometry supplies a safe area below the name. */
+#khoi-hu[data-skin] .hu-khung{padding-bottom:58px}
+#khoi-hu[data-skin] .hu-top,#khoi-hu[data-skin] .hu-top.gumballz-ranks-ready{left:50%;right:auto;top:180px;width:400px;transform:translateX(-50%) scale(var(--hu-top-scale,.65));transform-origin:50% 0}
+/* Vị trí theo ảnh mẫu 1024px đã duyệt, quy về hũ gốc 440px. */
+#khoi-hu[data-skin] .hu-top[data-layout="gumballz-rim"]{width:440px;height:440px;display:block}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hu-top-o{position:absolute;width:66.6016px;margin:0;top:135.624px;animation:hu-rim-float 3.4s ease-in-out infinite}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hang-2{left:92.168px}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hang-3{left:281.23px;animation-delay:-1.7s}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hu-top-khung.gumballz-rank-ready{--top-avatar-size:37.724px}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hu-top-o.hang-1{left:181.328px;top:124.277px;width:77.3438px;margin:0}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hang-1>.hu-top-khung.gumballz-rank-ready{--top-avatar-size:43.8086px}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hu-top-ten{margin-top:14px;font-size:9px;-webkit-text-stroke:2px #14101ee6;line-height:1.15}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hang-1 .hu-top-ten{margin-top:16px;font-size:10px}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .hu-top-so{font-size:8px;white-space:nowrap}
+#khoi-hu .hu-top[data-layout="gumballz-rim"] .khong-anh::after{font-size:18px}
+@keyframes hu-rim-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+#khoi-hu[data-skin] .hu-chay{top:calc(100% + 8px)}
+#khoi-hu[data-skin] .hu-thong-bao{zoom:1}
+
+/* ==================== TRÒ CHƠI ĐẠO CHÍCH & THIÊN THẦN HỘ MỆNH (22-10-2026) ==================== */
+
+.hu-khien-nhan {
+  position: absolute;
+  right: 12px;
+  top: 58px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.92), rgba(30, 58, 138, 0.92));
+  border: 2px solid #7dd3fc;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font: 900 18px/1 "Segoe UI", system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.hu-khien-nhan[hidden] {
+  display: none !important;
+}
+
+.hu-khien-nhan.nay {
+  animation: tc-khien-nay 0.55s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes tc-khien-nay {
+  0% { transform: scale(0.7); }
+  50% { transform: scale(1.28); }
+  100% { transform: scale(1); }
+}
+
+.hu-than.co-khien::after {
+  content: "";
+  position: absolute;
+  inset: 36px 26px 22px;
+  border-radius: 46% 46% 42% 42%;
+  border: 2.5px dashed rgba(125, 211, 252, 0.55);
+  box-shadow: 0 0 26px rgba(56, 189, 248, 0.28), inset 0 0 22px rgba(56, 189, 248, 0.16);
+  pointer-events: none;
+  z-index: 2;
+  animation: tc-vong-khien 4s linear infinite;
+}
+
+@keyframes tc-vong-khien {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.015); }
+}
+
+.hu-than.tc-rung-trom {
+  animation: tc-hu-rung 0.42s ease-in-out 3;
+}
+
+.hu-than.tc-sang-cuu {
+  filter: drop-shadow(0 0 28px rgba(253, 224, 71, 0.78));
+  transition: filter 0.3s ease;
+}
+
+.hu-than.tc-chan-khien {
+  filter: drop-shadow(0 0 32px rgba(56, 189, 248, 0.95));
+}
+
+@keyframes tc-hu-rung {
+  0%, 100% { transform: translateX(0) rotate(0deg); }
+  25% { transform: translateX(-7px) rotate(-1.5deg); }
+  75% { transform: translateX(7px) rotate(1.5deg); }
+}
+
+.hu-san-choi {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  overflow: visible;
+}
+
+/* Nhân vật hoạt hình + Thẻ người thả bên trên đầu nhân vật */
+.tc-nhan-vat {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 240px;
+  pointer-events: none;
+  animation: tc-xuat-hien 0.48s cubic-bezier(0.22, 1.35, 0.36, 1) forwards;
+}
+
+.tc-nhan-vat.tc-roi-di {
+  animation: tc-bien-mat 0.4s ease-in forwards;
+}
+
+@keyframes tc-xuat-hien {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -78%) scale(0.45);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes tc-bien-mat {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -82%) scale(0.5);
+  }
+}
+
+/* Khung Người Thả nằm ngay trên đầu nhân vật */
+.tc-nguoi-the {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 250px;
+  padding: 6px 12px 6px 7px;
+  border-radius: 999px;
+  background: rgba(15, 12, 24, 0.92);
+  border: 2px solid rgba(255, 210, 63, 0.75);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 16px rgba(255, 210, 63, 0.35);
+  margin-bottom: -6px;
+  z-index: 3;
+}
+
+.tc-nhan-vat.phe-trom .tc-nguoi-the {
+  border-color: #c084fc;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), 0 0 18px rgba(168, 85, 247, 0.55);
+}
+
+.tc-nhan-vat.phe-trom.cap-3 .tc-nguoi-the {
+  border-color: #22d3ee;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.7), 0 0 20px rgba(34, 211, 238, 0.65);
+}
+
+.tc-nhan-vat.phe-trom.cap-4 .tc-nguoi-the {
+  border-color: #f43f5e;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), 0 0 24px rgba(244, 63, 94, 0.8);
+}
+
+.tc-nhan-vat.phe-cuu .tc-nguoi-the {
+  border-color: #fde047;
+  background: linear-gradient(135deg, rgba(30, 22, 8, 0.92), rgba(66, 32, 6, 0.92));
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.65), 0 0 22px rgba(253, 224, 71, 0.65);
+}
+
+.tc-nguoi-ava-khung {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, #fa3859, #a855f7);
+  border: 2px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-nguoi-ava-khung.khong-anh::after {
+  content: attr(data-chu);
+  color: #fff;
+  font: 900 18px/1 "Segoe UI", sans-serif;
+}
+
+.tc-nguoi-ava {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tc-nguoi-ava-khung.khong-anh .tc-nguoi-ava {
+  display: none;
+}
+
+.tc-nguoi-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tc-nguoi-ten {
+  color: #fff;
+  font: 800 15px/1.15 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 175px;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.tc-nguoi-cap {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 700 12px/1.1 "Segoe UI", system-ui, sans-serif;
+  color: #e2e8f0;
+  white-space: nowrap;
+}
+
+.tc-nguoi-cap b {
+  color: #fde047;
+  font-weight: 900;
+}
+
+.tc-qua-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+
+/* Sân khấu bao quanh nhân vật + 2 huy hiệu quà TikTok Live + bóng thoại */
+.tc-san-khau-nv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-tt-badge {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.28), rgba(15, 12, 26, 0.85));
+  border: 2px solid rgba(253, 224, 71, 0.78);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6), 0 0 14px rgba(253, 224, 71, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 4;
+  animation: tc-badge-bay 1.6s ease-in-out infinite alternate;
+}
+
+.tc-nhan-vat.phe-trom .tc-tt-badge {
+  border-color: #c084fc;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65), 0 0 16px rgba(192, 132, 252, 0.6);
+}
+
+.tc-tt-badge img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+}
+
+.tc-tt-trai {
+  left: -18px;
+  top: 22px;
+}
+
+.tc-tt-phai {
+  right: -18px;
+  top: 34px;
+  animation-delay: -0.8s;
+}
+
+@keyframes tc-badge-bay {
+  0% { transform: translateY(0) rotate(-8deg) scale(0.95); }
+  100% { transform: translateY(-9px) rotate(10deg) scale(1.08); }
+}
+
+/* Bóng thoại hoạt hình của thú cưng */
+.tc-thoai {
+  position: absolute;
+  bottom: 14px;
+  padding: 4px 11px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffbeb, #fef08a);
+  border: 2px solid #f59e0b;
+  color: #451a03;
+  font: 900 11.5px/1.2 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  z-index: 5;
+  animation: tc-thoai-nay 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) 0.15s both;
+}
+
+.tc-nhan-vat.phe-trom .tc-thoai {
+  background: linear-gradient(135deg, #2e1065, #0f172a);
+  border-color: #e879f9;
+  color: #fdf4ff;
+}
+
+@keyframes tc-thoai-nay {
+  0% { opacity: 0; transform: translateY(10px) scale(0.6); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Hạt biểu tượng TikTok nổ quanh nhân vật */
+.tc-hat {
+  position: absolute;
+  font-size: 20px;
+  line-height: 1;
+  pointer-events: none;
+  z-index: 9;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.6));
+}
+
+/* Khung nhân vật 3D chi tiết chuẩn quà TikTok Live */
+.tc-hinh-khung {
+  width: 188px;
+  height: 188px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: tc-nhap-nho 1.3s ease-in-out infinite;
+}
+
+.tc-nhan-vat.cap-3 .tc-hinh-khung,
+.tc-nhan-vat.cap-4 .tc-hinh-khung {
+  width: 212px;
+  height: 212px;
+}
+
+@keyframes tc-nhap-nho {
+  0%, 100% { transform: translateY(0) scale(1) rotate(-1.5deg); }
+  50% { transform: translateY(-10px) scale(1.05) rotate(1.5deg); }
+}
+
+.tc-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-3d-aura {
+  position: absolute;
+  inset: 10%;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tc-aura, #facc15) 0%, var(--tc-glow, rgba(250, 204, 21, 0.35)) 48%, transparent 74%);
+  filter: blur(10px);
+  opacity: 0.85;
+  z-index: 1;
+  animation: tc-aura-tho 1.4s ease-in-out infinite alternate;
+}
+
+@keyframes tc-aura-tho {
+  0% { transform: scale(0.88); opacity: 0.65; }
+  100% { transform: scale(1.12); opacity: 0.98; }
+}
+
+.tc-3d-ring {
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  border: 2.5px dashed var(--tc-aura, #facc15);
+  box-shadow: 0 0 18px var(--tc-glow, rgba(250, 204, 21, 0.55));
+  opacity: 0.72;
+  z-index: 1;
+  animation: tc-quay-tron 7s linear infinite;
+}
+
+.tc-3d-img {
+  position: relative;
+  width: 96%;
+  height: 96%;
+  object-fit: contain;
+  z-index: 2;
+  filter:
+    drop-shadow(0 12px 18px rgba(0, 0, 0, 0.72))
+    drop-shadow(0 0 14px var(--tc-glow, rgba(250, 204, 21, 0.55)));
+  animation: tc-3d-nhun 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes tc-3d-nhun {
+  0% { transform: scale(0.98) translateY(2px); }
+  100% { transform: scale(1.04) translateY(-4px); }
+}
+
+.tc-3d-stage.bi-choang .tc-3d-img {
+  filter:
+     saturate(0.85)
+    drop-shadow(0 10px 16px rgba(0, 0, 0, 0.7))
+    drop-shadow(0 0 16px rgba(56, 189, 248, 0.8));
+  animation: tc-3d-choang-lac 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes tc-3d-choang-lac {
+  0% { transform: rotate(-9deg) translateX(-4px) scale(0.94); }
+  100% { transform: rotate(9deg) translateX(4px) scale(0.94); }
+}
+
+.tc-3d-choang {
+  position: absolute;
+  top: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 10px;
+  border-radius: 99px;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1.5px solid #38bdf8;
+  font-size: 16px;
+  line-height: 1.1;
+  white-space: nowrap;
+  z-index: 5;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+  animation: tc-choang-quay 0.6s ease-in-out infinite alternate;
+}
+
+@keyframes tc-choang-quay {
+  0% { transform: translateX(-50%) rotate(-6deg) scale(0.95); }
+  100% { transform: translateX(-50%) rotate(6deg) scale(1.08); }
+}
+
+@keyframes tc-quay-tron {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Nhãn kết quả dưới chân nhân vật */
+.tc-ket-qua-nhan {
+  margin-top: -8px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(15, 12, 24, 0.92);
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  color: #fef08a;
+  font: 800 13.5px/1.2 "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+  z-index: 3;
+}
+
+.tc-nhan-vat.phe-trom .tc-ket-qua-nhan {
+  color: #f0abfc;
+  border-color: rgba(192, 132, 252, 0.55);
+}
+
+.tc-nhan-vat.phe-trom.kq-bi-chan .tc-ket-qua-nhan,
+.tc-nhan-vat.phe-trom.kq-that-bai .tc-ket-qua-nhan {
+  color: #7dd3fc;
+  border-color: #38bdf8;
+}
+
+.tc-nhan-vat.phe-cuu .tc-ket-qua-nhan {
+  color: #fef08a;
+  border-color: #facc15;
+}
+
+/* Tia hút / cột sáng thánh thần */
+.tc-tia {
+  position: absolute;
+  left: 50%;
+  top: 90px;
+  width: 180px;
+  height: 290px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  border-radius: 50% 50% 35% 35%;
+  opacity: 0.78;
+  animation: tc-tia-chop 0.7s ease-in-out infinite alternate;
+}
+
+.tc-tia.phe-trom {
+  background: radial-gradient(ellipse at 50% 20%, rgba(168, 85, 247, 0.52), rgba(56, 189, 248, 0.18) 55%, transparent 80%);
+}
+
+.tc-tia.phe-trom.cap-4 {
+  width: 240px;
+  background: radial-gradient(ellipse at 50% 15%, rgba(244, 63, 94, 0.6), rgba(168, 85, 247, 0.32) 55%, transparent 82%);
+}
+
+.tc-tia.phe-cuu {
+  background: radial-gradient(ellipse at 50% 20%, rgba(253, 224, 71, 0.62), rgba(251, 191, 36, 0.22) 58%, transparent 82%);
+}
+
+@keyframes tc-tia-chop {
+  0% { opacity: 0.45; transform: translateX(-50%) scaleX(0.92); }
+  100% { opacity: 0.88; transform: translateX(-50%) scaleX(1.06); }
+}
+
+/* Viên quà bay ra / bay vào */
+.tc-vien-bay {
+  position: absolute;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.9), rgba(255, 210, 63, 0.35));
+  box-shadow: 0 0 16px rgba(255, 210, 63, 0.85);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.tc-vien-bay.phe-trom {
+  box-shadow: 0 0 18px rgba(192, 132, 252, 0.95);
+}
+
+.tc-vien-bay.vien-lon {
+  box-shadow: 0 0 26px #f43f5e, 0 0 12px #fde047;
+  border: 2px solid #fde047;
+}
+
+.tc-vien-bay img {
+  width: 82%;
+  height: 82%;
+  object-fit: contain;
+}
+
+.tc-vien-xu {
+  position: absolute;
+  bottom: -8px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: #0f172a;
+  border: 1px solid #fde047;
+  color: #fde047;
+  font: 900 10px/1.1 "Segoe UI", sans-serif;
+}
+
+/* ---------- Trò chơi Hủ quà: gắp kiểu Đào vàng + máy bay trả quà (27-10-2026) ----------
+   Vị trí / góc / độ dài do hu-tro-choi.js đặt mỗi khung; ở đây chỉ dáng vẻ.
+   Trạm + máy bay cao hơn hộp hủ nên thanh báo nhích lên khi đang diễn. */
+/* Sân khấu phủ kín màn hình: dây + đầu gắp, máy bay, chữ kết quả (px màn hình). */
+.tc-san {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Hai khối kéo thả của trò chơi: "tramgap" (nhân vật trên trạm tời) và
+   "maybay" (độ cao đường bay). Trên OBS chỉ hiện khi đang diễn; trong khung
+   kéo thả hiện mờ để đặt chỗ, đổi cỡ. */
+.tg-tram-mau {
+  display: block;
+  width: 260px;
+  height: auto;
+  user-select: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+.tg-bay-mau {
+  display: block;
+  width: 420px;
+  height: auto;
+  user-select: none;
+}
+html:not(.che-do-chinh) .khoi-tc:not(.dang-dien) img {
+  visibility: hidden;
+}
+.che-do-chinh .khoi-tc:not(.dang-dien) img {
+  opacity: 0.55;
+}
+/* Máy bay thật bay trong .tc-san — hình mẫu chỉ để đánh dấu độ cao. */
+#khoi-maybay.dang-dien .tg-bay-mau {
+  opacity: 0 !important;
+}
+
+.tg-tram,
+.tg-bay {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}
+.tg-tram { z-index: 3; opacity: 0; }
+.tg-bay { z-index: 4; transform-origin: 50% 60%; }
+.tg-bay.cap-3 { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 14px rgba(125, 211, 252, 0.6)); }
+.tg-bay.cap-4 { filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 18px rgba(251, 146, 60, 0.75)); }
+
+/* Cánh tay gắp: gốc ở chỗ dây ra của trạm, xoay quanh gốc; dây + đầu gắp
+   chạy dọc trục x = 0. */
+.tg-tay {
+  position: absolute;
+  width: 0;
+  height: 0;
+  z-index: 2;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+.tg-day {
+  position: absolute;
+  left: -3px;
+  top: 0;
+  width: 6px;
+  border-radius: 3px;
+}
+.tg-dau {
+  position: absolute;
+  height: auto;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+/* Cấp 1: dây thừng bện */
+.tg-tay.cap-1 .tg-day {
+  width: 5px;
+  left: -2.5px;
+  background: repeating-linear-gradient(160deg, #c89a5a 0 4px, #8a5a2b 4px 7px);
+}
+/* Cấp 2: xích thép */
+.tg-tay.cap-2 .tg-day {
+  background: repeating-linear-gradient(180deg, #e5e7eb 0 6px, #6b7280 6px 8px, #d1d5db 8px 12px, #4b5563 12px 13px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
+}
+/* Cấp 3: cáp thuỷ lực có vạch đèn cyan */
+.tg-tay.cap-3 .tg-day {
+  width: 7px;
+  left: -3.5px;
+  background: linear-gradient(90deg, #111827, #4b5563 45%, #111827), repeating-linear-gradient(180deg, transparent 0 14px, #22d3ee 14px 17px);
+  background-blend-mode: screen;
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.7);
+}
+/* Cấp 4: tia năng lượng thiên hà */
+.tg-tay.cap-4 .tg-day {
+  width: 8px;
+  left: -4px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.2), #fde68a 50%, rgba(168, 85, 247, 0.2));
+  box-shadow: 0 0 10px 3px rgba(192, 132, 252, 0.85), 0 0 22px 6px rgba(250, 204, 21, 0.45);
+  animation: tg-tia 0.5s ease-in-out infinite alternate;
+}
+.tg-tay.cap-4 .tg-dau {
+  filter: drop-shadow(0 0 10px rgba(192, 132, 252, 0.9)) drop-shadow(0 6px 8px rgba(0, 0, 0, 0.5));
+}
+@keyframes tg-tia {
+  from { opacity: 0.75; }
+  to { opacity: 1; }
+}
+
+/* Chữ kết quả: một dòng giữa phía trên sân khấu. */
+.tc-ket-qua-nhan.tg-kq {
+  position: absolute;
+  left: 220px;
+  margin: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 6;
+  font-size: 21px;
+  padding: 7px 18px;
+  animation: tg-kq-vao 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.tc-ket-qua-nhan.tg-kq.ben-phai {
+  transform: none;
+  animation-name: tg-kq-vao-phai;
+}
+@keyframes tg-kq-vao-phai {
+  from { opacity: 0; transform: translateX(-12px) scale(0.8); }
+  to { opacity: 1; transform: none; }
+}
+.tc-ket-qua-nhan.tg-kq.phe-trom { color: #f0abfc; border-color: rgba(192, 132, 252, 0.55); }
+.tc-ket-qua-nhan.tg-kq.phe-cuu { color: #fde68a; border-color: rgba(250, 204, 21, 0.55); }
+@keyframes tg-kq-vao {
+  from { opacity: 0; transform: translateX(-50%) scale(0.7); }
+  to { opacity: 1; transform: translateX(-50%) scale(1); }
+}
+
+/* Khiên đã bỏ (27-10-2026): chỗ huy hiệu khiên giờ là nhãn "Đã bị trộm mất
+   … xu" — luôn hiện khi còn quà bị trộm chưa được trả, giữa trên miệng hủ. */
+.hu-khien-nhan.hu-mat-xu {
+  left: 50%;
+  right: auto;
+  top: -6px;
+  translate: -50% 0;
+  gap: 6px;
+  padding: 6px 14px;
+  white-space: nowrap;
+  background: linear-gradient(135deg, rgba(127, 29, 29, 0.94), rgba(88, 28, 135, 0.94));
+  border-color: #fca5a5;
+  box-shadow: 0 0 16px rgba(248, 113, 113, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  font-size: 17px;
+}
+.hu-khien-nhan.hu-mat-xu b {
+  color: #fde047;
+  font-size: 20px;
+}
+
+/* ---------- Cây thông Noel (02-12-2026) ----------
+   hu-qua.js + cay-thong/cay-thong.js. Hộp cao 440×660 theo ảnh cây; tên nằm
+   trên băng rôn của chậu (jar-3d.js skins.noel). Top 1–3 treo như ba quả châu
+   lớn trên tán (hu-qua.js chừa chỗ, không treo quà đè lên — VUNG_TOP). */
+#khoi-hu[data-skin="noel"] .hu-than { height: 660px; }
+#khoi-hu[data-skin="noel"] .hu-top[data-layout="noel"],
+#khoi-hu[data-skin="noel"] .hu-top.gumballz-ranks-ready[data-layout="noel"] {
+  left: 0; top: 0; right: auto; width: 440px; height: 660px; display: block; transform: none; pointer-events: none;
+}
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-o { position: absolute; width: 84px; margin: 0; animation: hu-noel-chau 3.2s ease-in-out infinite; transform-origin: 50% -30px; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-o::before { content: ""; position: absolute; left: 50%; top: -26px; height: 24px; border-left: 2px solid #ffd76a; filter: drop-shadow(0 0 3px #ffcf4a); }
+#khoi-hu .hu-top[data-layout="noel"] .hang-1 { left: 178px; top: 148px; }
+#khoi-hu .hu-top[data-layout="noel"] .hang-2 { left: 95px; top: 262px; animation-delay: -1.1s; }
+#khoi-hu .hu-top[data-layout="noel"] .hang-3 { left: 261px; top: 262px; animation-delay: -2.1s; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-khung.gumballz-rank-ready { --top-avatar-size: 42px; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-ten { margin-top: 12px; font-size: 11px; line-height: 1.15; -webkit-text-stroke: 2.5px #3a0a10; paint-order: stroke fill; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-so { font-size: 10px; white-space: nowrap; -webkit-text-stroke: 2px #3a0a10; paint-order: stroke fill; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-vuong { display: none; }
+@keyframes hu-noel-chau { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+#khoi-hu[data-skin="noel"] .hu-chay { top: calc(100% + 6px); border-color: #e8b04a; background: linear-gradient(180deg, #b3121f, #6d0912); box-shadow: 0 0 14px #ff4a5a55, inset 0 1px 0 #ffe2a055; }
+#khoi-hu[data-skin="noel"] .hu-chay-hang,
+#khoi-hu[data-skin="noel"] .hu-chay-xu { color: #ffe08a; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-ten,
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-so { display: block; width: max-content; max-width: 110px; margin-left: auto; margin-right: auto; padding: 1px 7px; border-radius: 9px; background: rgba(120, 10, 24, 0.82); box-shadow: 0 0 0 1px #ffd76a88; -webkit-text-stroke: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#khoi-hu .hu-top[data-layout="noel"] .hu-top-so { margin-top: 2px; }

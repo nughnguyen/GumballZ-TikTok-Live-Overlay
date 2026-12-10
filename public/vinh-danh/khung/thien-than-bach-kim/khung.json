@@ -1,0 +1,27 @@
+{
+ "ten": "Thiên Thần Bạch Kim",
+ "loai": "v3",
+ "anh": "hoan-chinh.png",
+ "svga": "khung.svga",
+ "xemTruoc": "xem-truoc.webp",
+ "rong": 1024,
+ "cao": 1024,
+ "lo": {
+  "cx": 512,
+  "cy": 532,
+  "r": 210
+ },
+ "oTen": {
+  "x": 356,
+  "y": 820,
+  "rong": 312,
+  "cao": 64,
+  "imageKey": "name",
+  "mau": "#ffffff",
+  "vien": "#0a1f5c",
+  "minFont": 12
+ },
+ "mau": "bac",
+ "day": 950,
+ "nguon": "V4 28-10-2026 — E:/avatar-vinh-danh-v4/vd-02 (manifest v4)"
+}

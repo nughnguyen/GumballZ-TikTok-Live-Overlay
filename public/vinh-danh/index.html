@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Khung vinh danh</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>html, body { margin: 0; background: transparent; overflow: hidden; }</style>
+  <link rel="stylesheet" href="/vinh-danh/vinh-danh.css?v=20261028-lp2" />
+</head>
+<body>
+  <!-- Khung vinh danh (26-10-2026). ?the=<id> = một thẻ (mỗi thẻ một Browser
+       Source, kéo chỗ trong OBS). Không có ?the = mọi thẻ đang bật, xếp hàng.
+       ?mau=1 = khung xem trước trong app: thẻ chưa có người hiện người mẫu. -->
+  <div class="vd-san" id="vd-san"></div>
+  <script src="/likeboard/top-frames/top-frames.js"></script>
+  <!-- Khung V3: player SVGA (cùng bản với Vào phòng) + phép căn khung / tự fit tên của Codex. -->
+  <script src="/vao-phong/svga.min.js"></script>
+  <script src="/vinh-danh/ghep-khung.js?v=v3"></script>
+  <script src="/vinh-danh/vinh-danh.js?v=20261028-v4"></script>
+</body>
+</html>

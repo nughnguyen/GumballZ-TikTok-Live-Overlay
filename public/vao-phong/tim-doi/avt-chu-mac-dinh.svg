@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <!-- Ảnh chủ phòng dự phòng (26-10-2026): chỉ hiện khi app chưa đọc được ảnh
+       tài khoản đang live. Trung tính — trước đây chỗ này là avt-mau.png, tức
+       ảnh của chủ app, nên mọi máy khách đều thấy mặt chủ app. -->
+  <defs>
+    <radialGradient id="n" cx="50%" cy="38%" r="70%">
+      <stop offset="0" stop-color="#ff6fa8"/>
+      <stop offset="1" stop-color="#6a1b9a"/>
+    </radialGradient>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff3b0"/>
+      <stop offset="1" stop-color="#f2b33d"/>
+    </linearGradient>
+  </defs>
+  <circle cx="100" cy="100" r="100" fill="url(#n)"/>
+  <path d="M52 92 L66 50 L86 74 L100 40 L114 74 L134 50 L148 92 Z" fill="url(#v)" stroke="#a8620f" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="52" y="92" width="96" height="14" rx="4" fill="url(#v)" stroke="#a8620f" stroke-width="3"/>
+  <rect x="58" y="124" width="84" height="36" rx="18" fill="#ff2d55"/>
+  <text x="100" y="149" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#fff">LIVE</text>
+</svg>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GumballZ Live — Stream Deck</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <script src="/shared/tailwind.js"></script>
+  <!-- Cứu những khối .rise/.pop/.fade-in bị kẹt ở opacity 0 khi trang nạp lúc
+       cửa sổ đang ẩn. Phải nằm TRƯỚC nội dung để bắt được cả lượt nạp đầu. -->
+  <script src="/shared/hoat-anh.js"></script>
+  <script src="/shared/hop-thoai.js"></script>
+  <script src="/shared/icon.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+</head>
+<body class="h-full min-h-full">
+  <div id="app-loading" role="status" aria-label="Đang tải GumballZ Live"><div class="ring"></div></div>
+  <script>
+    // Goi khi trang da nap xong du lieu dau tien. Co "load" lam luoi an toan:
+    // trang nao quen goi thi man cho van tu tat, khong bao gio ket lai.
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 80); });
+  </script>
+  <header>
+    <div class="mx-auto flex max-w-6xl flex-wrap items-end justify-between gap-4 px-6 pb-1 pt-8">
+      <div>
+        <p class="trang-mo">Không gian làm việc</p>
+        <h1 class="trang-ten" data-video-huong-dan="stream-deck">Stream Deck</h1>
+        <p class="trang-ta">Bấm vào 1 ô để phát thẳng video đó lên overlay OBS</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-6xl flex-col gap-5 px-6 pb-10 pt-5">
+    <!-- URL overlay của riêng Stream Deck. Ở cùng trang với mấy ô bấm tay, vì
+         đây là lớp mà chúng phát ra — để lẫn với overlay hiệu ứng bên trang kia
+         thì lúc dán vào OBS rất dễ lấy nhầm cái nọ sang cái kia. Đứng ĐẦU trang
+         (28-09-2026, theo yêu cầu chủ): chép URL là việc làm trước tiên. -->
+    <section class="card card-accent card-pad rise rise-1">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-overlay"></use></svg></span>
+          <div>
+            <h2 class="card-title">Overlay Stream Deck — URL dán vào OBS</h2>
+          </div>
+        </div>
+        <button id="btn-new-deck-channel" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm overlay</button>
+      </div>
+      <div id="channel-list-deck" class="flex flex-col gap-2"></div>
+    </section>
+
+    <!-- Ô nhỏ còn một nửa so với bản trước (28-09-2026): gấp đôi số cột. -->
+    <div id="deck-grid" class="grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10 rise rise-2" style="--tile-font: 11px"></div>
+
+    <!-- Music / Sound Effect: bàn phát tiếng, đứng ngay dưới lưới video vì cả
+         hai đều là nút bấm tay và thường được bấm trong cùng một nhịp. Tiếng đi
+         ra bằng chính overlay Stream Deck ở khối bên dưới, nên không phải thêm
+         Browser Source nào vào OBS. -->
+    <section class="card card-pad rise rise-2">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-soundboard"></use></svg></span>
+          <div>
+            <h2 class="card-title">SFX / Music</h2>
+            <p class="card-hint">
+              Ô SFX: bấm lại là phát lại từ đầu. Ô Music: bấm lại là tắt, có vòng lặp; nút ⏸ tạm dừng / tiếp tục mọi nhạc.
+              Kéo thẳng file nhạc vào một ô để gán.
+            </p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <button type="button" id="btn-nhac" class="btn btn-ghost btn-sm deck-nhac" disabled title="Chưa có nhạc nào đang phát" aria-label="Tạm dừng nhạc"></button>
+          <button type="button" id="btn-sound-stop-all" class="btn btn-danger btn-sm btn-icon hidden"
+                  title="Tắt hết mọi tiếng đang kêu" aria-label="Tắt hết"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-stop"></use></svg></button>
+        </div>
+      </div>
+      <div id="sound-grid" class="grid grid-cols-6 gap-2 sm:grid-cols-8 md:grid-cols-10" style="--tile-font: 11px"></div>
+    </section>
+
+    <section class="card card-pad rise rise-2">
+      <div class="the-dau mb-4">
+        <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-activity-log"></use></svg></span>
+        <div>
+          <h2 class="card-title">Đang phát / Nhật ký</h2>
+          <p class="card-hint">Video vừa bấm từ Stream Deck và trạng thái phát của chúng.</p>
+        </div>
+      </div>
+      <div id="activity-log" class="tt-stage flex max-h-64 flex-col gap-1.5 overflow-y-auto rounded-xl p-2.5">
+        <p class="px-1 text-xs" style="color: var(--tt-text-dim)">Chưa có video nào được phát.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="/shared/thumbs.js"></script>
+  <script src="/deck/deck-core.js?v=20261010-ui-polish"></script>
+  <script src="/deck/deck-menu.js"></script>
+  <script src="/deck/chon-video.js"></script>
+  <script src="/deck/sound-board.js?v=20261010-ui-polish"></script>
+  <script src="/deck/deck.js?v=20261010-ui-polish"></script>
+  <script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+  <script src="/shared/video-huong-dan.js?v=5"></script>
+</body>
+</html>

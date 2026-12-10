@@ -1,0 +1,456 @@
+/* Khung vinh danh — trang OBS (26-10-2026). Nền trong suốt; mỗi thẻ là một
+   khung avatar chuyển động + bảng tên + dòng dưới (nhãn / số xu). */
+/* html / body (nền trong suốt) đặt trong vinh-danh/index.html — file này còn được
+   trang Lớp phủ nạp cho khối "vinhdanh", đừng đụng body của trang đó. */
+.vd-san {
+  font-family: "Segoe UI Variable", "Segoe UI", "Be Vietnam Pro", Arial, sans-serif;
+}
+
+.vd-san {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  padding: 12px;
+}
+/* Một thẻ / Browser Source: đặt sát góc trên trái để kéo chỗ trong OBS cho dễ. */
+.vd-san.mot {
+  justify-content: flex-start;
+  padding: 6px;
+}
+
+.vd-the {
+  --s0: 340px; /* cỡ khung, nhân theo % "Cỡ" của thẻ (JS đặt) */
+  --s: var(--s0);
+  --nen-ten: linear-gradient(180deg, #7a1410, #4a0907);
+  --vien-ten: #f6cf6b;
+  --nen-duoi: linear-gradient(180deg, #fff1b8, #f0b23a 55%, #b8741a);
+  --chu-duoi: #4a1d05;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--s) * 1.05);
+  animation: vd-vao 0.7s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+.vd-the[data-mau="bac"] {
+  --nen-ten: linear-gradient(180deg, #1d3570, #0c1a3f);
+  --vien-ten: #cfe2ff;
+  --nen-duoi: linear-gradient(180deg, #ffffff, #c9d6ea 55%, #7d8aa3);
+  --chu-duoi: #15213b;
+}
+.vd-the[data-mau="dong"] {
+  --nen-ten: linear-gradient(180deg, #6b2d0c, #3e1703);
+  --vien-ten: #f3b07a;
+  --nen-duoi: linear-gradient(180deg, #ffe0bf, #d98a4a 55%, #8f4a17);
+  --chu-duoi: #3a1606;
+}
+.vd-the[data-mau="hong"] {
+  --nen-ten: linear-gradient(180deg, #8a1452, #4d0a2d);
+  --vien-ten: #ffc1e0;
+  --nen-duoi: linear-gradient(180deg, #fff0f8, #ff9ccc 55%, #c2457f);
+  --chu-duoi: #4d0a2d;
+}
+
+.vd-the[data-bo-cuc="ngang"] {
+  flex-direction: row;
+  width: auto;
+  gap: calc(var(--s) * 0.04);
+}
+.vd-the[data-bo-cuc="ngang"] .vd-chu {
+  align-items: flex-start;
+  margin-top: 0;
+}
+
+.vd-khung {
+  position: relative;
+  width: var(--s);
+  height: var(--s);
+  flex-shrink: 0;
+}
+.vd-khung > .vd-avt,
+.vd-khung > .vd-avt-trong {
+  position: absolute;
+  border-radius: 50%;
+  object-fit: cover;
+  z-index: 1;
+}
+.vd-avt-trong {
+  background: radial-gradient(circle at 50% 38%, #5b5b6e, #23232d);
+}
+.vd-khung > canvas,
+.vd-khung > .vd-anh-khung {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+/* Ánh sáng thở sau khung. */
+.vd-khung::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 214, 102, 0.55), transparent 70%);
+  filter: blur(calc(var(--s) * 0.05));
+  animation: vd-tho 2.6s ease-in-out infinite;
+  z-index: 0;
+}
+.vd-the[data-mau="bac"] .vd-khung::before { background: radial-gradient(circle, rgba(160, 200, 255, 0.55), transparent 70%); }
+.vd-the[data-mau="dong"] .vd-khung::before { background: radial-gradient(circle, rgba(255, 170, 100, 0.5), transparent 70%); }
+.vd-the[data-mau="hong"] .vd-khung::before { background: radial-gradient(circle, rgba(255, 140, 200, 0.55), transparent 70%); }
+
+.vd-chu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(var(--s) * 0.02);
+  margin-top: calc(var(--s) * -0.03);
+  position: relative;
+  z-index: 3;
+  min-width: 0;
+}
+
+.vd-ten {
+  position: relative;
+  overflow: hidden;
+  max-width: calc(var(--s) * 1.05);
+  padding: calc(var(--s) * 0.018) calc(var(--s) * 0.09);
+  border-radius: 999px;
+  background: var(--nen-ten);
+  border: calc(var(--s) * 0.01) solid var(--vien-ten);
+  box-shadow: 0 0 calc(var(--s) * 0.05) rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  color: #fff;
+  font-weight: 800;
+  font-size: calc(var(--s) * 0.082);
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7);
+}
+/* Vệt sáng lướt qua bảng tên. */
+.vd-ten::after,
+.vd-duoi::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: vd-luot 3.4s ease-in-out infinite;
+}
+.vd-duoi::after { animation-delay: 0.5s; }
+
+.vd-duoi {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--s) * 0.03);
+  padding: calc(var(--s) * 0.012) calc(var(--s) * 0.08);
+  border-radius: calc(var(--s) * 0.03);
+  background: var(--nen-duoi);
+  border: calc(var(--s) * 0.008) solid rgba(80, 30, 0, 0.55);
+  box-shadow: 0 calc(var(--s) * 0.012) calc(var(--s) * 0.03) rgba(0, 0, 0, 0.45);
+  color: var(--chu-duoi);
+  font-weight: 900;
+  font-size: calc(var(--s) * 0.07);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.vd-duoi[hidden],
+.vd-duoi > [hidden] { display: none !important; }
+.vd-xu {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+}
+.vd-xu svg { width: 1.05em; height: 1.05em; }
+.vd-nhan:not([hidden]) + .vd-xu::before {
+  content: "·";
+  margin-right: 0.3em;
+  opacity: 0.6;
+}
+
+/* Người trên thẻ vừa đổi (vượt hạng): nảy lên một cái. */
+.vd-the.doi-nguoi .vd-khung { animation: vd-nay 0.8s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.vd-the.doi-xu .vd-xu { animation: vd-xu 0.6s ease-out; }
+.vd-the.mau { opacity: 0.85; }
+
+@keyframes vd-vao {
+  from { transform: scale(0.4) translateY(20%); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes vd-tho {
+  0%, 100% { opacity: 0.55; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+@keyframes vd-luot {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+@keyframes vd-nay {
+  0% { transform: scale(0.6); }
+  60% { transform: scale(1.12); }
+  100% { transform: none; }
+}
+@keyframes vd-xu {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Khung nhiều lớp (ChatGPT, 26-10-2026) ---------- */
+.vd-the[data-mau="do"] {
+  --nen-ten: linear-gradient(180deg, #a3160d, #5c0805);
+  --vien-ten: #ffd36b;
+  --nen-duoi: linear-gradient(180deg, #fff1b8, #f0b23a 55%, #b8741a);
+  --chu-duoi: #4a1d05;
+}
+.vd-the[data-mau="den"] {
+  --nen-ten: linear-gradient(180deg, #2b2b30, #0c0c0f);
+  --vien-ten: #e8b64a;
+  --nen-duoi: linear-gradient(180deg, #fff1b8, #e0a434 55%, #8f5b12);
+  --chu-duoi: #241303;
+}
+.vd-the[data-mau="tim"] {
+  --nen-ten: linear-gradient(180deg, #5d1d9c, #2c0a55);
+  --vien-ten: #ffd36b;
+  --nen-duoi: linear-gradient(180deg, #fbefff, #c99bff 55%, #7a3fc4);
+  --chu-duoi: #2c0a55;
+}
+.vd-the[data-mau="do"] .vd-khung::before { background: radial-gradient(circle, rgba(255, 90, 40, 0.55), transparent 70%); }
+.vd-the[data-mau="den"] .vd-khung::before { background: radial-gradient(circle, rgba(255, 200, 90, 0.4), transparent 70%); }
+.vd-the[data-mau="tim"] .vd-khung::before { background: radial-gradient(circle, rgba(190, 110, 255, 0.6), transparent 70%); }
+
+.vd-lop > .vd-lop-anh,
+.vd-lop > .vd-lop-sang {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.vd-lop-canh-trai { animation: vd-canh-trai 2.4s ease-in-out infinite; }
+.vd-lop-canh-phai { animation: vd-canh-phai 2.4s ease-in-out infinite; }
+.vd-lop-vuong-mien { animation: vd-mien 3s ease-in-out infinite; }
+.vd-lop-de { animation: vd-de 3s ease-in-out infinite; }
+/* Vệt sáng chạy vòng quanh khung, chỉ hiện trên phần vòng (mặt nạ = ảnh vòng). */
+.vd-lop-sang {
+  background: conic-gradient(from 0deg at 50% 52%, transparent 0deg, rgba(255, 255, 255, 0) 300deg, rgba(255, 255, 255, 0.95) 340deg, transparent 360deg);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  mix-blend-mode: screen;
+  animation: vd-quay 3.2s linear infinite;
+}
+@property --vd-goc {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+.vd-lop-sang {
+  background: conic-gradient(from var(--vd-goc) at 50% 52%, transparent 0deg, transparent 300deg, rgba(255, 255, 255, 0.9) 345deg, transparent 360deg);
+}
+.vd-hat {
+  position: absolute;
+  width: 3.2%;
+  height: 3.2%;
+  margin: -1.6% 0 0 -1.6%;
+  background: radial-gradient(circle, #fff 0 18%, rgba(255, 240, 190, 0.9) 30%, transparent 70%);
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%);
+  opacity: 0;
+  animation: vd-hat 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes vd-canh-trai {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+@keyframes vd-canh-phai {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(4deg); }
+}
+@keyframes vd-mien {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.6%); }
+}
+@keyframes vd-de {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.025); }
+}
+@keyframes vd-quay {
+  to { --vd-goc: 360deg; }
+}
+@keyframes vd-hat {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  45% { opacity: 1; transform: scale(1.15) rotate(45deg); }
+  70% { opacity: 0.2; transform: scale(0.6) rotate(90deg); }
+}
+/* Ảnh khung nhiều lớp chừa trống 120/1024 ở đáy: kéo bảng tên lên sát khung. */
+.vd-the[data-loai="lop"]:not([data-bo-cuc="ngang"]) .vd-chu {
+  margin-top: calc(var(--s) * -0.16);
+}
+
+/* ---------- Bục vinh danh + bảng tên nạm kim loại (26-10-2026, lần 2) ----------
+   Chủ: "Top 1 ở giữa, các khung nhỏ phía dưới đồng bộ cho giống phần khung".
+   Bảng tên / bảng xu: viền kim loại (--kim) cắt vát hai đầu, lòng màu của khung,
+   hai viên ngọc ở hai đầu bảng tên — cùng chất liệu với vòng khung ChatGPT. */
+.vd-the { position: relative; width: var(--s); }
+.vd-san.buc {
+  gap: 0;
+  padding-top: 24px;
+}
+.vd-san.buc .vd-the { order: 10; }
+.vd-san.buc .vd-the[data-hang="1"] { order: 2; --s: calc(var(--s0) * 1.2); z-index: 2; }
+/* Hai khung bên thấp hơn, cánh được phép chạm cánh Top 1. */
+.vd-san.buc .vd-the[data-hang="2"] { order: 1; margin: calc(var(--s0) * 0.3) calc(var(--s0) * -0.06) 0 0; }
+.vd-san.buc .vd-the[data-hang="3"] { order: 3; margin: calc(var(--s0) * 0.3) 0 0 calc(var(--s0) * -0.06); }
+
+.vd-the {
+  --kim: linear-gradient(180deg, #fff6c4 0%, #f5c955 28%, #b0690f 58%, #ffd978 82%, #8a4b08 100%);
+  --nen-ten: linear-gradient(180deg, #a3160d 0%, #5c0805 60%, #3a0402 100%);
+  --nen-duoi: linear-gradient(180deg, #4a0905, #220201);
+  --chu-kim: #ffe39a;
+  --ngoc: radial-gradient(circle at 35% 30%, #ffd0d0 0 12%, #ff2a3c 38%, #7a0010 100%);
+}
+.vd-the[data-mau="bac"] {
+  --kim: linear-gradient(180deg, #ffffff 0%, #dfe8f5 28%, #8a98b0 58%, #f3f7ff 82%, #5f6b80 100%);
+  --nen-ten: linear-gradient(180deg, #24427f 0%, #0f2149 60%, #081430 100%);
+  --nen-duoi: linear-gradient(180deg, #13244a, #070f22);
+  --chu-kim: #e9f2ff;
+  --ngoc: radial-gradient(circle at 35% 30%, #ffffff 0 12%, #6fc3ff 38%, #0d4f9a 100%);
+}
+.vd-the[data-mau="den"] {
+  --nen-ten: linear-gradient(180deg, #34343a 0%, #141417 60%, #050506 100%);
+  --nen-duoi: linear-gradient(180deg, #1c1c20, #050506);
+  --ngoc: radial-gradient(circle at 35% 30%, #fff1c2 0 12%, #e8b64a 38%, #6a4204 100%);
+}
+.vd-the[data-mau="hong"] {
+  --kim: linear-gradient(180deg, #fff2f5 0%, #f6b8c8 28%, #b85c74 58%, #ffd3df 82%, #8e3a55 100%);
+  --nen-ten: linear-gradient(180deg, #b0246a 0%, #6d0d3e 60%, #44062a 100%);
+  --nen-duoi: linear-gradient(180deg, #5a0c35, #2a0418);
+  --chu-kim: #ffe1ec;
+  --ngoc: radial-gradient(circle at 35% 30%, #fff 0 12%, #ff6fae 38%, #8a0f4c 100%);
+}
+.vd-the[data-mau="tim"] {
+  --nen-ten: linear-gradient(180deg, #7a2fc4 0%, #3f0f7a 60%, #24064a 100%);
+  --nen-duoi: linear-gradient(180deg, #3a0f6e, #170431);
+  --chu-kim: #f6e2ff;
+  --ngoc: radial-gradient(circle at 35% 30%, #fff 0 12%, #c58bff 38%, #4b1491 100%);
+}
+.vd-the[data-mau="dong"] {
+  --kim: linear-gradient(180deg, #ffe7cc 0%, #e39a5a 28%, #8f4a17 58%, #f6c08a 82%, #5e2c08 100%);
+  --nen-ten: linear-gradient(180deg, #7a3510 0%, #431a05 60%, #2a0f02 100%);
+  --nen-duoi: linear-gradient(180deg, #3f1906, #1c0902);
+  --chu-kim: #ffe2c4;
+}
+
+.vd-chu {
+  gap: calc(var(--s) * 0.012);
+  filter: drop-shadow(0 calc(var(--s) * 0.012) calc(var(--s) * 0.02) rgba(0, 0, 0, 0.6));
+}
+.vd-ten-o {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: calc(var(--s) * 0.92);
+}
+.vd-the .vd-ten {
+  max-width: 100%;
+  padding: calc(var(--s) * 0.03) calc(var(--s) * 0.11);
+  border: 0;
+  border-radius: 0;
+  background: var(--kim);
+  box-shadow: none;
+  clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+  font-size: calc(var(--s) * 0.072);
+  letter-spacing: 0.02em;
+  text-overflow: clip;
+}
+.vd-the .vd-ten::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * 0.009) calc(var(--s) * 0.012);
+  background: var(--nen-ten);
+  clip-path: polygon(6.5% 0, 93.5% 0, 100% 50%, 93.5% 100%, 6.5% 100%, 0 50%);
+  box-shadow: inset 0 calc(var(--s) * 0.006) 0 rgba(255, 255, 255, 0.22);
+}
+.vd-ten-chu {
+  position: relative;
+  z-index: 1;
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.vd-the .vd-ten::after { z-index: 2; }
+/* Hai viên ngọc ở hai đầu bảng tên. */
+.vd-ngoc {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  width: calc(var(--s) * 0.05);
+  height: calc(var(--s) * 0.05);
+  background: var(--ngoc);
+  border: calc(var(--s) * 0.006) solid #ffe39a;
+  transform: translateY(-50%) rotate(45deg);
+  box-shadow: 0 0 calc(var(--s) * 0.02) rgba(255, 255, 255, 0.5);
+  animation: vd-ngoc 2.4s ease-in-out infinite;
+}
+.vd-ngoc.trai { left: calc(var(--s) * -0.012); }
+.vd-ngoc.phai { right: calc(var(--s) * -0.012); animation-delay: 1.2s; }
+.vd-the[data-mau="bac"] .vd-ngoc { border-color: #f3f7ff; }
+.vd-the[data-mau="hong"] .vd-ngoc { border-color: #ffd3df; }
+
+.vd-the .vd-duoi {
+  padding: calc(var(--s) * 0.016) calc(var(--s) * 0.085);
+  border: 0;
+  border-radius: 0;
+  background: var(--kim);
+  box-shadow: none;
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+  color: var(--chu-kim);
+  font-size: calc(var(--s) * 0.058);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.vd-the .vd-duoi::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--s) * 0.007) calc(var(--s) * 0.01);
+  background: var(--nen-duoi);
+  clip-path: polygon(0 0, 100% 0, 94% 50%, 100% 100%, 0 100%, 6% 50%);
+}
+.vd-the .vd-duoi > span { position: relative; z-index: 1; }
+.vd-the .vd-duoi::after { z-index: 2; }
+@keyframes vd-ngoc {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.6); }
+}
+/* Ảnh khung nhiều lớp chừa trống 120/1024 ở đáy: bảng tên đè nhẹ lên viên ngọc đáy khung. */
+.vd-the[data-loai="lop"]:not([data-bo-cuc="ngang"]) .vd-chu {
+  margin-top: calc(var(--s) * -0.19);
+}
+
+/* ---------- Khung V3 (Codex, 27-10-2026) ----------
+   Bảng tên nằm sẵn trong khung (920×116 tại y896), tên vẽ vào ô chữ của khung —
+   ẩn bảng tên HTML; dưới khung chỉ còn dòng xu / chữ tự đặt. */
+.vd-the[data-loai="v3"] .vd-ten-o { display: none; }
+/* --hut = (đáy phần có hình + 8) / cao canvas, do JS đặt theo khung.json (bộ Cute ≈ 0,89). */
+.vd-the[data-loai="v3"]:not([data-bo-cuc="ngang"]) .vd-chu { margin-top: calc(var(--s) * (var(--hut, 1) - 1) - var(--s) * 0.004); }
+.vd-the[data-loai="v3"] .vd-khung::before { inset: 18% 18% 26%; }
+/* Canvas SVGA: để player tự thu 1024 → cỡ khung bằng transform; ép width ở đây là thu hai lần. */
+.vd-v3-svga { overflow: hidden; }
+.vd-v3-svga canvas { display: block; }
+.vd-khung > canvas.vd-v3-ten { inset: auto; }
+/* Top 1 (×1.2) + hai khung bên = 408 + 2×340 px — quá 1080 nếu còn lề: bỏ lề
+   ngang của bục và cho hai khung bên lấn 4% (bảng tên V3 cách mép canvas 5%,
+   nên chỉ phần trong suốt chồng lên nhau). */
+.vd-san.buc { padding-left: 0; padding-right: 0; }
+.vd-san.buc .vd-the[data-loai="v3"][data-hang="2"] { margin-right: calc(var(--s0) * -0.04); }
+.vd-san.buc .vd-the[data-loai="v3"][data-hang="3"] { margin-left: calc(var(--s0) * -0.04); }
+
+/* Trong trang Lớp phủ (khối "vinhdanh"): không rộng quá khung 1080 — nhiều thẻ thì xuống hàng. */
+.khoi > .vd-san { max-width: 1080px; box-sizing: border-box; }

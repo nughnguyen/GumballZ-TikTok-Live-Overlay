@@ -1,0 +1,98 @@
+/* Năm kiểu dải Top donate. Dùng chung cho lớp phủ OBS (overlay.css) và khung kéo trong mục Donate
+   (donate-admin), nên chỉ khai báo biến màu + hình trang trí; bố cục nằm ở từng nơi.
+   Thêm kiểu mới: thêm một khối .tk-<id> ở đây và thêm id vào TICKER_STYLES trong server/donate.js. */
+.tk-keo {      /* Kẹo ngọt — hồng tím pastel */
+  --tk-bg: linear-gradient(100deg, #ffe3f1, #f1e6ff 50%, #e0f3ff); --tk-border: #fff; --tk-glow: #ffb3d4; --tk-shadow: rgba(255,105,170,.35);
+  --tk-label: linear-gradient(135deg, #ff7eb6, #b07cff); --tk-label-ink: #fff; --tk-ink: #4a2448; --tk-rank: #c9a7ff;
+  --tk-chip: #fff; --tk-chip-ink: #ff6f61; --tk-chip-edge: #ffd0e2; --tk-sep: '✿'; --tk-sep-ink: #ffa6cf; --tk-icon: '♥';
+}
+.tk-meo {      /* Mèo hồng — tai mèo trên nhãn, dấu chân giữa các tên */
+  --tk-bg: repeating-linear-gradient(45deg, #fff0f6 0 14px, #ffe4ef 14px 28px); --tk-border: #fff; --tk-glow: #ff9cc5; --tk-shadow: rgba(255,92,154,.35);
+  --tk-label: linear-gradient(135deg, #ff8fbd, #ff5c9a); --tk-label-ink: #fff; --tk-ink: #6b2346; --tk-rank: #ffa3c8;
+  --tk-chip: #fff; --tk-chip-ink: #ff4f8b; --tk-chip-edge: #ffc2da; --tk-sep: '🐾'; --tk-sep-ink: #ff8fbd; --tk-icon: '🐱';
+}
+.tk-bien {     /* Biển xanh — bong bóng nước, hợp với con cá */
+  --tk-bg: linear-gradient(180deg, #e3f8ff, #c4ecff); --tk-border: #fff; --tk-glow: #7fd3f5; --tk-shadow: rgba(38,150,210,.35);
+  --tk-label: linear-gradient(135deg, #3cc6f0, #2b8ff0); --tk-label-ink: #fff; --tk-ink: #11486b; --tk-rank: #74c8f2;
+  --tk-chip: #fff; --tk-chip-ink: #ff7a45; --tk-chip-edge: #b5e4f7; --tk-sep: '🫧'; --tk-sep-ink: #66c2ea; --tk-icon: '🐳';
+}
+.tk-dem {      /* Đêm sao — nền xanh đêm, chữ vàng, sao lấp lánh */
+  --tk-bg: radial-gradient(circle at 20% 30%, rgba(255,255,255,.18) 0 1px, transparent 2px) 0 0 / 34px 22px, linear-gradient(100deg, #262a5c, #3b2f74 55%, #23264f); --tk-border: #ffe7a3; --tk-glow: #8f7cff; --tk-shadow: rgba(80,60,200,.45);
+  --tk-label: linear-gradient(135deg, #ffd86b, #ffae4d); --tk-label-ink: #3a2a10; --tk-ink: #fff3c9; --tk-rank: #7c6cf0;
+  --tk-chip: rgba(255,255,255,.12); --tk-chip-ink: #ffe27a; --tk-chip-edge: rgba(255,231,163,.35); --tk-sep: '✦'; --tk-sep-ink: #ffe27a; --tk-icon: '☾';
+}
+.tk-matcha {   /* Matcha kem — xanh lá nhạt, lá cây */
+  --tk-bg: linear-gradient(100deg, #f4f9e9, #fffbee 55%, #eaf5dc); --tk-border: #fff; --tk-glow: #b9dc9a; --tk-shadow: rgba(110,160,80,.35);
+  --tk-label: linear-gradient(135deg, #9ccc7a, #5b9a5b); --tk-label-ink: #fff; --tk-ink: #34492a; --tk-rank: #a9cf8c;
+  --tk-chip: #fff; --tk-chip-ink: #e86f4f; --tk-chip-edge: #d6e9c4; --tk-sep: '🍃'; --tk-sep-ink: #8cbf6b; --tk-icon: '🍵';
+}
+
+/* ==== Ba bộ giao diện (31-10-2026) — dùng chung cho dải Top + khung cảm ơn (overlay.css) ====
+   gumballz-live: đỏ–đen như app · trongsuot: không nền, chỉ viền sáng · dangyeu: Vương quốc Kẹo Mây (ảnh dang-yeu/). */
+.tk-gumballz-live {
+  --tk-bg: linear-gradient(100deg, #16161b, #1d1218 55%, #121216); --tk-border: #fe2c55; --tk-glow: rgba(254,44,85,.35); --tk-shadow: rgba(0,0,0,.45);
+  --tk-label: linear-gradient(135deg, #fe2c55, #ff6b5a); --tk-label-ink: #fff; --tk-ink: #fff; --tk-rank: #3a2a33;
+  --tk-chip: rgba(254,44,85,.16); --tk-chip-ink: #ff8aa0; --tk-chip-edge: rgba(254,44,85,.35); --tk-sep: '✦'; --tk-sep-ink: #fe2c55; --tk-icon: '♥';
+}
+.tk-trongsuot {
+  --tk-bg: transparent; --tk-border: rgba(255,255,255,.92); --tk-glow: rgba(255,255,255,.35); --tk-shadow: rgba(255,255,255,.18);
+  --tk-label: transparent; --tk-label-ink: #fff; --tk-ink: #fff; --tk-rank: transparent;
+  --tk-chip: transparent; --tk-chip-ink: #fff; --tk-chip-edge: transparent; --tk-sep: '✦'; --tk-sep-ink: rgba(255,255,255,.8); --tk-icon: '♡';
+}
+.tk-dangyeu {
+  --tk-bg: url(/donate-overlay/dang-yeu/hoa-van.webp) 0 0 / 120px, linear-gradient(100deg, #ffe3f1, #f3e8ff); --tk-border: #fff; --tk-glow: #ff9fcb; --tk-shadow: rgba(255,105,170,.4);
+  --tk-label: linear-gradient(135deg, #ff7eb6, #b07cff); --tk-label-ink: #fff; --tk-ink: #5a2a4a; --tk-rank: #c9a7ff;
+  --tk-chip: #fff; --tk-chip-ink: #ff4f8b; --tk-chip-edge: #ffc2da; --tk-sep: '♡'; --tk-sep-ink: #ff8fc1; --tk-icon: '';
+}
+
+/* ==== Năm bộ trả phí thêm 03-11-2026: noel · hoangkim · nganha · anhdao · tet (ảnh trong <bộ>/) ====
+   --a-*: ảnh của bộ cho overlay.css (.bo-anh); --e-*: màu khung cảm ơn + trò chơi. */
+.tk-noel {
+  --a-hoa-van: url(/donate-overlay/noel/hoa-van.webp); --a-vay: url(/donate-overlay/noel/vay-tay.webp); --a-goc: url(/donate-overlay/noel/goc.webp); --a-linh-vat: url(/donate-overlay/noel/linh-vat.webp); --a-hat: url(/donate-overlay/noel/hat.webp); --a-cau-hoi: url(/donate-overlay/noel/cau-hoi.webp); --a-micro: url(/donate-overlay/noel/micro.webp);
+  --tk-bg: linear-gradient(rgba(255,250,246,.72), rgba(255,250,246,.72)), var(--a-hoa-van) 0 0 / 120px, #fff6ef; --tk-border: #fff; --tk-glow: #ff8fa3; --tk-shadow: rgba(178,31,55,.4);
+  --tk-label: linear-gradient(135deg, #e2414e, #b21f37); --tk-label-ink: #fff; --tk-ink: #4a1f22; --tk-rank: #2f8f5b;
+  --tk-chip: #fff; --tk-chip-ink: #e23b4a; --tk-chip-edge: #f3cfc4; --tk-sep: '❄'; --tk-sep-ink: #7fb4e0; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #fffaf6, #fff0ea); --e-phu: rgba(255,250,246,.84); --e-vien: #fff; --e-glow: #e23b4a; --e-shadow: rgba(178,31,55,.4); --e-aura: #ffffffcc;
+  --e-ink: #4a1f22; --e-muted: #9a6b62; --e-chip: #fff; --e-chip-ink: #e23b4a; --e-chip-edge: #f3cfc4; --e-grad: linear-gradient(135deg, #e2414e, #1f7a4d); --e-option: #ffffffcc; --e-line: #f3cfc4;
+}
+.tk-hoangkim {
+  --a-hoa-van: url(/donate-overlay/hoangkim/hoa-van.webp); --a-vay: url(/donate-overlay/hoangkim/vay-tay.webp); --a-goc: url(/donate-overlay/hoangkim/goc.webp); --a-linh-vat: url(/donate-overlay/hoangkim/linh-vat.webp); --a-hat: url(/donate-overlay/hoangkim/hat.webp); --a-cau-hoi: url(/donate-overlay/hoangkim/cau-hoi.webp); --a-micro: url(/donate-overlay/hoangkim/micro.webp);
+  --tk-bg: linear-gradient(rgba(26,13,16,.72), rgba(26,13,16,.72)), var(--a-hoa-van) 0 0 / 120px, #1a0d10; --tk-border: #e8b54a; --tk-glow: rgba(232,181,74,.6); --tk-shadow: rgba(0,0,0,.5);
+  --tk-label: linear-gradient(135deg, #fff0b8, #e8b54a 45%, #b8862f); --tk-label-ink: #3a1a08; --tk-ink: #fff3d6; --tk-rank: #7a1530;
+  --tk-chip: rgba(232,181,74,.16); --tk-chip-ink: #ffe08a; --tk-chip-edge: rgba(232,181,74,.45); --tk-sep: '✦'; --tk-sep-ink: #e8b54a; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #2a1220, #160a0e); --e-phu: rgba(26,10,16,.76); --e-vien: #e8b54a; --e-glow: rgba(232,181,74,.45); --e-shadow: rgba(0,0,0,.55); --e-aura: rgba(232,181,74,.28);
+  --e-ink: #fff3d6; --e-muted: #c9a978; --e-chip: linear-gradient(135deg, #fff0b8, #e8b54a); --e-chip-ink: #3a1a08; --e-chip-edge: #7a5a1a; --e-grad: linear-gradient(135deg, #ffe08a, #b8862f); --e-option: rgba(255,240,200,.08); --e-line: #6b4a2a;
+}
+.tk-nganha {
+  --a-hoa-van: url(/donate-overlay/nganha/hoa-van.webp); --a-vay: url(/donate-overlay/nganha/vay-tay.webp); --a-goc: url(/donate-overlay/nganha/goc.webp); --a-linh-vat: url(/donate-overlay/nganha/linh-vat.webp); --a-hat: url(/donate-overlay/nganha/hat.webp); --a-cau-hoi: url(/donate-overlay/nganha/cau-hoi.webp); --a-micro: url(/donate-overlay/nganha/micro.webp);
+  --tk-bg: linear-gradient(rgba(13,11,38,.72), rgba(13,11,38,.72)), var(--a-hoa-van) 0 0 / 120px, #0d0b26; --tk-border: #c9b8ff; --tk-glow: #8f7cff; --tk-shadow: rgba(60,40,180,.5);
+  --tk-label: linear-gradient(135deg, #6a4bff, #b06bff 55%, #ff7ad9); --tk-label-ink: #fff; --tk-ink: #f1ecff; --tk-rank: #5b3fb8;
+  --tk-chip: rgba(255,255,255,.12); --tk-chip-ink: #ffe27a; --tk-chip-edge: rgba(201,184,255,.35); --tk-sep: '✧'; --tk-sep-ink: #c9b8ff; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #241a5c, #0d0b26); --e-phu: rgba(13,11,38,.82); --e-vien: #c9b8ff; --e-glow: rgba(155,123,255,.55); --e-shadow: rgba(40,20,140,.55); --e-aura: rgba(176,140,255,.3);
+  --e-ink: #f1ecff; --e-muted: #a9a2d6; --e-chip: rgba(255,255,255,.14); --e-chip-ink: #ffe27a; --e-chip-edge: rgba(201,184,255,.35); --e-grad: linear-gradient(135deg, #6a4bff, #ff7ad9); --e-option: rgba(255,255,255,.08); --e-line: #4a3f8f;
+}
+.tk-anhdao {
+  --a-hoa-van: url(/donate-overlay/anhdao/hoa-van.webp); --a-vay: url(/donate-overlay/anhdao/vay-tay.webp); --a-goc: url(/donate-overlay/anhdao/goc.webp); --a-linh-vat: url(/donate-overlay/anhdao/linh-vat.webp); --a-hat: url(/donate-overlay/anhdao/hat.webp); --a-cau-hoi: url(/donate-overlay/anhdao/cau-hoi.webp); --a-micro: url(/donate-overlay/anhdao/micro.webp);
+  --tk-bg: linear-gradient(rgba(255,244,247,.72), rgba(255,244,247,.72)), var(--a-hoa-van) 0 0 / 120px, #fff0f3; --tk-border: #fff; --tk-glow: #ff9fbd; --tk-shadow: rgba(230,90,140,.4);
+  --tk-label: linear-gradient(135deg, #ff8fb1, #ff6f9c 55%, #e98bff); --tk-label-ink: #fff; --tk-ink: #5b2c3a; --tk-rank: #ffa3c0;
+  --tk-chip: #fff; --tk-chip-ink: #ff4f86; --tk-chip-edge: #ffc6d6; --tk-sep: '🌸'; --tk-sep-ink: #ff8fb1; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #fff8fa, #ffeef3); --e-phu: rgba(255,248,250,.8); --e-vien: #fff; --e-glow: #ff9fbd; --e-shadow: rgba(230,90,140,.4); --e-aura: #ffffffcc;
+  --e-ink: #5b2c3a; --e-muted: #a7798a; --e-chip: #fff; --e-chip-ink: #ff4f86; --e-chip-edge: #ffc6d6; --e-grad: linear-gradient(135deg, #ff8fb1, #e98bff); --e-option: #ffffffcc; --e-line: #ffd3de;
+}
+.tk-tet {
+  --a-hoa-van: url(/donate-overlay/tet/hoa-van.webp); --a-vay: url(/donate-overlay/tet/vay-tay.webp); --a-goc: url(/donate-overlay/tet/goc.webp); --a-linh-vat: url(/donate-overlay/tet/linh-vat.webp); --a-hat: url(/donate-overlay/tet/hat.webp); --a-cau-hoi: url(/donate-overlay/tet/cau-hoi.webp); --a-micro: url(/donate-overlay/tet/micro.webp);
+  --tk-bg: linear-gradient(rgba(255,248,236,.72), rgba(255,248,236,.72)), var(--a-hoa-van) 0 0 / 120px, #fff4e2; --tk-border: #f5c04a; --tk-glow: #ff9c5a; --tk-shadow: rgba(179,21,15,.4);
+  --tk-label: linear-gradient(135deg, #e0301e, #b3150f); --tk-label-ink: #ffe7a3; --tk-ink: #5a1a10; --tk-rank: #d7261e;
+  --tk-chip: #fff; --tk-chip-ink: #d7261e; --tk-chip-edge: #f6d9a8; --tk-sep: '✿'; --tk-sep-ink: #f0a830; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #fffaf0, #fff0d6); --e-phu: rgba(255,250,240,.82); --e-vien: #f5c04a; --e-glow: #d7261e; --e-shadow: rgba(179,21,15,.4); --e-aura: #ffffffcc;
+  --e-ink: #5a1a10; --e-muted: #9a6a4a; --e-chip: #d7261e; --e-chip-ink: #ffe7a3; --e-chip-edge: #8a1209; --e-grad: linear-gradient(135deg, #e0301e, #f0a830); --e-option: #ffffffcc; --e-line: #f6d9a8;
+}
+/* Chùa (04-11-2026): vàng nghệ + hồng sen; thank-heart dùng Phật trên toà sen (phat.webp) thay linh vật. */
+.tk-chua {
+  --a-hoa-van: url(/donate-overlay/chua/hoa-van.webp); --a-vay: url(/donate-overlay/chua/vay-tay.webp); --a-goc: url(/donate-overlay/chua/goc.webp); --a-linh-vat: url(/donate-overlay/chua/phat.webp); --a-hat: url(/donate-overlay/chua/hat.webp); --a-cau-hoi: url(/donate-overlay/chua/cau-hoi.webp); --a-micro: url(/donate-overlay/chua/micro.webp); --a-mo: url(/donate-overlay/chua/mo.webp);
+  --tk-bg: linear-gradient(rgba(255,247,232,.72), rgba(255,247,232,.72)), var(--a-hoa-van) 0 0 / 120px, #fff6e6; --tk-border: #f2c46a; --tk-glow: #ffb340; --tk-shadow: rgba(160,80,10,.4);
+  --tk-label: linear-gradient(135deg, #ffc65a, #d9741f); --tk-label-ink: #4a2408; --tk-ink: #4f2e12; --tk-rank: #d06a12;
+  --tk-chip: #fff; --tk-chip-ink: #c9611a; --tk-chip-edge: #f3d9a9; --tk-sep: '🪷'; --tk-sep-ink: #ff8fb1; --tk-icon: '';
+  --e-bg: linear-gradient(160deg, #fffaf1, #fff0d6); --e-phu: rgba(255,250,240,.82); --e-vien: #ffd36b; --e-glow: #ff9d2e; --e-shadow: rgba(160,80,10,.4); --e-aura: #ffffffcc;
+  --e-ink: #4f2e12; --e-muted: #9a7350; --e-chip: #d06a12; --e-chip-ink: #fff4c2; --e-chip-edge: #8a4a10; --e-grad: linear-gradient(135deg, #ffc65a, #d9741f); --e-option: #ffffffcc; --e-line: #f3d9a9;
+}

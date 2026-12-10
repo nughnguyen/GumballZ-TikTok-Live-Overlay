@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GumballZ Live · Donate</title>
+<link rel="stylesheet" href="/shared/theme.css?v=20261029-donate">
+<link rel="stylesheet" href="/chua-overlay/font/font.css">
+<link rel="stylesheet" href="/donate-overlay/ticker-themes.css?v=20261103-mo">
+<link rel="stylesheet" href="/donate-admin/donate.css?v=20261110-logo">
+<script src="/donate-admin/vietqr.js?v=20261030"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/shared/icon.js"></script>
+<script src="/donate-admin/design.js?v=20261105-u" defer></script>
+<script src="/shared/khung-gop.js?v=20261104-gop2" defer></script>
+<script src="/donate-admin/donate.js?v=20261105-am" defer></script>
+<script src="/donate-admin/sale-chua.js?v=20261110" defer></script>
+<script src="/donate-admin/tro-choi.js?v=20261104-gop" defer></script>
+</head>
+<body>
+<main class="donate-page">
+  <header class="donate-header">
+    <div>
+      <p class="eyebrow">GUMBALLZ LIVE · DONATE</p>
+      <h1 data-video-huong-dan="donate-thiet-lap">Trang Donate <span>♥</span></h1>
+      <p class="intro">Thiết lập bên trái, trang người xem hiện ngay bên phải. Donate được xác nhận sẽ tự lên sóng.</p>
+    </div>
+    <div class="readiness" id="readiness">Đang kiểm tra kết nối…</div>
+  </header>
+  <div id="notice" role="status" class="notice" hidden></div>
+
+  <!-- Trò chơi nâng cấp (04-11-2026, lần 4 — chủ): Chùa Công Đức là mục con của Donate; ở đây là poster lớn dẫn vào. -->
+  <a class="tc-poster" id="tc-poster" href="/chua-admin/">
+    <img class="tc-anh" src="/donate-admin/poster-chua.webp" alt="">
+    <div class="tc-chu">
+      <span class="tc-nhan">🎮 Trò chơi nâng cấp</span>
+      <h2>Chùa Công Đức</h2>
+      <p>Quà TikTok và donate thành công đức. Chùa của bạn lên cấp từ <b>Am tranh</b> tới <b>Siêu dự án Chùa Đại Bảo Điện</b>; top thí chủ thành Phật tổ, Trụ trì… ngay trên live.</p>
+      <div class="tc-so" id="tc-so"></div>
+      <span class="tc-nut" id="tc-nut">Vào trò chơi →</span>
+    </div>
+    <!-- 10-11-2026 (chủ): đếm ngược ưu đãi trọn đời như trang Chùa (public/donate-admin/sale-chua.js). -->
+    <div class="cd-sale" id="cd-sale" hidden>
+      <div class="cd-sale-chu">
+        <span class="cd-sale-nhan">🔥 ƯU ĐÃI CÓ HẠN</span>
+        <b>Trọn đời chỉ <span id="sale-kc">30</span> KC</b>
+        <small>Giá gốc <s id="sale-goc">989 KC</s> · giảm <span id="sale-giam">97</span>% · chỉ dành cho tài khoản của bạn</small>
+      </div>
+      <div class="cd-sale-dem" aria-label="Thời gian còn lại">
+        <span><b id="sale-ngay">0</b><i>ngày</i></span>
+        <span><b id="sale-gio">00</b><i>giờ</i></span>
+        <span><b id="sale-phut">00</b><i>phút</i></span>
+        <span><b id="sale-giay">00</b><i>giây</i></span>
+      </div>
+      <span class="cd-sale-mua">Mua ngay →</span>
+    </div>
+  </a>
+
+  <div class="donate-layout">
+    <div class="donate-form-col">
+      <form id="config-form" novalidate>
+        <section class="card dn-card">
+          <div class="card-heading"><span class="section-number">01</span><div><h2>Thiết lập nhanh</h2><p>Ba thông tin là đủ để có trang donate.</p></div></div>
+          <label for="slug">ID TikTok của bạn <small>— cũng là link donate</small></label>
+          <div class="input-prefix"><span>@</span><input id="slug" maxlength="49" required placeholder="id_tiktok" autocomplete="off" spellcheck="false"></div>
+          <p class="hint" id="slug-hint">Link: TODO-GumballZ-domain/u/<b id="slug-preview">id_tiktok</b></p>
+          <button class="text-button" id="use-tiktok" type="button" hidden></button>
+
+          <label for="display-name">Tên hiển thị trên trang</label>
+          <input id="display-name" maxlength="80" required placeholder="Tên creator của bạn">
+
+          <span class="label" id="template-label">Bộ giao diện <small>— áp cho cả trang người xem, khung cảm ơn, dải Top và trò chơi trên live</small></span>
+          <div class="template-grid bo-grid" id="template-grid" role="radiogroup" aria-labelledby="template-label"></div>
+          <div class="bo-mua" id="bo-mua" hidden>
+            <p id="bo-mua-chu">Bộ <b id="bo-mua-ten">Đáng yêu</b> đang xem thử: chưa mua thì trên live và trang người xem vẫn hiện bộ GumballZ Live.</p>
+            <button id="bo-mua-nut" class="btn btn-primary btn-sm" type="button">💎 Mua bộ Đáng yêu · 149 KC</button>
+          </div>
+          <!-- Lần 3 (04-11-2026): công đức bộ Chùa dời sang mục riêng "Chùa Công Đức" — ở đây chỉ còn dòng dẫn sang (hiện khi chọn bộ Chùa). -->
+        </section>
+
+        <section class="card dn-card">
+          <div class="card-heading"><span class="section-number">02</span><div><h2>Tài khoản nhận tiền</h2><p>Tiền chuyển thẳng vào tài khoản của bạn, GumballZ không giữ tiền.</p></div></div>
+          <div class="qr-import">
+            <div><strong>Điền nhanh bằng ảnh QR ngân hàng</strong><p>Ảnh được đọc ngay trên máy, không tải lên đâu cả.</p></div>
+            <label class="btn btn-ghost btn-sm qr-file-label" for="bank-qr-file">Chọn ảnh QR</label>
+            <input id="bank-qr-file" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </div>
+          <p id="qr-status" class="hint" role="status">QR không có tên chủ tài khoản thì bạn nhập thêm bên dưới.</p>
+          <div class="bank-grid">
+            <div><label for="bank-code">Ngân hàng (mã VietQR)</label><input id="bank-code" maxlength="24" required placeholder="MBBank, VCB, ACB…"></div>
+            <div><label for="account-number">Số tài khoản <small>(hoặc số VA)</small></label><input id="account-number" maxlength="32" required autocomplete="off" spellcheck="false"></div>
+          </div>
+          <!-- 02-11-2026: SePay chỉ báo tiền vào TÀI KHOẢN ẢO (VA) với một số ngân hàng (Vietcombank, MSB, OCB,
+               KienlongBank; BIDV cá nhân) — tiền chuyển thẳng vào số tài khoản chính sẽ không về. -->
+          <div class="bank-va" id="bank-va" hidden></div>
+          <label for="account-name">Tên chủ tài khoản</label>
+          <input id="account-name" maxlength="100" required placeholder="NGUYEN VAN A">
+        </section>
+
+        <details class="card dn-card more-setup">
+          <summary><span class="section-number">03</span><span><strong>Tuỳ chỉnh thêm</strong><small>Màu, lời chào, ảnh đại diện, hình thức nhận donate</small></span></summary>
+          <div class="more-body">
+            <div class="accent-row">
+              <label for="page-accent">Màu chủ đạo</label>
+              <input type="color" id="page-accent" value="#fe2c55">
+              <button class="text-button" id="reset-accent" type="button">Dùng màu của mẫu</button>
+            </div>
+            <label for="page-headline">Lời chào</label>
+            <input id="page-headline" maxlength="100" placeholder="Cùng tạo nên những buổi live đáng nhớ ♥">
+            <label for="page-bio">Giới thiệu ngắn</label>
+            <textarea id="page-bio" maxlength="280" rows="2" placeholder="Live tối thứ 3, 5, 7 lúc 20h…"></textarea>
+            <label for="page-avatar">Ảnh đại diện</label>
+            <div class="avatar-row">
+              <div class="avatar-thumb" id="avatar-thumb">♥</div>
+              <button id="tiktok-avatar" class="btn btn-ghost btn-sm" type="button">Lấy ảnh từ TikTok</button>
+              <label class="btn btn-ghost btn-sm" for="page-avatar">Chọn ảnh từ máy</label>
+              <input id="page-avatar" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button id="remove-avatar" class="text-button" type="button">Bỏ ảnh</button>
+            </div>
+            <p class="hint" id="avatar-status" role="status"></p>
+            <span class="label">Hình thức người xem được chọn</span>
+            <div class="game-list" id="game-list"></div>
+            <label class="check-row"><input id="tts-enabled" type="checkbox" checked> Cho phép đọc lời nhắn bằng giọng nói</label>
+            <label for="blocked-words">Từ cấm thêm <small>— mỗi dòng một từ hoặc cụm từ</small></label>
+            <textarea id="blocked-words" rows="3" placeholder="tên đối thủ&#10;biệt danh không thích"></textarea>
+            <p class="hint">GumballZ đã tự che các từ tục, chửi bới phổ biến (kể cả viết tắt, viết không dấu, tách chữ) thành <b>***</b> trong tên, lời nhắn và câu đố. Ô này để thêm từ riêng của bạn.</p>
+          </div>
+        </details>
+
+        <div class="save-bar">
+          <label class="check-row"><input id="public-enabled" type="checkbox"> Mở trang cho người xem donate</label>
+          <span class="tu-luu" id="tu-luu" role="status"></span>
+          <button class="btn btn-primary" id="save-config" type="submit">Lưu thiết lập</button>
+        </div>
+      </form>
+
+      <details class="card dn-card provider-setup" id="sepay-setup">
+        <summary><span class="section-number">⚙</span><span><strong>Kết nối SePay để tiền về là tự lên sóng</strong><small id="sepay-summary">Làm một lần, khoảng 5 phút</small></span><span data-video-huong-dan="sepay" data-video-cho="trong" class="sepay-video"></span></summary>
+        <div class="more-body">
+          <p class="hint">SePay báo cho GumballZ mỗi khi tài khoản ngân hàng của bạn nhận tiền. Không có bước này, người xem vẫn chuyển được tiền nhưng hiệu ứng sẽ không tự phát.</p>
+          <ol class="sepay-steps">
+            <li data-sepay="account">
+              <strong>Tạo tài khoản SePay và liên kết ngân hàng</strong>
+              <p>Đăng ký tại <a href="https://my.sepay.vn" target="_blank" rel="noopener noreferrer">my.sepay.vn</a>, rồi liên kết <b>đúng tài khoản</b> bạn đã nhập ở mục 02 (<b id="sepay-bank">chưa nhập</b>).</p>
+            </li>
+            <li data-sepay="key">
+              <strong>Tạo khoá kết nối trong app</strong>
+              <p>Khoá chỉ hiện một lần — chép ngay sang SePay ở bước 3.</p>
+              <button class="btn btn-ghost btn-sm" id="rotate-secret" type="button">Tạo khoá kết nối</button>
+              <div id="secret-box" class="secret-box" hidden>
+                <label for="webhook-secret">Khoá kết nối — chỉ hiện lần này</label>
+                <div class="copy-row"><input id="webhook-secret" readonly autocomplete="off"><button class="btn btn-ghost btn-sm" id="copy-secret" type="button">Chép khoá</button></div>
+                <p class="hint">App không lưu khoá này. Tạo khoá mới thì khoá cũ trong SePay hết hiệu lực.</p>
+              </div>
+            </li>
+            <li data-sepay="webhook">
+              <strong>Thêm webhook trong SePay</strong>
+              <p>Vào <b>Tích hợp → Webhooks → Thêm webhook</b> và điền:</p>
+              <dl class="sepay-form">
+                <div><dt>Tên</dt><dd>GumballZ Live Donate</dd></div>
+                <div><dt>URL</dt><dd class="copy-row"><input id="webhook-url" readonly><button class="btn btn-ghost btn-sm" id="copy-webhook-url" type="button">Chép</button></dd></div>
+                <div><dt>Sự kiện</dt><dd>Tiền vào</dd></div>
+                <div><dt>Content-Type</dt><dd>application/json</dd></div>
+                <div><dt>Tự động thử lại</dt><dd>Bật</dd></div>
+                <div><dt>Tài khoản</dt><dd>Chọn đúng tài khoản ở bước 1</dd></div>
+                <div><dt>Bảo mật</dt><dd><b>API Key</b> → dán khoá ở bước 2</dd></div>
+              </dl>
+              <p class="hint">Có ô lọc theo mã thanh toán thì để tắt cho đơn giản. Nếu muốn bật, đặt tiền tố <b>HTD</b> (mã đơn donate có dạng HTD + 12 ký tự).</p>
+            </li>
+            <li data-sepay="verify">
+              <strong>Bấm “Gửi thử” trong SePay</strong>
+              <p>Gửi xong bấm nút dưới đây. Thấy ✓ là xong; giao dịch thử không ghi tiền.</p>
+              <button class="btn btn-ghost btn-sm" id="check-webhook" type="button">Kiểm tra kết nối</button>
+            </li>
+            <li data-sepay="real">
+              <strong>Tự donate thử 10.000đ</strong>
+              <p>Mở link donate trên điện thoại, chọn Lời cảm ơn và chuyển khoản. Tiền về tài khoản của bạn, trang tự chuyển sang “Cảm ơn”.</p>
+            </li>
+          </ol>
+          <div id="setup-issues" class="setup-issues"></div>
+        </div>
+      </details>
+    </div>
+
+    <aside class="donate-preview-col" aria-label="Xem trước trang người xem và màn hình live">
+      <!-- Hai chế độ xem (31-10-2026): người xem thấy trang donate trên điện thoại; Idol thấy
+           đúng nguồn donate.live trên OBS — dải Top + khung cảm ơn, kéo đặt chỗ được. -->
+      <!-- Bật / tắt Donate trên máy này (03-11-2026, chủ): nút trượt ngay đầu khung xem trước;
+           mở app là tự BẬT (server/donate.js batKhiMo). -->
+      <div class="dn-bat" id="dn-bat-hop">
+        <label class="dn-tro" title="Bật / tắt nhận và phát donate trên máy này"><input type="checkbox" id="donate-bat"><i></i></label>
+        <div><b id="donate-bat-chu">Donate đang bật</b><small id="donate-bat-phu">Nhận và phát donate lên live từ máy này</small></div>
+      </div>
+      <p class="dn-canh" id="dn-canh-obs" hidden>⚠ Chưa mở nguồn <b>donate.live</b> trong OBS / TikTok LIVE Studio — donate đã trả tiền sẽ <b>chờ</b>, không lên live cho tới khi mở nguồn này. <button type="button" id="dn-chep-url">Sao chép URL</button></p>
+      <div class="view-switch" id="view-switch" role="tablist" aria-label="Chế độ xem trước">
+        <button type="button" role="tab" data-view="viewer" aria-selected="true">📱 Người xem thấy</button>
+        <button type="button" role="tab" data-view="idol" aria-selected="false">🎥 Idol thấy</button>
+      </div>
+      <div id="view-viewer">
+      <div class="preview-head">
+        <strong>Người xem sẽ thấy</strong>
+        <span class="badge badge-warn" id="draft-badge" hidden>Chưa lưu</span>
+        <button type="button" class="tai-lai-khung" id="tai-lai-khung" title="Tải lại khung xem trước (khi web vừa cập nhật mẫu mới)">↻</button>
+      </div>
+      <div class="screen-tabs" id="screen-tabs" role="tablist" aria-label="Màn hình xem trước">
+        <button type="button" role="tab" data-screen="choose" aria-selected="true">Chọn</button>
+        <button type="button" role="tab" data-screen="fill" aria-selected="false">Lời nhắn</button>
+        <button type="button" role="tab" data-screen="pay" aria-selected="false">QR</button>
+        <button type="button" role="tab" data-screen="done" aria-selected="false">Cảm ơn</button>
+      </div>
+      <div class="phone">
+        <iframe id="page-preview" title="Xem trước trang donate"></iframe>
+        <div class="phone-offline" id="preview-offline" hidden>Chưa tải được khung xem trước.<br>Kiểm tra mạng rồi bấm <b>Kiểm tra lại</b>.</div>
+      </div>
+      <label for="donor-url">Link donate của bạn</label>
+      <div class="copy-row">
+        <input id="donor-url" readonly placeholder="Lưu thiết lập để nhận link">
+        <a id="open-donor" class="btn btn-ghost btn-sm" target="_blank" rel="noopener noreferrer" hidden>Mở</a>
+        <button id="copy-donor" class="btn btn-ghost btn-sm" type="button">Sao chép</button>
+      </div>
+      <p class="hint">Dán link vào bio TikTok, hoặc ghim vào bình luận khi đang live.</p>
+      </div>
+      <div id="view-idol" hidden>
+        <div class="preview-head">
+          <strong>Idol thấy trên live</strong>
+          <span class="idol-ratio" id="idol-ratio" role="radiogroup" aria-label="Khung hình">
+            <button type="button" data-ratio="doc" aria-checked="true" role="radio">Dọc 9:16</button>
+            <button type="button" data-ratio="ngang" aria-checked="false" role="radio">Ngang 16:9</button>
+          </span>
+        </div>
+        <p class="idol-khoa" id="idol-khoa" hidden>Đang xem thử bộ <b id="idol-khoa-ten">Đáng yêu</b> — chưa mua nên trên OBS vẫn hiện bộ GumballZ Live.</p>
+        <div class="idol-tro-choi" id="idol-tro-choi" role="radiogroup" aria-label="Xem thử trò chơi trên khung">
+          <span>Xem thử:</span>
+          <button type="button" role="radio" data-loai="thanks" aria-checked="true">💌 Lời cảm ơn</button>
+          <button type="button" role="radio" data-loai="quiz" aria-checked="false">🧩 Đố vui Idol</button>
+          <button type="button" role="radio" data-loai="voice" aria-checked="false">🎙️ Giọng nói</button>
+        </div>
+        <div class="idol-stage doc" id="idol-stage">
+          <div class="idol-clip"><iframe id="idol-live" title="Nguồn donate trên OBS (xem trước, không nhận lượt phát)" tabindex="-1"></iframe></div>
+          <div class="idol-handle card-handle" id="card-handle" tabindex="0" aria-label="Khung cảm ơn — kéo để di chuyển">
+            <span class="idol-tip">Khung cảm ơn · kéo để dời</span>
+            <i class="card-scale" id="card-scale-handle" title="Kéo để đổi cỡ"></i>
+          </div>
+          <div class="idol-handle top-handle" id="idol-ticker-handle" tabindex="0" aria-label="Dải Top donate — kéo để di chuyển (phím mũi tên để dịch)">
+            <span class="idol-tip">Dải Top · kéo để dời</span>
+            <i class="ticker-resize" id="ticker-resize" title="Kéo để đổi độ rộng"></i>
+            <i class="card-scale" id="ticker-scale-handle" title="Kéo để đổi cỡ"></i>
+          </div>
+        </div>
+        <p class="hint">Màu và kiểu của khung, dải Top và trò chơi đi theo <b>Bộ giao diện</b> ở mục 01.</p>
+        <div class="idol-nhom-ten">💌 Khung cảm ơn</div>
+        <div class="ticker-size">
+          <label for="card-scale">Cỡ khung</label>
+          <input type="range" id="card-scale" min="40" max="160" step="5" value="100">
+          <output id="card-scale-value">100%</output>
+        </div>
+        <div class="idol-nhom-ten">🏆 Dải Top donate</div>
+        <div class="idol-nhom">
+          <label class="check-row"><input id="ticker-enabled" type="checkbox"> Hiện dải <b>Top 20 donate · 30 ngày</b></label>
+          <div class="ticker-size">
+            <label for="ticker-scale">Cỡ dải</label>
+            <input type="range" id="ticker-scale" min="60" max="200" step="5" value="100">
+            <output id="ticker-scale-value">100%</output>
+            <label for="ticker-width">Độ rộng</label>
+            <input type="range" id="ticker-width" min="20" max="100" step="1" value="70">
+            <output id="ticker-width-value">70%</output>
+          </div>
+        </div>
+        <p class="hint" id="ticker-hint">Kéo khung cảm ơn hoặc dải Top để đặt chỗ; chấm đỏ ở góc đổi cỡ, mép phải của dải đổi độ rộng — tự lưu khi thả tay.</p>
+        <div class="idol-nhom-ten">🔊 Âm lượng trên OBS</div>
+        <div class="ticker-size">
+          <label for="am-giong">Giọng đọc donate</label>
+          <input type="range" id="am-giong" min="0" max="200" step="5" value="100">
+          <output id="am-giong-so">100%</output>
+          <label for="am-chuong">Mõ / chuông (bộ Chùa)</label>
+          <input type="range" id="am-chuong" min="0" max="200" step="5" value="100">
+          <output id="am-chuong-so">100%</output>
+        </div>
+        <p class="hint">100% là mức gốc; kéo quá 100% để to hơn. Tự lưu khi thả tay — bấm chạy thử để nghe.</p>
+        <button id="thu-obs-idol" class="btn btn-primary btn-sm" type="button">▶ Chạy thử trò chơi đang chọn trên OBS</button>
+      </div>
+    </aside>
+  </div>
+
+  <div class="donate-grid">
+    <section class="card dn-card">
+      <div class="card-heading"><span class="section-number">▶</span><div><h2>Sẵn sàng lên sóng</h2><p>App nhận lượt donate và phát theo thứ tự. Bật / tắt ở nút trượt đầu khung xem trước.</p></div></div>
+      <div class="status-list">
+        <div><span>Đăng nhập GumballZ</span><strong id="login-status">—</strong></div>
+        <div><span>Máy chủ thanh toán</span><strong id="cloud-status">—</strong></div>
+        <div><span>Lớp phủ OBS</span><strong id="overlay-status">—</strong></div>
+      </div>
+      <div class="controls">
+        <button id="pause" class="btn btn-ghost btn-sm" type="button">Tạm dừng</button>
+        <button id="skip" class="btn btn-ghost btn-sm" type="button" disabled>Bỏ qua lượt</button>
+        <button id="sync" class="btn btn-ghost btn-sm" type="button">Kiểm tra lại</button>
+      </div>
+      <div class="active-card">
+        <span>ĐANG PHÁT</span>
+        <strong id="active-name">Chưa có lượt donate</strong>
+        <small id="active-type">Mở lớp phủ trong OBS để nhận lượt phát.</small>
+      </div>
+      <p class="hint">Đóng app không làm mất bản ghi thanh toán. Lượt quá hạn được ghi nhận, không tự phát dồn khi mở lại.</p>
+    </section>
+    <section class="card dn-card">
+      <div class="card-heading"><span class="section-number">◧</span><div><h2>Lớp phủ OBS</h2><p>Donate có URL riêng, tách khỏi URL Tính năng nâng cao: thêm một nguồn Browser / Link mới trong OBS hoặc TikTok LIVE Studio, cùng cỡ với nguồn URL Lớp phủ.</p></div></div>
+      <label for="overlay-url">URL Donate cho OBS</label>
+      <div class="copy-row">
+        <input id="overlay-url" readonly>
+        <button id="copy-overlay" class="btn btn-ghost btn-sm" type="button">Sao chép</button>
+        <button id="thu-obs" class="btn btn-primary btn-sm" type="button" title="Bắn một lượt donate giả lên nguồn OBS (không tính tiền, không lưu)">Thử trên OBS</button>
+      </div>
+      <p class="hint" id="thu-obs-ket-qua">Bấm <b>Thử trên OBS</b> để xem hiệu ứng và dải Top mẫu hiện ở đâu trên nguồn donate trong 12 giây — lượt thử không phải tiền thật, không lưu lại.</p>
+      <button id="mo-idol" class="btn btn-ghost btn-sm mo-idol" type="button">🎥 Chỉnh khung cảm ơn &amp; dải Top trên màn <b>Idol thấy</b> →</button>
+    </section>
+  </div>
+
+  <section class="card dn-card history-card">
+    <div class="card-heading"><span class="section-number">↗</span><div><h2>Lịch sử phát trên máy này</h2><p>Không cần duyệt từng donate. Nội dung hợp lệ tự phát sau khi xác nhận tiền.</p></div></div>
+    <div class="history-scroll">
+      <table>
+        <thead><tr><th>Người gửi</th><th>Trải nghiệm</th><th>Số tiền</th><th>Nội dung</th><th>Trạng thái</th><th>Thời điểm</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table>
+    </div>
+    <p id="history-empty" class="empty">Những lượt donate đã xử lý sẽ xuất hiện tại đây.</p>
+  </section>
+</main>
+<script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+<script src="/shared/video-huong-dan.js?v=5"></script>
+</body>
+</html>

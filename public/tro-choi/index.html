@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>GumballZ Trò chơi</title>
+  <script src="/socket.io/socket.io.js"></script>
+  <link rel="stylesheet" href="/tro-choi/tro-choi.css?v=20261123" />
+</head>
+<body>
+  <!-- Lớp phủ Trò chơi của GumballZ Live (18-11-2026). Một Browser Source riêng cho MỖI trò, phủ kín màn
+       hình: /gumballz/trochoi.live?id=<mã trò>. ?xemTruoc=1 là khung xem trước ở trang cài — lúc chưa có màn vẫn
+       hiện một đồng hồ mẫu để chỉnh vị trí / cỡ. Câm: không gọi /api, chỉ nghe socket. -->
+  <div class="dg-san" id="dg-san">
+    <div class="dg-khoi" id="dg-khoi" hidden>
+      <div class="dg-the">
+        <div class="dg-tieu-de" id="dg-tieu-de"></div>
+        <div class="dg-so" id="dg-so">00:00</div>
+        <div class="dg-thanh"><i id="dg-thanh"></i></div>
+        <div class="dg-dung" id="dg-dung" hidden>⏸ TẠM DỪNG</div>
+        <div class="dg-het" id="dg-het" hidden>HẾT GIỜ!</div>
+      </div>
+      <div class="dg-them" id="dg-them"></div>
+      <div class="dg-luat" id="dg-luat"></div>
+      <div class="dg-bay" id="dg-bay"></div>
+    </div>
+  </div>
+  <script src="/tro-choi/tro-choi.js?v=20261123"></script>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Kích hoạt — GumballZ Live</title>
+    <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+    <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/thanh-tren.js"></script>
+    <style>
+      .trang {
+        min-height: calc(100dvh - env(titlebar-area-height, 0px));
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+      .shell {
+        width: 100%;
+        max-width: 640px;
+        display: grid;
+        gap: 16px;
+      }
+      .logo {
+        display: block;
+        height: 96px;
+        margin: 0 auto 12px;
+      }
+      .phu {
+        margin: 0;
+        text-align: center;
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.2;
+        letter-spacing: -0.02em;
+        color: var(--ink-strong);
+      }
+      .phu-nho {
+        margin: 6px 0 22px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--ink-muted);
+      }
+      .loi {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: var(--radius-sm);
+        font-size: 14px;
+        line-height: 1.5;
+        background: var(--danger-soft);
+        color: var(--danger);
+      }
+      .loi.la-tin {
+        background: var(--surface-sunken);
+        color: var(--ink-muted);
+      }
+      .loi[hidden] { display: none; }
+      .qr {
+        display: block;
+        width: min(280px, 100%);
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px;
+        margin: 12px auto;
+      }
+      .bank {
+        background: var(--surface-sunken);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 14px;
+        font-size: 13px;
+      }
+      .bank div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 5px 0;
+      }
+      .bank strong { text-align: right; overflow-wrap: anywhere; }
+      .steps { margin: 12px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.7; }
+      .steps li { margin-bottom: 4px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: center; }
+      .may {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .may code {
+        flex: 1;
+        background: var(--surface-sunken);
+        border: 1px solid var(--line);
+        padding: 11px;
+        border-radius: 8px;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+        color: var(--ink-strong);
+      }
+      .key {
+        width: 100%;
+        min-height: 84px;
+        padding: 11px;
+        border: 1.5px solid var(--line-strong);
+        border-radius: 8px;
+        font: 13px Consolas, monospace;
+        resize: vertical;
+        background: var(--surface-raise);
+        color: var(--ink-strong);
+      }
+      .chan {
+        margin-top: 20px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: center;
+        color: var(--ink-muted);
+      }
+      body {
+        background:
+          radial-gradient(900px 620px at 50% 42%, rgba(170, 26, 60, 0.22), transparent 70%),
+          var(--surface-app);
+      }
+      .gumballz-the {
+        border-radius: 28px;
+        border: 1px solid #4a2b39;
+        background: linear-gradient(170deg, #1f1d25, #141318);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+        padding: 34px 34px 26px;
+      }
+      .gumballz-the .btn-primary {
+        height: 46px;
+        font-size: 14px;
+        position: relative;
+      }
+      .tieu-de-nho {
+        margin: 0 0 6px;
+        font-size: 19px;
+        font-weight: 800;
+        color: var(--ink-strong);
+      }
+      .mo-ta {
+        margin: 5px 0;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--ink-muted);
+      }
+      .gia { font-size: 20px; font-weight: 900; color: var(--ink-strong); }
+    </style>
+  </head>
+  <body>
+    <main class="trang">
+      <div class="shell">
+        <!-- Mua key vĩnh viễn -->
+        <section class="card gumballz-the">
+          <h2 class="tieu-de-nho">Mua key vĩnh viễn — <span class="gia">299.000đ</span></h2>
+          <p class="mo-ta">Quét mã OCB bên dưới để chuyển khoản <strong>đúng 299.000đ</strong>. Mã QR này chỉ dùng để mua key, không phải mã ủng hộ tùy tâm.</p>
+          <img class="qr" id="payQr" src="" alt="QR OCB mua key 299.000đ" />
+          <div class="bank">
+            <div><span>Ngân hàng</span><strong id="payBank">OCB</strong></div>
+            <div><span>Số tài khoản</span><strong id="payAccount">—</strong></div>
+            <div><span>Chủ tài khoản</span><strong id="payName">—</strong></div>
+            <div><span>Số tiền</span><strong class="gia">299.000đ</strong></div>
+            <div><span>Nội dung chuyển khoản</span><strong id="payCode">Đang tạo mã…</strong></div>
+          </div>
+          <ol class="steps">
+            <li>Chuyển khoản <strong>đúng 299.000đ</strong> và đúng nội dung chuyển khoản ở trên.</li>
+            <li>Nội dung này được tạo ngẫu nhiên riêng cho máy của bạn và <strong>không đổi khi tắt app mở lại</strong> — admin dùng nó để đối soát bill.</li>
+            <li>Chụp bill chuyển khoản thành công, gửi qua Zalo Admin kèm Machine ID ở dưới để nhận key vĩnh viễn.</li>
+          </ol>
+          <div class="actions">
+            <button class="btn" type="button" id="copyPayCode">Sao chép nội dung CK</button>
+            <button class="btn" type="button" id="copyPayAccount">Copy số tài khoản</button>
+            <a class="btn btn-primary" href="https://zalo.me/0388205003" target="_blank" rel="noopener">Gửi bill qua Zalo Admin</a>
+          </div>
+        </section>
+
+        <!-- Nhập key kích hoạt -->
+        <section class="card gumballz-the">
+          <img class="logo" src="/shared/logo.png" alt="GumballZ Live" />
+          <h1 class="phu">Kích hoạt GumballZ Live</h1>
+          <p class="phu-nho">Key vĩnh viễn, gắn đúng với máy này — kích hoạt một lần, dùng mãi mãi, không cần mạng.</p>
+
+          <span class="field-label">Machine ID</span>
+          <div class="may" style="margin-top: 6px">
+            <code id="machineId">Đang đọc Machine ID…</code>
+            <button class="btn" type="button" id="copyMachine">Sao chép</button>
+          </div>
+
+          <label class="field-label" for="licenseKey" style="margin-top: 16px">Key kích hoạt</label>
+          <textarea class="key" id="licenseKey" spellcheck="false" placeholder="Dán key GumballZ-LV-…" style="margin-top: 6px"></textarea>
+          <p class="loi" id="loi" hidden></p>
+          <button class="btn btn-primary" type="button" id="kich-hoat" style="width: 100%; margin-top: 16px">Kích hoạt bằng key đã mua</button>
+
+          <p class="chan">
+            Cần key? Gửi Machine ID cho Zalo Admin: <strong>0388205003</strong><br />
+            Key gắn với Machine ID ở trên — key của máy khác không dùng được trên máy này.
+          </p>
+        </section>
+      </div>
+    </main>
+    <script src="/kich-hoat/kich-hoat.js"></script>
+  </body>
+</html>

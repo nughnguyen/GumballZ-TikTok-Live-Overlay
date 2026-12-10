@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+<head>
+  <style>
+    html { background: #0f0f12; }
+    #app-loading {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      background: #0f0f12; transition: opacity 280ms ease;
+    }
+    #app-loading.done { opacity: 0; pointer-events: none; }
+    #app-loading .ring {
+      width: 144px; height: 144px; border: 0;
+      background: url('/shared/loading-logo.png') center/94% auto no-repeat;
+    }
+  </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GumballZ Live — Phát Video Tự Động</title>
+  <link rel="stylesheet" href="/shared/theme.css?v=20261017-kc2" />
+  <style>
+    /* Bộ cắt đoạn nhạc của luật Phát âm thanh (cat-am-luat.js). */
+    /* overflow để hở: tay nắm ở 0% / 100% thò ra ngoài mép, không bị cắt mất nửa chỗ bấm. */
+    .cl-track { position: relative; height: 72px; margin: 2px 8px 4px; border-radius: 10px; overflow: visible; user-select: none;
+      background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .12); cursor: crosshair; }
+    .cl-track.chua-san-sang { cursor: default; opacity: .7; }
+    .cl-song { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 10px; }
+    .cl-mo-trai, .cl-mo-phai { position: absolute; top: 0; bottom: 0; background: rgba(8, 6, 12, .72); pointer-events: none; }
+    .cl-mo-trai { left: 0; border-radius: 10px 0 0 10px; } .cl-mo-phai { right: 0; border-radius: 0 10px 10px 0; }
+    .cl-vung { position: absolute; top: 0; bottom: 0; cursor: grab; border-top: 2px solid #ff2d55; border-bottom: 2px solid #ff2d55;
+      background: rgba(255, 45, 85, .08); }
+    .cl-track.dang-keo .cl-vung { cursor: grabbing; }
+    .cl-tay { position: absolute; top: 0; bottom: 0; width: 16px; margin-left: -8px; cursor: ew-resize; z-index: 2; }
+    .cl-tay span { display: block; width: 4px; height: 100%; margin: 0 auto; border-radius: 3px; background: #fff;
+      box-shadow: 0 0 0 1px #ff2d55, 0 0 8px rgba(255, 45, 85, .8); }
+    .cl-tay::after { content: ""; position: absolute; left: 50%; top: 50%; width: 12px; height: 22px; margin: -11px 0 0 -6px;
+      border-radius: 4px; background: #ff2d55; box-shadow: 0 1px 4px rgba(0, 0, 0, .5); }
+    .cl-vach { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #ffe066; pointer-events: none; z-index: 3; }
+    .cl-vach[hidden] { display: none; }
+    .cl-trang-thai { position: absolute; inset: 0; display: grid; place-items: center; font-size: 11px; color: rgba(255, 255, 255, .55);
+      pointer-events: none; }
+    .cl-trang-thai:empty { display: none; }
+  </style>
+  <script src="/shared/brand-loading.js?v=all1"></script>
+    <script src="/shared/kc.js?v=kc2"></script>
+  <script src="/shared/thanh-tren.js"></script>
+  <script src="/shared/tailwind.js"></script>
+  <!-- Cứu những khối .rise/.pop/.fade-in bị kẹt ở opacity 0 khi trang nạp lúc
+       cửa sổ đang ẩn. Phải nằm TRƯỚC nội dung để bắt được cả lượt nạp đầu. -->
+  <script src="/shared/hoat-anh.js"></script>
+  <script src="/shared/hop-thoai.js"></script>
+  <script src="/shared/icon.js"></script>
+  <script src="/socket.io/socket.io.js"></script>
+  <style>
+    /* Khung xem trước trong form luật (10-11-2026). Màn hẹp: xếp dưới form. */
+    .luat-bo-cuc { display: grid; gap: 18px; }
+    .luat-truong { min-width: 0; }
+    @media (min-width: 1180px) { .luat-bo-cuc { grid-template-columns: minmax(0, 1fr) 300px; align-items: start; } }
+    @media (max-width: 1179px) { .luat-xem { order: -1; position: static; } }
+    .luat-xem-kenh { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; color: var(--ink-muted); }
+    .luat-xem-kenh .select { flex: 1; height: 34px; min-width: 0; }
+    .luat-xem-nut[hidden] { display: none; }
+    .luat-dk-tt { display: flex; align-items: center; gap: 6px; min-width: 0; font-size: 12px; color: var(--ink-muted); }
+    .luat-dk-tt span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .luat-dk-tt b { flex: none; font-weight: 700; color: #ffd36e; }
+    .luat-dk-tt .cham { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #5b5a66; }
+    .luat-dk-tt.chay .cham { background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+    .luat-dk-tt.dung .cham { background: #ffb020; }
+    .luat-dk-tt.chay span { color: var(--ink-strong); }
+    .luat-dk { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .luat-dk .btn { justify-content: center; height: 32px; font-size: 12.5px; padding: 0 6px; white-space: nowrap; }
+    .luat-dk .btn.dang { background: rgba(255, 176, 32, .16); border-color: #ffb020; color: #ffd27a; }
+    .luat-dk .luat-dk-do:hover { border-color: var(--brand-red, #e5394b); color: #ff8a95; }
+    .luat-dk-cong { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-card); cursor: pointer; }
+    .luat-dk-cong span { display: flex; flex-direction: column; font-size: 12.5px; color: var(--ink-strong); }
+    .luat-dk-cong small { font-size: 11px; color: var(--ink-muted); }
+    .luat-dk-cong input { width: 38px; height: 20px; accent-color: #3ddc84; cursor: pointer; }
+    /* Bảng luật gọn (10-11-2026): gộp cột, chữ không xuống dòng. */
+    .bang-luat th, .bang-luat td { padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+    .bang-luat .luat-kh { display: flex; align-items: center; gap: 8px; }
+    .bang-luat .luat-kh small, .bang-luat .luat-phat small { display: block; font-size: 11px; line-height: 1.2; color: var(--ink-muted); }
+    .bang-luat .luat-kh-chu { display: flex; flex-direction: column; min-width: 0; }
+    .bang-luat .luat-phat { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+    .luat-xem { position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-sunken, #16151b); }
+    .luat-xem-dau { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: var(--ink-strong); font-size: 13px; }
+    .luat-xem-ti { display: inline-flex; gap: 2px; padding: 2px; border-radius: 99px; background: var(--surface-card); border: 1px solid var(--line); }
+    .luat-xem-ti button { border: 0; background: transparent; color: var(--ink-muted); border-radius: 99px; padding: 3px 9px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .luat-xem-ti button[aria-checked="true"] { background: var(--brand-red, #e5394b); color: #fff; }
+    .luat-xem-khung { position: relative; width: 100%; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 1px solid var(--line-strong, #333);
+      background: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 10% 10%, linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px) 0 0 / 10% 10%, linear-gradient(160deg, #2a1d3d, #0d0c14 65%); }
+    .luat-xem-khung.ngang { aspect-ratio: 16 / 9; }
+    .luat-xem-khung.doc { aspect-ratio: 9 / 16; max-width: 220px; }
+    .luat-xem-khung iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; background: transparent; color-scheme: normal; }
+    .luat-xem-chu { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 14px; text-align: center; font-size: 12.5px; color: var(--ink-muted); }
+    .luat-xem-chu[hidden] { display: none; }
+    .luat-xem-nut { width: 100%; justify-content: center; }
+  </style>
+</head>
+<body class="h-full min-h-full">
+  <div id="app-loading" role="status" aria-label="Đang tải GumballZ Live"><div class="ring"></div></div>
+  <script>
+    // Goi khi trang da nap xong du lieu dau tien. Co "load" lam luoi an toan:
+    // trang nao quen goi thi man cho van tu tat, khong bao gio ket lai.
+    window.appReady = function () {
+      var el = document.getElementById("app-loading");
+      if (!el || el.classList.contains("done")) return;
+      el.classList.add("done");
+      setTimeout(function () { el.remove(); }, 320);
+    };
+    window.addEventListener("load", function () { setTimeout(window.appReady, 80); });
+  </script>
+  <header>
+    <div class="mx-auto max-w-6xl px-6 pb-1 pt-8">
+      <p class="trang-mo">Trò chơi Tự Động</p>
+      <h1 class="trang-ten" data-video-huong-dan="phat-video-tu-dong">Phát Video Tự Động</h1>
+      <p class="trang-ta">Quản lý kết nối TikTok LIVE, thư viện video và luật kích hoạt overlay cho OBS</p>
+    </div>
+  </header>
+
+  <main class="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-5 px-6 pb-10 pt-5">
+
+    <!-- URL cho OBS: đứng đầu trang (04-10-2026, theo yêu cầu chủ). -->
+    <section class="card card-accent card-pad rise rise-2">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-overlay"></use></svg></span>
+          <div>
+            <h2 class="card-title">Overlay hiệu ứng tự động — URL dán vào OBS</h2>
+          </div>
+        </div>
+        <button id="btn-new-effect-channel" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm overlay</button>
+      </div>
+      <div id="channel-list-effect" class="flex flex-col gap-2"></div>
+      <!-- 03-11-2026 (chủ): hiệu ứng trên các overlay khác nhau chạy lần lượt thay vì chồng lên nhau. -->
+      <label class="mt-3 flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2.5" style="border-color: var(--line)">
+        <input type="checkbox" id="lan-luot" class="mt-0.5 shrink-0" />
+        <span class="text-sm"><b>Chạy lần lượt trên mọi overlay</b>
+          <span class="block text-xs" style="color: var(--ink-muted)">Bật: overlay nào đang chạy hiệu ứng thì các overlay khác chờ — quà tới trước chạy trước, không còn chồng hình. Tắt: mỗi overlay một hàng riêng, chạy cùng lúc. Nút bấm tay (Stream Deck, Bắn thử) luôn chạy ngay.</span></span>
+      </label>
+    </section>
+
+    <!-- Kết nối TikTok -->
+    <section class="card card-pad rise rise-1">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-live-connect"></use></svg></span>
+          <div>
+            <h2 class="card-title" data-video-huong-dan="bat-dau">Kết nối TikTok LIVE</h2>
+            <p class="card-hint">Kết nối tài khoản và bắt đầu nhận sự kiện trực tiếp.</p>
+          </div>
+        </div>
+        <div id="status-badge" class="badge badge-neutral">Chưa kết nối</div>
+      </div>
+      <!-- Hai cột (29-09-2026, theo yêu cầu chủ): trái là KẾT NỐI (username,
+           nút, trạng thái, tự động kết nối), phải là TRÌNH DUYỆT đọc TikTok.
+           Xếp dọc như trước thì khối này chiếm gần hết màn hình đầu tiên và
+           đẩy Cửa hàng hiệu ứng xuống tít dưới. Màn hẹp thì tự về một cột. -->
+      <div class="ket-noi-2cot">
+      <div class="ket-noi-trai">
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="field min-w-0 flex-1">
+          <label class="field-label">Username TikTok</label>
+          <input id="tiktok-username" type="text" placeholder="không cần @" class="input w-full" />
+        </div>
+        <button id="btn-connect" class="btn btn-primary"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-live-connect"></use></svg>Kết nối</button>
+        <button id="btn-disconnect" class="btn btn-ghost hidden"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-live-disconnect"></use></svg>Ngắt kết nối</button>
+      </div>
+      <p id="status-error" class="mt-3 hidden text-xs" style="color: var(--danger)"></p>
+
+      <!-- Tự động kết nối là chuyện của KẾT NỐI, nên đứng bên cột này. Ẩn
+           cửa sổ Chrome và tự kết nối lại thì luôn bật, không còn ô tick; cái
+           này là lựa chọn thật (nó tự mở Chrome mỗi phút để dò), mặc định tắt. -->
+      <label class="check mt-3.5">
+        <input type="checkbox" id="chk-auto-watch" />
+        <span>Tự động kết nối — canh username ở trên và vào phòng ngay khi lên sóng. Dò lại mỗi phút.</span>
+      </label>
+      </div>
+
+      <div class="o-chim p-4">
+        <div class="flex items-center justify-between gap-3">
+          <p class="text-xs font-semibold" style="color: var(--ink-strong)">Trình duyệt đọc TikTok — Google Chrome</p>
+          <span id="chrome-badge" class="badge badge-neutral" style="height: 24px; font-size: 11px">Đang kiểm tra…</span>
+        </div>
+        <p id="chrome-detail" class="card-hint mt-1.5"></p>
+
+        <div class="mt-3 flex flex-wrap items-center gap-2.5">
+          <button id="btn-chrome-login" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-login"></use></svg>Đăng nhập TikTok</button>
+          <button id="btn-chrome-logout" class="btn btn-ghost btn-sm hidden"
+            title="Xoá phiên đăng nhập TikTok khỏi Chrome riêng của app, để đăng nhập nick khác"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-logout"></use></svg>Đăng xuất TikTok</button>
+          <span id="chrome-login-hint" class="text-[11px]" style="color: var(--ink-muted)"></span>
+        </div>
+        <p class="card-hint mt-2" style="font-size: 11px">💡 Nên đăng nhập một tài khoản TikTok (nick phụ hay nick chính đều được) để app nhận đủ dữ liệu — nhất là lượt vào phòng của người tim đội cao, Super Fan, Hộ vệ. Chưa đăng nhập thì TikTok không báo một số lượt vào phòng.</p>
+      </div>
+      </div>
+    </section>
+
+    <!-- Thư viện video: video trên máy và cửa hàng hiệu ứng, cùng một thẻ.
+         Hai kho đứng cạnh nhau vì với người dùng chúng là một việc — tìm clip để
+         gán vào luật — và cái nào cũng đổ vào đúng thư viện đó. -->
+    <section id="video-section" class="card card-pad rise rise-3 relative">
+      <div class="drop-hint">Thả video vào đây để thêm</div>
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="tab" id="tab-kho">
+          <!-- Cửa hàng đứng trước và được chọn sẵn (29-09-2026, theo yêu cầu
+               chủ): mở app là khách thấy hàng mới ngay. -->
+          <button type="button" class="tab-nut dang-chon" data-kho="cua-hang">
+            <svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-effect-store"></use></svg>Cửa hàng hiệu ứng <span class="tab-so" id="so-cua-hang" hidden></span>
+          </button>
+          <button type="button" class="tab-nut" data-kho="may">
+            <svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-video-library"></use></svg>Video trên máy <span class="tab-so" id="so-video" hidden></span>
+          </button>
+        </div>
+
+        <div class="hidden items-center gap-2" data-cong-cu="may">
+          <span class="card-hint">Kéo thả nhiều video vào đây, hoặc</span>
+          <button type="button" id="btn-pick-video" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Chọn video…</button>
+          <input id="upload-input" type="file" accept="video/*" multiple hidden />
+        </div>
+
+        <div class="flex items-center gap-2" data-cong-cu="cua-hang">
+          <span class="card-hint" id="store-nguon">Hiệu ứng do GumballZ phát hành</span>
+          <button type="button" id="btn-store-refresh" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg>Tải lại</button>
+        </div>
+      </div>
+
+      <div data-kho-noi-dung="may" hidden>
+        <div id="video-list" class="grid grid-cols-3 gap-2 sm:grid-cols-5 md:grid-cols-7 lg:grid-cols-9"></div>
+      </div>
+
+      <div data-kho-noi-dung="cua-hang">
+        <p class="card-hint mb-3" title="Video hiệu ứng làm sẵn, tải về là vào thẳng thư viện trên máy và gán được vào luật kích hoạt hoặc ô Stream Deck. Hàng có giá mua ngay bằng mã QR ngân hàng — tiền vào là tải được, không phải chờ ai duyệt.">
+            Tải về là vào thẳng thư viện. Hàng có giá mua bằng QR ngay tại đây.
+          </p>
+        <p id="store-canh-bao" class="card-hint mb-3 hidden" style="color: var(--warn)"></p>
+        <div id="store-list"></div>
+      </div>
+    </section>
+
+    <!-- Kết nối OBS. Đứng ngay trước bảng luật vì luật "chuyển cảnh" chỉ chạy
+         được khi khối này xanh đèn — để nó ở tận cuối trang thì người dùng dựng
+         luật xong, thấy không ăn thua, và không biết phải đi đâu tìm. -->
+    <section class="card card-pad rise rise-4" id="obs-section">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-obs-connect"></use></svg></span>
+          <div>
+            <h2 class="card-title">Kết nối OBS</h2>
+            <p class="card-hint">
+              Trong OBS: <strong>Tools → WebSocket Server Settings</strong> → tick <em>Enable</em>, rồi chép cổng và mật khẩu sang đây.
+            </p>
+          </div>
+        </div>
+        <span class="badge badge-neutral" id="obs-trang-thai">Đang xem…</span>
+      </div>
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div class="field">
+          <label class="field-label" for="obs-cong">Cổng WebSocket</label>
+          <!-- Chỉ cho sửa CON SỐ. Trước đây đây là một ô chữ chứa cả
+               "ws://127.0.0.1:4455": xoá nhầm một ký tự trong phần đầu là không
+               nối được nữa, mà nhìn thì chẳng thấy sai chỗ nào. -->
+          <div class="flex items-center gap-0">
+            <span id="obs-tien-to" class="flex h-10 shrink-0 items-center px-3 text-xs"
+                  style="background: var(--surface-raise); border: 1px solid var(--line); border-right: none; border-radius: 12px 0 0 12px; color: var(--ink-muted); font-family: ui-monospace, monospace">ws://127.0.0.1:</span>
+            <input id="obs-cong" type="number" min="1" max="65535" step="1" value="4455"
+                   class="input min-w-0 flex-1" style="border-top-left-radius: 0; border-bottom-left-radius: 0" />
+          </div>
+          
+        </div>
+        <div class="field">
+          <label class="field-label" for="obs-mat-khau">Mật khẩu WebSocket</label>
+          <input id="obs-mat-khau" type="password" class="input" placeholder="Để trống nếu OBS không đặt mật khẩu" />
+          
+        </div>
+      </div>
+      <div class="mt-3.5 flex flex-wrap items-center gap-2">
+        <label class="check">
+          <input type="checkbox" id="obs-bat" />
+          <span>Bật điều khiển OBS</span>
+        </label>
+        <span class="grow"></span>
+        <button type="button" id="btn-obs-luu" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-save"></use></svg>Lưu &amp; kết nối</button>
+      </div>
+      <p class="mt-2 text-[11px] leading-snug" id="obs-canh-hien-tai" style="color: var(--ink-muted)"></p>
+    </section>
+
+    <!-- Trigger Rules -->
+    <section class="card card-pad rise rise-4">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-trigger-rule"></use></svg></span>
+          <div>
+            <h2 class="card-title">Luật kích hoạt (Event → Video)</h2>
+            <p class="card-hint" title="Quà 80 kim cương trúng cả 1–100 lẫn 50–500 thì hiệu ứng của 50–500 lên sóng, luật kia coi như chưa nổ. Nhiều luật cùng đứng ở mốc cao nhất thì bốc ngẫu nhiên một luật, nên cứ gán nhiều video cho một mốc để chúng thay phiên nhau. Mốc Like không theo lệ này: like vượt qua mấy mốc cùng lúc thì mốc nào cũng nổ.">
+              Một quà khớp nhiều luật: trên mỗi overlay chỉ luật có <strong>mốc cao nhất</strong> được chạy.
+            </p>
+          </div>
+        </div>
+        <button id="btn-new-rule" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-plus"></use></svg>Thêm luật</button>
+      </div>
+
+      <!-- 10-11-2026 (chủ): khung XEM TRƯỚC đứng cạnh bảng luật — bấm ▶ trên dòng nào là thấy hiệu ứng ở đây;
+           đang sửa luật thì nút "Bắn thử luật đang sửa" chạy đúng giá trị trong form. -->
+      <div class="luat-bo-cuc">
+      <div class="luat-truong">
+      <div id="rule-form" class="o-chim pop mb-4 hidden p-5">
+        <input type="hidden" id="rule-id" />
+        <p id="rule-form-title" class="mb-4 text-base font-bold" style="color: var(--ink-strong)"></p>
+        <!-- 10-11-2026 (chủ): gọn chỗ — Người chơi đứng ngay sau Tên hiệu ứng, cùng một hàng. -->
+        <div class="mb-3.5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <div class="field">
+          <label class="field-label" for="rule-name">Tên hiệu ứng</label>
+          <input id="rule-name" type="text" maxlength="60" class="input"
+                 placeholder="Để trống thì tự đặt: hieuung1, hieuung2…" />
+          <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+            Không trùng tên với luật khác.
+          </p>
+        </div>
+        <!-- Bộ lọc Người chơi (10-11-2026): ai được kích hoạt luật này. Rỗng = tất
+             cả (luật cũ giữ nguyên). Ô @ID chỉ hiện khi chọn "Theo user". -->
+        <div class="field" id="rule-nguoi-choi-wrap">
+          <label class="field-label" for="rule-nguoi-choi">Người chơi</label>
+          <select id="rule-nguoi-choi" class="select">
+            <option value="">Tất cả người chơi</option>
+            <option value="user">Theo user (@ID TikTok)</option>
+            <option value="tim-doi">Người có tim đội</option>
+            <option value="super-fan">Super Fan</option>
+          </select>
+          <textarea id="rule-nguoi-choi-id" class="input hidden" rows="2"
+                    style="height:auto; min-height:56px; padding-top:6px; padding-bottom:6px; resize:vertical"
+                    placeholder="@nguoichoi1, @nguoichoi2 — cách nhau bằng dấu phẩy hoặc xuống dòng"></textarea>
+          <p class="text-[11px] leading-snug" id="rule-nguoi-choi-goi-y" style="color: var(--ink-muted)">
+            Chỉ người được chọn mới kích hoạt được luật. Nút Test luôn chạy.
+          </p>
+        </div>
+        </div>
+        <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+          <div class="field">
+            <label class="field-label">Loại sự kiện</label>
+            <select id="rule-event-type" class="select">
+              <option value="gift">Quà tặng</option>
+              <option value="gift_range">Quà theo khoảng giá trị</option>
+              <option value="follow">Follow</option>
+              <option value="share">Chia sẻ (Share)</option>
+              <option value="like">Đạt mốc Like</option>
+              <option value="subscribe">Subscribe (Super Fan)</option>
+            </select>
+          </div>
+          <div class="field" id="rule-value-wrap">
+            <label class="field-label" id="rule-value-label">Tên quà</label>
+            <div class="flex gap-1.5" id="rule-value-single">
+              <input id="rule-event-value" type="text" class="input min-w-0 flex-1" />
+              <button type="button" id="btn-pick-gift" class="btn btn-ghost shrink-0"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-catalog"></use></svg>Kho quà</button>
+            </div>
+            <div class="hidden items-center gap-1.5" id="rule-value-range">
+              <input id="rule-range-min" type="number" min="0" placeholder="Từ" value="1" class="input w-0 min-w-0 flex-1" />
+              <span class="shrink-0 text-xs" style="color: var(--ink-muted)">→</span>
+              <input id="rule-range-max" type="number" min="0" placeholder="Đến" class="input w-0 min-w-0 flex-1" />
+              <span class="dia shrink-0" style="font-size: 14px"></span>
+            </div>
+            <p class="hidden text-[11px] leading-snug" id="rule-range-hint" style="color: var(--ink-muted)">
+              Tổng một lần tặng = giá quà × số lượng. Bỏ trống ô "Đến" = không giới hạn.
+            </p>
+          </div>
+          <div class="field">
+            <label class="field-label">Hành động</label>
+            <select id="rule-hanh-dong" class="select">
+              <option value="video">Phát video lên overlay</option>
+              <option value="obs_canh">Điều khiển OBS — Chuyển cảnh</option>
+              <option value="am_thanh">Phát âm thanh (loa máy)</option>
+              <!-- "fx_bo" CHỈ là lựa chọn của form (10-11-2026): lúc lưu vẫn là hanh_dong = obs_canh với cảnh
+                   "FX · <tên bộ>" — xem viecLuat()/canhLuat() trong app.js. -->
+              <option value="fx_bo">Chạy bộ FX (GumballZ Studio)</option>
+            </select>
+          </div>
+
+          <!-- Nhánh CHẠY BỘ FX: bộ hiệu ứng của GumballZ Studio (app riêng, 127.0.0.1:4100). -->
+          <div class="field viec-fx hidden">
+            <label class="field-label">Bộ hiệu ứng sẽ chạy</label>
+            <div class="flex gap-1.5">
+              <select id="rule-fx-bo" class="select min-w-0 flex-1"></select>
+              <button type="button" id="btn-fx-doc-bo" class="btn btn-ghost shrink-0" style="width: 40px; padding: 0"
+                      title="Đọc lại danh sách bộ từ GumballZ Studio" aria-label="Đọc lại danh sách bộ từ GumballZ Studio"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+            </div>
+            <p class="text-[11px] leading-snug" id="rule-fx-tinh-trang" style="color: var(--ink-muted)"></p>
+            <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+              Lúc live cần mở cả <strong>OBS</strong> lẫn <strong>GumballZ Studio</strong>, và bật “Kết nối OBS” ở trên.
+              Chưa có bộ nào? Tự làm hoặc mua ở mục <a href="/gumballz-studio/#st-cua-hang" style="text-decoration: underline">GumballZ Studio</a>.
+            </p>
+          </div>
+
+          <!-- Nhánh PHÁT ÂM THANH (28-10-2026): file trong thư viện âm thanh,
+               phát ra loa máy đúng khoảng giây đã chọn. -->
+          <div class="field viec-am hidden">
+            <label class="field-label">File âm thanh sẽ phát</label>
+            <div class="flex gap-1.5">
+              <select id="rule-sound-id" class="select min-w-0 flex-1"></select>
+              <button type="button" id="btn-rule-tai-am" class="btn btn-ghost shrink-0" title="Tải file âm thanh mới lên thư viện — chọn video (mp4, webm, mov) cũng được, chỉ lấy tiếng">Tải lên</button>
+              <input id="rule-tai-am-file" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac,video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov,.m4v" class="hidden" />
+            </div>
+          </div>
+          <div class="field viec-am hidden">
+            <label class="field-label">Đoạn muốn phát <span id="rule-am-dai" style="color: var(--ink-muted)"></span></label>
+            <!-- Bộ cắt có sóng (31-10-2026): kéo hai tay nắm, kéo cả đoạn, hoặc quét một
+                 đoạn mới trên sóng — public/admin/cat-am-luat.js. -->
+            <div id="rule-am-song" class="cl-track" style="touch-action: none">
+              <canvas class="cl-song"></canvas>
+              <div class="cl-mo-trai"></div>
+              <div class="cl-mo-phai"></div>
+              <div class="cl-vung" title="Kéo để dời cả đoạn"></div>
+              <div class="cl-tay cl-tay-dau" title="Kéo để chọn điểm bắt đầu"><span></span></div>
+              <div class="cl-tay cl-tay-cuoi" title="Kéo để chọn điểm kết thúc"><span></span></div>
+              <div class="cl-vach" hidden></div>
+              <div id="rule-am-song-trang-thai" class="cl-trang-thai"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px]" style="color: var(--ink-muted)">
+              <span id="rule-am-nhan-dau">0:00.00</span>
+              <span id="rule-am-nhan-dai"></span>
+              <span id="rule-am-nhan-cuoi">—</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="shrink-0 text-xs" style="color: var(--ink-muted)">Từ giây</span>
+              <input id="rule-am-tu" type="text" inputmode="decimal" value="0" class="input w-0 min-w-0 flex-1" style="text-align: right" />
+              <span class="shrink-0 text-xs" style="color: var(--ink-muted)">đến giây</span>
+              <input id="rule-am-den" type="text" inputmode="decimal" placeholder="hết file" class="input w-0 min-w-0 flex-1" style="text-align: right" />
+              <button type="button" id="btn-rule-nghe-am" class="btn btn-ghost shrink-0" title="Nghe thử đúng đoạn này trên máy, có fade">Nghe thử</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="shrink-0 text-xs" style="color: var(--ink-muted)">Fade vào (ms)</span>
+              <input id="rule-am-fade-vao" type="number" min="0" max="5000" step="10" value="100" class="input w-0 min-w-0 flex-1" style="text-align: right" />
+              <span class="shrink-0 text-xs" style="color: var(--ink-muted)">Fade ra (ms)</span>
+              <input id="rule-am-fade-ra" type="number" min="0" max="5000" step="10" value="100" class="input w-0 min-w-0 flex-1" style="text-align: right" />
+            </div>
+            <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+              Kéo hai vạch để chọn đoạn, kéo phần sáng để dời cả đoạn, hoặc quét chuột trên sóng để chọn đoạn mới.
+              Ô "đến giây" để trống = phát tới hết file. Tiếng ra loa máy (giống Bàn âm thanh). Muốn phát lại theo combo thì chọn ở ô "Khi người xem lên combo".
+            </p>
+          </div>
+
+          <!-- Nhánh PHÁT VIDEO -->
+          <div class="field viec-video">
+            <label class="field-label">Video sẽ phát</label>
+            <select id="rule-video-id" class="select"></select>
+          </div>
+          <div class="field viec-video">
+            <label class="field-label">Phát trên overlay hiệu ứng nào</label>
+            <select id="rule-channel-id" class="select"></select>
+          </div>
+
+          <!-- Nhánh ĐIỀU KHIỂN OBS -->
+          <div class="field viec-obs hidden">
+            <label class="field-label">Chuyển OBS sang cảnh</label>
+            <div class="flex gap-1.5">
+              <select id="rule-obs-canh" class="select min-w-0 flex-1"></select>
+              <button type="button" id="btn-obs-doc-canh" class="btn btn-ghost shrink-0" style="width: 40px; padding: 0"
+                      title="Đọc lại danh sách cảnh từ OBS" aria-label="Đọc lại danh sách cảnh từ OBS"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-refresh"></use></svg></button>
+            </div>
+            <p class="text-[11px] leading-snug" id="rule-obs-tinh-trang" style="color: var(--ink-muted)"></p>
+          </div>
+          <div class="field viec-obs hidden">
+            <label class="field-label">Giữ cảnh trong <span id="rule-obs-giay-nhan">10 giây</span></label>
+            <div class="vol-row">
+              <span class="vol-icon"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-restore"></use></svg></span>
+              <input id="rule-obs-giay" type="range" min="0" max="120" step="0.1" value="10" class="vol-range" />
+              <!-- type="text" chứ không phải "number": ô number của Chrome chạy
+                   theo ngôn ngữ máy, người gõ dấu phẩy kiểu Việt Nam thì ô coi
+                   như trống và con số biến mất. Ở đây nhận cả "." lẫn "," rồi
+                   tự quy về một kiểu. -->
+              <input id="rule-obs-giay-so" type="text" inputmode="decimal" value="10"
+                     class="input shrink-0" style="width: 72px; text-align: right" />
+            </div>
+            <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+              Hết giờ thì OBS tự quay về cảnh cũ. Để <strong>0</strong> = mặc định 10 giây.
+              Gõ được số lẻ: 2.5 · 0.3 (tối đa 600).
+            </p>
+          </div>
+          <!-- Hiện cho cả ba hành động khi sự kiện là quà (08-11-2026) — ẩn/hiện do
+               updateValueFieldUI() quyết, KHÔNG gắn lớp viec-*. -->
+          <div class="field" id="rule-repeat-wrap">
+            <label class="field-label">Khi người xem lên combo</label>
+            <select id="rule-repeat-combo" class="select">
+              <option value="0">Không lặp — chỉ chạy 1 lần</option>
+              <option value="1">Lặp lại theo số lượng combo</option>
+            </select>
+            <p class="text-[11px] leading-snug" id="rule-repeat-goi-y" style="color: var(--ink-muted)"
+               title="Tặng 5 cái liền tay: không lặp thì hiệu ứng chạy 1 lần, lặp thì chạy 5 lần nối nhau.">
+              Tối đa 100 lần cho một lượt tặng.
+            </p>
+          </div>
+          <div class="field viec-video viec-am">
+            <label class="field-label"><span class="nhan-am-luong">Âm lượng video này</span> — <span id="rule-volume-label">100</span>%</label>
+            <div class="vol-row">
+              <span class="vol-icon" id="rule-volume-icon"><svg class="gumballz-icon gumballz-icon--xs" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-volume"></use></svg></span>
+              <input id="rule-volume" type="range" min="0" max="100" value="100" class="vol-range" />
+            </div>
+            <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+              Âm lượng tổng nhân thêm lên mức này.
+            </p>
+          </div>
+        </div>
+        <div class="mt-4 flex justify-end gap-2">
+          <button id="btn-cancel-rule" type="button" class="btn btn-ghost">Hủy</button>
+          <button id="btn-save-rule" type="button" class="btn btn-primary"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-save"></use></svg>Lưu luật</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="table bang-luat">
+          <thead>
+            <tr>
+              <th>Tên hiệu ứng</th>
+              <th>Kích hoạt</th>
+              <th>Hành động</th>
+              <th>Phát ra</th>
+              <th>Bật</th>
+              <th class="text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="rule-list"></tbody>
+        </table>
+      </div>
+      </div>
+      <aside class="luat-xem" id="luat-xem" aria-label="Xem trước hiệu ứng">
+        <div class="luat-xem-dau">
+          <b>Xem trước</b>
+          <span class="luat-xem-ti" id="luat-xem-ti" role="radiogroup" aria-label="Khung hình">
+            <button type="button" role="radio" data-ti="ngang" aria-checked="true">Ngang 16:9</button>
+            <button type="button" role="radio" data-ti="doc" aria-checked="false">Dọc 9:16</button>
+          </span>
+        </div>
+        <label class="luat-xem-kenh"><span>Overlay</span><select id="luat-xem-kenh" class="select"></select></label>
+        <div class="luat-xem-khung ngang" id="luat-xem-khung">
+          <iframe id="luat-xem-iframe" title="Xem trước overlay hiệu ứng" tabindex="-1"></iframe>
+          <p class="luat-xem-chu" id="luat-xem-chu" hidden></p>
+        </div>
+        <!-- 10-11-2026 (chủ): nút điều khiển ngay dưới khung — dừng / bỏ qua / tắt hiệu ứng không cần sang Bảng điều khiển. -->
+        <div class="luat-dk-tt" id="luat-dk-tt" aria-live="polite"><i class="cham"></i><span id="luat-dk-chu">Đang rảnh</span><b id="luat-dk-cho"></b></div>
+        <div class="luat-dk">
+          <button type="button" class="btn btn-ghost btn-sm" id="luat-dk-bo-qua" title="Cắt clip đang chạy trên overlay đang xem, món kế tiếp lên ngay">⏭ Bỏ qua clip</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="luat-dk-dung" title="Đóng băng mọi hiệu ứng tự động ngay khoảnh khắc này (bấm lại để chạy tiếp)">⏸ Tạm dừng</button>
+          <button type="button" class="btn btn-ghost btn-sm luat-dk-do" id="luat-dk-xoa" title="Cắt sạch mọi overlay và bỏ hết clip đang chờ">⏹ Dừng hết</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="luat-dk-tieng" title="Tắt mọi âm thanh đang kêu (bàn âm thanh + luật phát âm thanh)">🔇 Tắt tiếng</button>
+        </div>
+        <label class="luat-dk-cong">
+          <span><b>Hiệu ứng tự động</b><small id="luat-dk-cong-chu">Quà khớp luật là chạy</small></span>
+          <input type="checkbox" id="luat-dk-bat" role="switch" checked />
+        </label>
+        <button type="button" id="btn-luat-xem-thu" class="btn btn-primary luat-xem-nut" hidden><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-play"></use></svg>Bắn thử luật đang sửa</button>
+        <p class="text-[11px] leading-snug" style="color: var(--ink-muted)">
+          Bấm ▶ trên một dòng là hiệu ứng chạy ở đây (khung tự chuyển sang overlay của luật đó). Nguồn overlay trong OBS đang mở thì trên live cũng hiện. Khung này tắt tiếng.
+        </p>
+      </aside>
+      </div>
+    </section>
+
+    <!-- Sao lưu thiết lập -->
+    <section class="card card-pad rise rise-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-save"></use></svg></span>
+          <div>
+            <h2 class="card-title">Sao lưu thiết lập</h2>
+            <p class="card-hint" title="Xuất luật kích hoạt, ô Stream Deck, overlay và cấu hình lớp phủ ra một file JSON, rồi nhập lại trên máy khác. File video không nằm trong đó — chép riêng thư mục video sang trước.">
+              Xuất thiết lập ra file JSON. <strong>Không kèm video.</strong>
+            </p>
+          </div>
+        </div>
+        <div class="flex shrink-0 items-center gap-2">
+          <button type="button" id="btn-import-settings" class="btn btn-primary btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-import"></use></svg>Nhập từ file…</button>
+          <input id="import-input" type="file" accept="application/json,.json" hidden />
+        </div>
+      </div>
+
+      <div class="mt-3.5 flex items-center gap-2">
+        <button type="button" id="btn-export-settings" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-export"></use></svg>Xuất file JSON…</button>
+        <span class="card-hint">Bấm để chọn phần muốn mang theo.</span>
+      </div>
+      <p class="card-hint mt-3 border-t pt-3" style="border-color: var(--line)"
+           title="Làm đúng thứ tự này thì mọi luật và ô Deck tự nối lại vào đúng video.">
+          <strong>Sang máy mới:</strong> chép thư mục <code>uploads</code> (chuột phải biểu tượng GumballZ Live dưới khay → Mở thư mục dữ liệu) sang trước, rồi mới nhập file JSON.
+        </p>
+    </section>
+
+    <!-- Bản quyền GumballZ Live -->
+    <section class="card card-pad rise rise-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="the-dau">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-activate"></use></svg></span>
+          <div>
+            <h2 class="card-title">Bản quyền GumballZ Live</h2>
+            <p class="card-hint" title="Key vĩnh viễn 299.000đ, gắn với máy này — xác minh ngay trên máy, không cần mạng.">
+              Key vĩnh viễn 299.000đ, gắn với máy này. <strong>Không cần mạng để xác minh.</strong>
+            </p>
+          </div>
+        </div>
+        <div id="license-badge" class="badge badge-neutral shrink-0">Đang kiểm tra…</div>
+      </div>
+
+      <div id="license-info" class="mt-3.5" style="display: none">
+        <p class="card-hint">Machine ID: <code id="license-machine-id" style="overflow-wrap: anywhere"></code></p>
+        <p id="license-note" class="card-hint mt-2.5"></p>
+        <div class="mt-3.5 flex flex-wrap items-center gap-2">
+          <button type="button" id="btn-license-copy-mid" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-copy"></use></svg>Sao chép Machine ID</button>
+          <button type="button" id="btn-license-deactivate" class="btn btn-ghost btn-sm"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-logout"></use></svg>Huỷ kích hoạt key</button>
+        </div>
+      </div>
+      <p class="card-hint mt-2.5">Sao lưu thiết lập lên đám mây cần tài khoản GumballZ — tính năng này hiện chưa khả dụng, sẽ trở lại sau. Muốn mang thiết lập sang máy khác thì dùng mục “Sao lưu thiết lập” (xuất file JSON) ở trên.</p>
+    </section>
+
+    <!-- Bắn thử một combo quà -->
+    <section class="card card-pad rise rise-4">
+      <div class="the-dau mb-4">
+        <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-test"></use></svg></span>
+        <div>
+          <h2 class="card-title">Bắn thử quà (combo)</h2>
+          <p class="card-hint" title="Giả lập đúng một lượt tặng có số lượng, y như TikTok gửi khi một người tặng liền tay. Luật thắng chạy thật lên overlay hiệu ứng của nó — kể cả luật theo khoảng giá trị, vì tổng được tính bằng giá quà × số lượng.">
+            Giả lập một lượt tặng có số lượng; luật thắng chạy thật lên overlay.
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-end gap-3">
+        <div class="field">
+          <label class="field-label">Món quà — bấm để đổi</label>
+          <button type="button" id="btn-pick-combo-gift" class="gift-pick">
+            <img id="combo-gift-img" alt="" />
+            <span id="combo-gift-name">Đang tải kho quà…</span>
+            <span class="gift-pick-caret">▾</span>
+          </button>
+        </div>
+        <div class="field">
+          <label class="field-label">Số lượng</label>
+          <input id="combo-count" type="number" min="1" max="9999" value="1" class="input w-24" style="height: 40px" />
+        </div>
+        <div class="field">
+          <label class="field-label">Tổng giá trị</label>
+          <div id="combo-total" class="combo-total">—</div>
+        </div>
+        <button type="button" id="btn-combo-test" class="btn btn-primary" style="height: 40px"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-test"></use></svg>Bắn thử</button>
+      </div>
+      <p id="combo-note" class="card-hint mt-3"></p>
+    </section>
+
+    <!-- Activity log -->
+    <section class="card card-pad rise rise-4">
+      <div class="the-dau mb-4">
+        <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-activity-log"></use></svg></span>
+        <div>
+          <h2 class="card-title">Nhật ký sự kiện (realtime)</h2>
+          <p class="card-hint">Mọi quà, follow, share và lượt thả tim của buổi LIVE, mới nhất ở trên.</p>
+        </div>
+      </div>
+      <div id="activity-log" class="tt-stage flex h-44 flex-col-reverse items-start gap-1.5 overflow-y-auto rounded-xl p-3"></div>
+    </section>
+
+    <!-- Ủng hộ GumballZ -->
+    <section class="card card-pad rise rise-4">
+      <div class="the-dau mb-4">
+        <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-board"></use></svg></span>
+        <div>
+          <h2 class="card-title">Ủng hộ GumballZ</h2>
+          <p class="card-hint">Thấy app hữu ích thì ủng hộ tùy tâm để GumballZ duy trì và cập nhật app. Quét mã OCB bên dưới — không cần ghi nội dung chuyển khoản gì thêm.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <img src="https://img.vietqr.io/image/OCB-0388205003-compact2.png?accountName=NGUYEN+QUOC+HUNG" alt="QR OCB ủng hộ GumballZ" style="width: 180px; height: 180px; background: #fff; border-radius: 12px; padding: 6px" />
+        <div>
+          <p class="card-hint">Ngân hàng <strong>OCB</strong> · Số tài khoản <strong>0388205003</strong> · Chủ tài khoản <strong>NGUYEN QUOC HUNG</strong></p>
+          <p class="card-hint">Cần hỗ trợ? Nhắn Zalo Admin <strong>0388205003</strong> — gửi kèm Machine ID ở mục Bản quyền bên trên để admin hỗ trợ nhanh.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Gift picker -->
+  <div id="gift-picker" class="gumballz-lop-mo fixed inset-0 z-50 hidden p-4 sm:p-8">
+    <div class="gumballz-modal pop mx-auto flex h-full max-w-3xl flex-col overflow-hidden">
+      <div class="flex flex-wrap items-center gap-3 p-5 pb-3">
+        <div class="the-dau min-w-0 flex-1">
+          <span class="o-icon"><svg class="gumballz-icon" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-gift-catalog"></use></svg></span>
+          <div>
+            <h3 class="card-title" style="font-size: 22px">Kho quà TikTok</h3>
+            <p id="gift-picker-count" class="card-hint"></p>
+          </div>
+        </div>
+        <button type="button" id="btn-close-gift-picker" class="btn btn-ghost btn-sm shrink-0">Đóng</button>
+      </div>
+      <div class="relative px-5 pb-2">
+        <span class="pointer-events-none absolute left-9 top-1/2 -translate-y-1/2"><svg class="gumballz-icon gumballz-icon--sm" aria-hidden="true" focusable="false"><use href="/shared/icons.svg#gumballz-search"></use></svg></span>
+        <input id="gift-search" type="text" placeholder="Tìm tên quà, hoặc gõ số xu (vd 99, 10-99)…" class="input w-full" style="padding-left: 44px; height: 46px" />
+      </div>
+      <div id="gift-grid" class="grid flex-1 auto-rows-min content-start grid-cols-3 gap-3 overflow-y-auto p-5 sm:grid-cols-4 md:grid-cols-5"></div>
+      <p id="gift-empty" class="hidden flex-1 items-center justify-center p-8 text-center text-xs leading-relaxed" style="color: var(--ink-muted)">
+        Kho quà trống. Danh sách quà do chính trang LIVE của TikTok tải xuống, nên app chỉ thu thập được
+        khi bạn bấm Kết nối vào một phòng đang LIVE. Kết nối một lần là kho tự đầy và được lưu lại.
+      </p>
+    </div>
+  </div>
+
+  <!-- Xem trước hiệu ứng: đúng video review có watermark mà cửa hàng web dùng.
+       Không phải file thật — file thật chỉ về máy sau khi tải, và đó là ranh
+       giới duy nhất giữa "xem thử" với "đã mua". -->
+  <div id="xem-truoc-lop" class="gumballz-lop-mo fixed inset-0 z-50 hidden p-4 sm:p-8">
+    <div class="gumballz-modal pop mx-auto flex max-h-full w-full max-w-sm flex-col overflow-hidden">
+      <div class="flex items-center gap-3 border-b p-3" style="border-color: var(--line)">
+        <h3 class="card-title min-w-0 flex-1 truncate" id="xem-truoc-ten">Xem trước</h3>
+        <button type="button" id="xem-truoc-dong" class="btn btn-ghost btn-sm shrink-0">Đóng</button>
+      </div>
+      <video id="xem-truoc-video" class="w-full" style="max-height: 70vh; background: #000" controls autoplay loop playsinline></video>
+    </div>
+  </div>
+
+  <!-- Mua hiệu ứng: quét QR bằng app ngân hàng, tiền vào thì app tự biết.
+       Không có ô nhập thẻ, không có bước "xác nhận đã chuyển" — website nghe
+       SePay báo giao dịch, còn cửa sổ này chỉ hỏi lại đơn vài giây một lần. -->
+  <div id="mua-lop" class="gumballz-lop-mo fixed inset-0 z-50 hidden p-4 sm:p-8">
+    <div class="gumballz-modal pop mx-auto flex max-h-full w-full max-w-md flex-col overflow-y-auto">
+      <div class="flex items-start gap-3 border-b p-4" style="border-color: var(--line)">
+        <div class="min-w-0 flex-1">
+          <h3 class="card-title" id="mua-ten">Mua hiệu ứng</h3>
+          <p class="card-hint" id="mua-gia"></p>
+        </div>
+        <button type="button" id="mua-dong" class="btn btn-ghost btn-sm shrink-0">Đóng</button>
+      </div>
+
+      <div class="flex flex-col gap-3 p-4">
+        <img id="mua-qr" alt="Mã QR chuyển khoản" class="mx-auto w-full rounded-xl" style="max-width: 260px; background: #fff" />
+
+        <div class="rounded-xl p-3 text-sm" style="background: var(--surface-sunken)">
+          <div class="flex justify-between gap-3 py-0.5">
+            <span class="card-hint">Ngân hàng</span><span id="mua-nh" class="font-semibold"></span>
+          </div>
+          <div class="flex justify-between gap-3 py-0.5">
+            <span class="card-hint">Số tài khoản</span><span id="mua-stk" class="font-semibold"></span>
+          </div>
+          <div class="flex justify-between gap-3 py-0.5">
+            <span class="card-hint">Chủ tài khoản</span><span id="mua-chutk" class="font-semibold"></span>
+          </div>
+          <div class="flex justify-between gap-3 py-0.5">
+            <span class="card-hint">Số tiền</span><span id="mua-sotien" class="font-semibold"></span>
+          </div>
+          <div class="flex justify-between gap-3 py-0.5">
+            <span class="card-hint">Nội dung</span><span id="mua-noidung" class="font-semibold" style="color: var(--accent)"></span>
+          </div>
+        </div>
+
+        <!-- Nội dung chuyển khoản là thứ duy nhất nối tiền với đơn. Gõ thiếu một
+             ký tự là tiền vào tài khoản mà đơn vẫn treo, nên nói thẳng ra đây. -->
+        <p class="card-hint">
+          Quét mã bằng app ngân hàng thì mọi thứ đã điền sẵn. Nếu tự nhập tay, phải giữ đúng
+          nội dung chuyển khoản ở trên — đó là thứ giúp hệ thống nhận ra đơn của bạn.
+        </p>
+
+        <div class="flex items-center justify-between gap-3">
+          <p id="mua-trang-thai" class="text-sm font-semibold"></p>
+          <!-- KHÔNG phải nút "tôi đã chuyển rồi": nó không khai gì cả, chỉ hỏi
+               máy chủ ngay lập tức. Cần vì trình duyệt bóp nhịp hẹn giờ của cửa
+               sổ đang ẩn xuống còn một lần mỗi phút. -->
+          <button type="button" id="mua-kiem-tra" class="btn btn-ghost btn-sm shrink-0">Kiểm tra lại</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/thumbs.js"></script>
+  <script src="/admin/cat-am-luat.js?v=1"></script>
+  <script src="/shared/tim-qua.js?v=20261110"></script>
+<script src="/shared/kho-qua.js?v=20261110-tim"></script>
+  <script src="/admin/app.js"></script>
+  <script src="/shared/sidebar.js?v=20261123-baoloi"></script>
+  <script src="/shared/video-huong-dan.js?v=5"></script>
+</body>
+</html>
