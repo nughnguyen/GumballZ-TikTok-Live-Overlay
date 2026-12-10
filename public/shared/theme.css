@@ -3591,6 +3591,7 @@ html .channel-url-row input {min-width:0;flex:1;}
   --surface-app: #d8f2f3;
   --surface-card: #f7ffff;
   --surface-sunken: #e8f9fa;
+  --surface-raise: #ffffff;
   --surface-nav: #c8edef;
   --ink-strong: #10292e;
   --ink: #25434a;
@@ -3641,6 +3642,13 @@ body { font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   box-shadow: 3px 3px 0 #10292e;
 }
 .btn-ghost, .btn-quiet { color: var(--ink-strong); }
+/* Nhật ký admin: chip sự kiện vốn chữ trắng trên nền tối (sân khấu #08080a).
+   Nền sáng mới làm chữ trắng chìm hẳn — đổi chip trong #activity-log sang
+   nền trắng, chữ đậm, giờ màu xám đậm. Chỉ sửa trong nhật ký admin, không
+   đụng chip ở deck/overlay (chỗ đó vẫn nền tối). */
+#activity-log .tt-chip { background: #ffffff; color: var(--ink-strong); border: 1px solid var(--line-strong); }
+#activity-log .tt-chip:hover { background: #eefcfd; }
+#activity-log .tt-log-time, #activity-log .tt-chip-dim { color: var(--ink-muted); }
 .btn-danger { color: var(--danger); background: var(--danger-soft); }
 .input, .select, textarea, .st-ch-tim {
   color: var(--ink-strong);
