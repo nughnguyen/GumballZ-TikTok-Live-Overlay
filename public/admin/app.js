@@ -2635,7 +2635,7 @@ async function loadStore() {
   }
   if (storeNguon) {
     storeNguon.textContent = web.noi
-      ? "Hiệu ứng do GumballZ phát hành và bán trên TODO-GumballZ-domain"
+      ? "Hiệu ứng do GumballZ phát hành và bán trên website GumballZ"
       : "Hiệu ứng do GumballZ phát hành";
   }
 
@@ -2667,7 +2667,7 @@ function veTheHieuUng(p) {
   // khung 9:16 rồi "contain" thì nó chỉ cao được hơn nửa ô: hai dải trống to
   // trên dưới, hoa văn chìm của nền ô lòi ra ở đó, và vì mỗi ảnh hụt một kiểu
   // theo viTriCat nên cả lưới trông so le như hỏng. Ô vuông + "cover" cho ra
-  // đúng thứ khách đã thấy trên TODO-GumballZ-domain: cùng ảnh, cùng chỗ cắt.
+  // đúng thứ khách đã thấy trên website GumballZ: cùng ảnh, cùng chỗ cắt.
   //
   // Muốn xem clip trọn khổ dọc thì bấm vào ô — cửa sổ xem trước vẫn để 9:16.
   //

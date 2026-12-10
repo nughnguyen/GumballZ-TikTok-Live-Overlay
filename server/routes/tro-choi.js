@@ -1,7 +1,7 @@
 // Trò chơi (server/tro-choi/) — cài đặt + điều khiển, nằm sau lớp đăng nhập. Trang OBS
 // (/gumballz/trochoi.live?id=…) không gọi được tới đây, nó nhận mọi thứ qua socket "tro-choi*".
 //
-// Cũng ở đây: lớp gọi sang GumballZ Studio (app riêng, 127.0.0.1:4100) cho ba ô "bộ FX" của trò chơi —
+// Cũng ở đây: lớp gọi sang GumballZ Studio (đã gộp in-process, cùng cổng Live) cho ba ô "bộ FX" của trò chơi —
 // GET /api/bo (danh sách bộ), POST /api/chay {bo, catNgang:false} (chạy một lượt; Studio trả {tong} giây hoặc
 // {xepHang} / {boQua}), GET /api/trang-thai (dangChay: lượt đang chạy + số lượt chờ). Studio không chạy thì trò
 // chơi vẫn chạy, chỉ không có bộ FX.
@@ -12,9 +12,11 @@
 // ("bấm tay thì chạy, lên quà không chạy"). Nay luôn catNgang:false (xếp hàng), và bộ lặp hỏi `ban()` trước —
 // Studio đang bận hiệu ứng quà thì chờ nó xong, không chen.
 const express = require("express");
+const config = require("../config");
 const { RE_ID } = require("../tro-choi/quan-ly");
 
-const STUDIO = "http://127.0.0.1:" + (Number(process.env.GUMBALLZ_STUDIO_PORT) || 4100);
+// Studio đã gộp in-process vào Live (10-12-2026): cùng cổng Live, không còn cổng 4100 riêng.
+const STUDIO = `http://127.0.0.1:${config.PORT}`;
 
 async function goiStudio(duong, { method = "GET", body, han = 1500 } = {}) {
   const r = await fetch(STUDIO + duong, {

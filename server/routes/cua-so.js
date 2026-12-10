@@ -1,5 +1,6 @@
 // Mở / đưa ra trước một cửa sổ app. Xem server/cua-so.js.
 const express = require("express");
+const config = require("../config");
 const cuaSo = require("../cua-so");
 const { laMayNay } = require("../mo-thu-muc");
 
@@ -27,20 +28,19 @@ router.post("/thiet-lap", (req, res) => {
   res.json({ ok: true });
 });
 
-// GumballZ Studio (16-10-2026): mở trang TODO-GumballZ-domain/studio trong một cửa sổ riêng
-// của app. App không chép mã Studio — sửa Studio chỉ cần triển khai web.
+// GumballZ Studio (16-10-2026, gộp in-process 10-12-2026): Studio chạy cùng cổng Live,
+// mở cửa sổ riêng vào /studio/ trên chính máy này — không còn vé cloud, không còn app riêng cổng 4100.
 //
-// Cửa sổ đã mở thì chỉ đưa lên trước. Chưa mở thì trước đây xin vé vào một lần
-// từ máy chủ tài khoản — từ bản này app không còn tài khoản đám mây nữa nên
-// không xin được vé: trả 410 để giao diện hướng người dùng mở GumballZ Studio
-// riêng (app Studio chạy cổng 4100) thay vì báo lỗi khó hiểu.
+// Cửa sổ đã mở thì chỉ đưa lên trước. Chưa mở thì nhờ tiến trình chính mở cửa sổ mới;
+// chạy bằng trình duyệt ngoài (không có Electron) thì không có cửa sổ nào để mở.
 router.post("/studio", async (req, res) => {
   if (!laMayNay(req)) return res.status(403).json({ error: "Chỉ từ máy đang chạy app." });
   if (!cuaSo.coStudio()) return res.status(501).json({ error: "Bản này không có cửa sổ app." });
   if (cuaSo.duaStudioLen()) return res.json({ ok: true, daMo: true });
+  if (cuaSo.moStudio(`http://127.0.0.1:${config.PORT}/studio/`)) return res.json({ ok: true });
 
   return res.status(410).json({
-    error: "Cửa sổ GumballZ Studio trong app hiện chưa mở được — app không còn dùng tài khoản đám mây để xin vé vào. Mở GumballZ Studio riêng để dùng.",
+    error: `Cửa sổ GumballZ Studio trong app hiện chưa mở được — mở thẳng http://127.0.0.1:${config.PORT}/studio/ trên trình duyệt để dùng.`,
   });
 });
 

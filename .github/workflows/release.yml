@@ -1,25 +1,26 @@
 # Phát hành bản Windows mới cho GumballZ Live.
 #
-# Cách dùng: đổi "version" trong package.json, commit, rồi tạo tag trùng số đó
-# và push tag lên GitHub:
+# Cách dùng: đổi "version" trong package.json, commit rồi push lên main (hoặc
+# tạo tag trùng số đó và push tag):
 #   git tag v1.9.33
 #   git push origin v1.9.33
 #
-# Workflow này chạy trên máy Windows của GitHub, cài dependencies, đóng gói
-# bằng electron-builder rồi đăng bản cài (.exe) lên đúng release của tag đó,
-# KÈM file latest.yml. electron-updater trong app đọc latest.yml đó để biết
-# có bản mới (xem electron/updater.js — feed provider "github", repo
-# nughnguyen/GumballZ-TikTok-Live-Overlay).
-#
-# Chưa có package-lock.json trong repo nên bước cài dùng "npm install" (không
-# dùng "npm ci"). Sau lần build thành công đầu tiên, commit file
-# package-lock.json sinh ra rồi đổi bước cài sang "npm ci" cho chắc chắn.
+# Workflow này chạy trên máy Windows của GitHub, cài dependencies (npm ci —
+# có package-lock.json trong repo), đóng gói bằng electron-builder rồi đăng
+# bản cài (.exe) lên release, KÈM file latest.yml. electron-updater trong app
+# đọc latest.yml đó để biết có bản mới (xem electron/updater.js — feed
+# provider "github", repo nughnguyen/GumballZ-TikTok-Live-Overlay).
+# "releaseType": "release" trong package.json để bản đăng lên là bản chính
+# thức (mặc định electron-builder đăng bản nháp, updater không thấy).
 name: Release Windows
 
 on:
   push:
+    branches:
+      - main
     tags:
       - "v*"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -37,9 +38,17 @@ jobs:
           node-version: "22"
 
       - name: Cài dependencies
-        run: npm install
+        run: npm ci
 
       - name: Build + đăng release (kèm latest.yml)
         run: npx electron-builder --publish always
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Lưu exe + latest.yml làm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gumballz-live-windows
+          path: |
+            dist/*.exe
+            dist/latest.yml

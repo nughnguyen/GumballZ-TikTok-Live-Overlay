@@ -1,4 +1,4 @@
-// Vỏ ứng dụng desktop cho GumballZ Live (rebrand từ HTSLive 1.9.32).
+// Vỏ ứng dụng desktop cho GumballZ Live (phiên bản 1.9.32).
 //
 // Điều quan trọng nhất cần nhớ khi sửa file này: server HTTP KHÔNG biến mất.
 // OBS Browser Source đọc /overlay và /likeboard qua HTTP, còn Stream Deck chạy
@@ -21,7 +21,6 @@ const {
   clipboard,
   session,
   screen,
-  utilityProcess,
   ipcMain,
   powerSaveBlocker,
 } = require("electron");
@@ -29,6 +28,9 @@ const path = require("path");
 const fs = require("fs");
 const { initUpdater, checkNow, caiKhiThoat } = require("./updater");
 const cuaSoCauNoi = require("../server/cua-so");
+// Định danh của bản cũ (xem server/tuong-thich-cu.js — file duy nhất còn giữ
+// các định danh này): chỉ dùng để nhận diện và dọn dẹp bản cũ khi nâng cấp.
+const TUONG_THICH_CU = require("../server/tuong-thich-cu.js");
 
 // --- Phải chạy TRƯỚC khi require bất cứ module nào của server ----------------
 // Bản đã đóng gói: mã nguồn nằm trong app.asar chỉ đọc được, nên database,
@@ -39,9 +41,9 @@ if (app.isPackaged) {
   //
   // Electron tự đặt userData = %APPDATA%\<productName>. productName giờ là
   // "GumballZ Live" nên thư mục dữ liệu là %APPDATA%\GumballZ Live. Đây là
-  // app dưới brand mới nên dùng thư mục mới; dữ liệu của bản HTSLive cũ
-  // (nếu có) không tự chuyển qua — người dùng cần chép tay nếu muốn giữ
-  // thư viện video, luật kích hoạt, ô Stream Deck hay phiên đăng nhập TikTok.
+  // app dưới brand mới nên dùng thư mục mới; dữ liệu của bản cũ (nếu có)
+  // không tự chuyển qua — người dùng cần chép tay nếu muốn giữ thư viện video,
+  // luật kích hoạt, ô Stream Deck hay phiên đăng nhập TikTok.
   //
   // Phải đặt trước requestSingleInstanceLock() ở cuối file: khoá một-phiên-bản
   // cũng nằm trong userData. Đặt sau thì bản cũ và bản mới không thấy nhau.
@@ -52,44 +54,12 @@ if (app.isPackaged) {
 const USER_ROOT = process.env.GUMBALLZ_LIVE_USER_DATA || path.join(__dirname, "..");
 const LOGO_PATH = path.join(__dirname, "..", "public", "shared", "logo.png");
 
-function startHtsFxService() {
-  if (htsFxService) return htsFxService;
-  const runtimeRoot = path.join(__dirname, "..", "hts-fx-studio-runtime");
-  const entry = path.join(runtimeRoot, "server", "index.js");
-  if (!fs.existsSync(entry)) return null;
-  const env = { ...process.env };
-  for (const key of ["PORT", "HOST", "ADMIN_PASSWORD", "GUMBALLZ_LIVE_USER_DATA", "ELECTRON_RUN_AS_NODE", "NODE_OPTIONS", "GUMBALLZFX_DATA", "GUMBALLZFX_BO"]) delete env[key];
-  const dataRoot = path.join(app.getPath("appData"), "HTS FX Studio");
-  Object.assign(env, {
-    PORT: "4100",
-    HOST: "127.0.0.1",
-    HTSFX_DATA: path.join(dataRoot, "data"),
-    HTSFX_BO: path.join(dataRoot, "bo-hieu-ung"),
-  });
-  try {
-    htsFxService = utilityProcess.fork(entry, [], {
-      cwd: runtimeRoot,
-      env,
-      serviceName: "HTS FX Studio",
-      stdio: "ignore",
-    });
-    htsFxService.on("exit", (code) => {
-      console.warn(`[hts-fx] service stopped (${code})`);
-      htsFxService = null;
-    });
-    return htsFxService;
-  } catch (err) {
-    console.error("[hts-fx] could not start bundled service:", err.message);
-    return null;
-  }
-}
-
-function htsFxFile(raw) {
+function gumballzFxFile(raw) {
   if (typeof raw !== "string" || !raw.trim()) return null;
   try {
     const file = fs.realpathSync(path.resolve(raw));
     if (!fs.statSync(file).isFile() || !/\.(webm|mp4|mov|m4v|png|jpe?g|wav|mp3)$/i.test(file)) return null;
-    const roots = [app.getPath("home"), app.getPath("downloads"), path.join(app.getPath("appData"), "HTS FX Studio")]
+    const roots = [app.getPath("home"), app.getPath("downloads"), path.join(app.getPath("appData"), "GumballZ Studio")]
       .map((root) => { try { return fs.realpathSync(root); } catch { return path.resolve(root); } });
     const inRoot = roots.some((root) => {
       const rel = path.relative(root, file);
@@ -101,50 +71,71 @@ function htsFxFile(raw) {
   }
 }
 
-function installHtsFxDesktopBridge() {
-  ipcMain.on("htsfx:exporting", (event, value) => {
-    if (event.sender === adminWindow?.webContents) htsFxExporting = value === true;
+// Gốc HTTP của chính app này — Studio chạy in-process trên cùng cổng với Live,
+// không còn server riêng trên cổng 4100 nữa.
+function gocLive() {
+  return `http://127.0.0.1:${congDangDung()}`;
+}
+
+// Trang Studio có phải là trang Studio của app này không (cửa sổ Studio riêng
+// hoặc một khung /studio/ trong cửa sổ quản trị).
+function laKhungStudio(url) {
+  return typeof url === "string" && url.startsWith(`${gocLive()}/studio`);
+}
+
+function installGumballzFxDesktopBridge() {
+  const laCuaSoHopLe = (sender) => sender === adminWindow?.webContents || sender === studioWindow?.webContents;
+  ipcMain.on("gumballz-fx:exporting", (event, value) => {
+    if (laCuaSoHopLe(event.sender)) gumballzFxExporting = value === true;
   });
-  ipcMain.on("htsfx:keep-awake", (event, value) => {
-    if (event.sender !== adminWindow?.webContents) return;
-    if (value === true && htsFxAwakeLock == null) htsFxAwakeLock = powerSaveBlocker.start("prevent-app-suspension");
-    else if (value !== true && htsFxAwakeLock != null) {
-      try { powerSaveBlocker.stop(htsFxAwakeLock); } catch {}
-      htsFxAwakeLock = null;
+  ipcMain.on("gumballz-fx:keep-awake", (event, value) => {
+    if (!laCuaSoHopLe(event.sender)) return;
+    if (value === true && gumballzFxAwakeLock == null) gumballzFxAwakeLock = powerSaveBlocker.start("prevent-app-suspension");
+    else if (value !== true && gumballzFxAwakeLock != null) {
+      try { powerSaveBlocker.stop(gumballzFxAwakeLock); } catch {}
+      gumballzFxAwakeLock = null;
     }
   });
-  ipcMain.on("htsfx:show-file", (event, raw) => {
-    if (event.sender !== adminWindow?.webContents) return;
-    const file = htsFxFile(raw);
+  ipcMain.on("gumballz-fx:show-file", (event, raw) => {
+    if (!laCuaSoHopLe(event.sender)) return;
+    const file = gumballzFxFile(raw);
     if (file) shell.showItemInFolder(file);
   });
-  ipcMain.on("htsfx:drag-file", (event, raw) => {
-    if (event.sender !== adminWindow?.webContents) return;
-    const file = htsFxFile(raw);
+  ipcMain.on("gumballz-fx:drag-file", (event, raw) => {
+    if (!laCuaSoHopLe(event.sender)) return;
+    const file = gumballzFxFile(raw);
     if (file) event.sender.startDrag({ file, icon: nativeImage.createFromPath(LOGO_PATH) });
   });
 }
 
-function installHtsFxDownloadBridge() {
+function installGumballzFxDownloadBridge() {
   session.defaultSession.on("will-download", (_event, item, contents) => {
-    if (!item.getURL().startsWith("http://127.0.0.1:4100/")) return;
+    // Chỉ can thiệp khi chính trang Studio khởi xướng lượt tải (xuất video,
+    // tải gói hiệu ứng); lượt tải khác của cửa sổ quản trị giữ hành vi mặc định.
+    const frame = contents.mainFrame.framesInSubtree.find((f) => laKhungStudio(f.url));
+    if (!frame) return;
     const ten = item.getFilename() || "tep-tai-ve";
-    item.setSaveDialogOptions({ title: "Lưu tệp — HTS FX Studio", defaultPath: path.join(app.getPath("downloads"), ten) });
+    item.setSaveDialogOptions({ title: "Lưu tệp — GumballZ Studio", defaultPath: path.join(app.getPath("downloads"), ten) });
     item.once("done", (_e, state) => {
-      const frame = contents.mainFrame.framesInSubtree.find((f) => f.url.startsWith("http://127.0.0.1:4100/"));
-      if (!frame) return;
       const detail = { ten, duong: item.getSavePath(), loi: state === "completed" ? "" : state };
       const payload = JSON.stringify(detail).replaceAll("<", "\\u003c");
-      frame.executeJavaScript(`window.dispatchEvent(new CustomEvent("htsfx:download-complete", { detail: ${payload} }));`).catch(() => {});
+      frame.executeJavaScript(`window.dispatchEvent(new CustomEvent("gumballz-fx:download-complete", { detail: ${payload} }));`).catch(() => {});
     });
   });
 }
 
-function dispatchHtsFxEvent(name, detail = {}) {
-  const frame = adminWindow?.webContents.mainFrame.framesInSubtree.find((f) => f.url.startsWith("http://127.0.0.1:4100/"));
-  if (!frame) return;
+function dispatchGumballzFxEvent(name, detail = {}) {
   const payload = JSON.stringify(detail).replaceAll("<", "\\u003c");
-  frame.executeJavaScript(`window.dispatchEvent(new CustomEvent(${JSON.stringify(name)}, { detail: ${payload} }));`).catch(() => {});
+  const ma = `window.dispatchEvent(new CustomEvent(${JSON.stringify(name)}, { detail: ${payload} }));`;
+  // Cửa sổ Studio riêng là nơi chính; cửa sổ quản trị chỉ nhận khi nó đang
+  // mở một khung Studio.
+  if (studioWindow && !studioWindow.isDestroyed()) {
+    studioWindow.webContents.executeJavaScript(ma).catch(() => {});
+    return;
+  }
+  const frame = adminWindow?.webContents.mainFrame.framesInSubtree.find((f) => laKhungStudio(f.url));
+  if (!frame) return;
+  frame.executeJavaScript(ma).catch(() => {});
 }
 
 // Lần chạy đầu chưa có .env. Để trống thì config.js sẽ ném lỗi, vì mặc định
@@ -197,12 +188,11 @@ const KHUNG_TOI = {
 // phải, kéo thả) vẫn khớp như ở 100%. Chỉ cửa sổ của app: dock trong OBS và
 // trang overlay không bị ảnh hưởng. Ctrl + / Ctrl − / Ctrl 0 vẫn chỉnh tay.
 const CO_GIAO_DIEN = 0.93;
-const TRANG_WEB = { nodeIntegration: false, contextIsolation: true, preload: path.join(__dirname, "htsfx-preload.js"), zoomFactor: CO_GIAO_DIEN };
+const TRANG_WEB = { nodeIntegration: false, contextIsolation: true, preload: path.join(__dirname, "gumballz-fx-preload.js"), zoomFactor: CO_GIAO_DIEN };
 
 let serverInfo = null; // địa chỉ server, điền sau khi start() xong
-let htsFxService = null;
-let htsFxExporting = false;
-let htsFxAwakeLock = null;
+let gumballzFxExporting = false;
+let gumballzFxAwakeLock = null;
 let adminWindow = null;
 let deckWindow = null;
 let capNhatWindow = null;
@@ -419,11 +409,10 @@ function createDeckWindow() {
 
 // --- GumballZ Studio (16-10-2026) ---------------------------------------------
 //
-// Studio (tạo video vinh danh) là trang web TODO-GumballZ-domain/studio. App KHÔNG
-// chép mã của nó: cửa sổ này chỉ mở trang web, nên sửa Studio là triển khai web
-// một lần. Lý do mở trong app chứ không chỉ trên trình duyệt: Studio xuất webm
-// trong suốt bằng WebCodecs trên CPU máy khách, và Electron là Chromium nên
-// luôn xuất được.
+// Studio (tạo video vinh danh) chạy in-process trong app (server/studio, cùng
+// cổng với Live): cửa sổ này mở trang /studio/ của chính server này. Lý do mở
+// trong app chứ không chỉ trên trình duyệt: Studio xuất webm trong suốt bằng
+// WebCodecs trên CPU máy khách, và Electron là Chromium nên luôn xuất được.
 //
 // Vào bằng vé một lần (server/routes/cua-so.js xin vé, trang /studio/vao đổi vé
 // lấy cookie phiên web). Cookie đó nằm trong phân vùng riêng, lưu bền — sống qua
@@ -442,10 +431,18 @@ function phienStudio() {
     ses.__gumballzDaGan = true;
     // Nút tải webm/mp4 của Studio: hỏi chỗ lưu bằng hộp lưu file thường, mặc
     // định ở thư mục Tải về. Không đặt setSavePath — để Electron tự bật hộp.
-    ses.on("will-download", (_e, item) => {
+    // Khi tải xong thì báo cho trang Studio biết (sự kiện gumballz-fx:download-
+    // complete) để nó cập nhật trạng thái xuất video.
+    ses.on("will-download", (_e, item, contents) => {
+      const ten = item.getFilename() || "tep-tai-ve";
       item.setSaveDialogOptions({
         title: "Lưu video — GumballZ Studio",
-        defaultPath: path.join(app.getPath("downloads"), item.getFilename()),
+        defaultPath: path.join(app.getPath("downloads"), ten),
+      });
+      item.once("done", (_ev, state) => {
+        const detail = { ten, duong: item.getSavePath(), loi: state === "completed" ? "" : state };
+        const payload = JSON.stringify(detail).replaceAll("<", "\\u003c");
+        contents.executeJavaScript(`window.dispatchEvent(new CustomEvent("gumballz-fx:download-complete", { detail: ${payload} }));`).catch(() => {});
       });
     });
   }
@@ -531,6 +528,8 @@ function moStudio(url) {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      // Preload cầu nối desktop (mở thư mục, kéo file, chặn thoát khi đang xuất).
+      preload: path.join(__dirname, "gumballz-fx-preload.js"),
       // Cửa sổ Studio nằm dưới OBS lúc đang xuất: vẫn phải chạy hết tốc độ.
       backgroundThrottling: false,
     },
@@ -908,7 +907,7 @@ function createTray() {
       { type: "separator" },
       {
         label: "🛟 Báo lỗi cho shop",
-        click: () => shell.openExternal(`https://TODO-GumballZ-domain/bao-loi?nguon=gumballz-live&phienBan=${encodeURIComponent(app.getVersion())}`),
+        click: () => shell.openExternal("https://zalo.me/0388205003"),
       },
       { type: "separator" },
       {
@@ -1005,11 +1004,11 @@ if (!app.requestSingleInstanceLock()) {
   app.whenReady().then(startApp);
 }
 
-// "Tự chạy khi mở máy" sống sót qua lần đổi tên HTSLive → GumballZ Live.
+// "Tự chạy khi mở máy" sống sót qua lần đổi tên bản cũ → GumballZ Live.
 //
 // Mục tự chạy là một giá trị trong khoá Run của registry, trỏ vào ĐƯỜNG DẪN exe.
-// Bản rebrand đổi tên exe từ "HTSLive.exe" (trước nữa là "HuuTichSop Live.exe")
-// thành "GumballZ Live.exe" và gỡ file cũ đi, nên mục cũ trỏ vào một file không
+// Bản đổi tên đổi tên exe từ tên cũ (xem server/tuong-thich-cu.js) thành
+// "GumballZ Live.exe" và gỡ file cũ đi, nên mục cũ trỏ vào một file không
 // còn tồn tại: máy khởi động lên
 // không có app, không có lỗi nào hiện ra, và ô tích trong menu cũng báo "tắt" —
 // người dùng chỉ phát hiện khi tới giờ live mà app không tự bật như mọi hôm.
@@ -1032,8 +1031,9 @@ function chuyenMucTuChayCu() {
   for (const dong of ra.split(/\r?\n/)) {
     // Mỗi giá trị một dòng:    <tên>    REG_SZ    <dữ liệu>
     const m = dong.match(/^\s{4}(.+?)\s{4}REG_(?:EXPAND_)?SZ\s{4}(.*)$/);
-    // Nhận diện mục cũ theo tên exe CŨ (HTSLive / HuuTichSop Live) để chuyển sang exe mới.
-    if (m && /\\(?:HuuTichSop Live|HTSLive)\.exe"?(\s|$)/i.test(m[2])) cu.push(m[1]);
+    // Nhận diện mục cũ theo tên exe CŨ (xem server/tuong-thich-cu.js — file
+    // duy nhất còn giữ các định danh cũ) để chuyển sang exe mới.
+    if (m && new RegExp(`\\\\(?:${TUONG_THICH_CU.EXE_CU.map((e) => e.replace(/\.exe$/i, "")).join("|")})\\.exe"?(\\s|$)`, "i").test(m[2])) cu.push(m[1]);
   }
   if (!cu.length) return;
 
@@ -1096,6 +1096,139 @@ function deLaiGiuCho() {
 // (để thử), kẻo mã đang sửa trên máy bị một gói vá cũ đè mất mà không biết.
 let kenhVa = null;
 
+// --- Cổng bị chiếm: tự thoát êm hay hỏi người dùng --------------------------
+//
+// Lỗi user gặp khi chạy `npm start` lần 2: hộp thoại "Cổng đang bị chiếm" dù
+// cổng chỉ bị giữ bởi (a) tiến trình giữ chỗ CŨ của bản cũ — nó chỉ trả lời
+// endpoint cũ nên nhuongCong() cũ dò /__gumballz/song thấy 503 rồi bỏ cuộc,
+// (b) bản cũ đang chạy thật — userData khác nên requestSingleInstanceLock()
+// của bản mới không bắt được, (c) bản GumballZ Live mới đang chạy dưới khay
+// mà lock không bắt được (hai userData khác nhau), hoặc (d) tiến trình
+// zombie giữ cổng mà không trả lời HTTP.
+//
+// Lock ở cuối file là đúng (mẫu chuẩn của Electron: app.quit() trước
+// whenReady trong nhánh không có lock — xem ghi chú ở đó), nhưng nó chỉ bắt
+// được bản thứ hai CÙNG userData. Mọi trường hợp còn lại phải phân biệt bằng
+// cách hỏi holder trên cổng — server/xacDinhChuCong() — rồi mới quyết định.
+
+function congDangDung() {
+  return Number(process.env.PORT || 4000);
+}
+
+function thongBaoCongBiChiem() {
+  return (
+    "Cổng " +
+    congDangDung() +
+    " đã có chương trình khác dùng.\n\n" +
+    "Thường là do một bản GumballZ Live (hoặc bản cũ) vẫn đang chạy (kiểm tra khay " +
+    "hệ thống), hoặc một cửa sổ dòng lệnh còn mở. Đóng nó rồi mở lại app, " +
+    "hoặc đổi PORT trong file .env."
+  );
+}
+
+// Bản khác (mới/cũ) đang chạy thật: bản này tự thoát, KHÔNG hiện hộp thoại
+// lỗi — hộp thoại đó mới là lỗi user gặp. Chỉ mở trang quản trị khi chắc
+// holder là bản mới (bản cũ không hiểu /admin của bản mới thì cũng chỉ hiện
+// trang của nó, nhưng đừng đánh thức nhầm).
+function thoatEmViDaCoBanKhac(loai) {
+  // Bản này chưa từng chạy xong nên không đánh dấu gói vá là "ổn" (xem
+  // khoiDongHong trong failToStart).
+  khoiDongHong = true;
+  isQuitting = true;
+  if (loai === "app-moi") {
+    console.log("[khoi-dong] Đã có bản GumballZ Live đang chạy — bản mới tự thoát.");
+    try {
+      shell.openExternal(`http://127.0.0.1:${congDangDung()}/admin`);
+    } catch {}
+  } else {
+    console.log("[khoi-dong] Đã có bản cũ đang chạy — bản mới tự thoát. Tắt bản cũ rồi mở lại app nếu muốn dùng bản mới.");
+  }
+  app.quit();
+}
+
+// Tìm PID đang LISTEN trên cổng (Windows: netstat -ano), rồi taskkill nó.
+// Chỉ dùng trên Windows; các nền tảng khác trả null (không có nút đóng hộ).
+// Không bao giờ giết chính mình, và giết hụt thì trả null để caller báo lỗi cũ.
+function dongChuongTrinhChiemCong(cong) {
+  if (process.platform !== "win32") return Promise.resolve(null);
+  const { execFile } = require("child_process");
+  return new Promise((resolve) => {
+    execFile("netstat", ["-ano"], { encoding: "utf8", windowsHide: true, timeout: 8000 }, (err, ra) => {
+      if (err || !ra) return resolve(null);
+      // Một dòng LISTENING trông như: TCP    127.0.0.1:4000   0.0.0.0:0   LISTENING   1234
+      // ":4000" phải đi kèm khoảng trắng sau, để 40000 không bị nhận nhầm.
+      const m = ra.match(new RegExp(`^\\s*TCP\\s+\\S+:${cong}\\s+\\S+\\s+LISTENING\\s+(\\d+)\\s*$`, "im"));
+      const pid = m ? Number(m[1]) : null;
+      if (!pid || pid === process.pid) return resolve(null);
+      execFile("taskkill", ["/PID", String(pid), "/F"], { windowsHide: true, timeout: 8000 }, (loi) => {
+        resolve(loi ? null : pid);
+      });
+    });
+  });
+}
+
+// Khởi động server, xử lý riêng EADDRINUSE theo holder là ai (xem đầu mục).
+// Trả serverInfo khi lên được; trả null khi đã tự thoát êm (bản khác đang
+// chạy); ném lỗi EADDRINUSE khi người dùng chọn Thoát / giết hụt — caller
+// (startApp) đổi nó thành hộp thoại cũ qua failToStart.
+async function khoiDongServer(server) {
+  let daThuGiet = false;
+  for (let lan = 0; ; lan++) {
+    try {
+      return await server.start();
+    } catch (err) {
+      if (!err || err.code !== "EADDRINUSE") throw err;
+      // moCong() đã thử nhường giu-cho; tới đây holder không phải giu-cho
+      // (hoặc nhường thất bại). Hỏi lại holder là ai rồi mới quyết định.
+      const chu =
+        (err.holder && { loai: err.holder }) ||
+        (await server.xacDinhChuCong?.().catch(() => ({ loai: "la" }))) || { loai: "la" };
+      if (chu.loai === "app-moi" || chu.loai === "app-cu") {
+        thoatEmViDaCoBanKhac(chu.loai);
+        return null;
+      }
+      if ((chu.loai === "giu-cho" || chu.loai === "khong-ai") && lan < 2) {
+        // Giu-cho nhường hụt / cổng vừa được thả: thử lại, đừng doạ người dùng.
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+      // Holder lạ, hoặc zombie không trả lời HTTP: hỏi người dùng, kèm nút
+      // đóng hộ chương trình chiếm cổng (chỉ Windows; các nền tảng khác chỉ
+      // có nút Thoát). Giết xong mà vẫn lỗi thì vòng lặp hiện lại hộp thoại.
+      const coNutGiet = process.platform === "win32" && !daThuGiet;
+      const nut = coNutGiet ? ["Đóng chương trình đang chiếm cổng và thử lại", "Thoát"] : ["Thoát"];
+      const chon = dialog.showMessageBoxSync({
+        type: "error",
+        title: "Cổng đang bị chiếm",
+        message: thongBaoCongBiChiem(),
+        detail:
+          chu.loai === "khong-ai"
+            ? "Chương trình giữ cổng không trả lời — có thể là một tiến trình treo."
+            : "Chương trình giữ cổng không phải GumballZ Live.",
+        buttons: nut,
+        defaultId: 0,
+        cancelId: nut.length - 1,
+      });
+      if (coNutGiet && chon === 0) {
+        daThuGiet = true;
+        const pid = await dongChuongTrinhChiemCong(congDangDung());
+        if (pid) {
+          console.log(`[khoi-dong] Đã đóng tiến trình ${pid} đang chiếm cổng ${congDangDung()}, thử lại...`);
+          await new Promise((r) => setTimeout(r, 500));
+          continue;
+        }
+        // Không tìm / không đóng được: báo lỗi cũ, đừng vòng lặp vô hạn.
+        const loi = new Error(thongBaoCongBiChiem() + "\n\nKhông đóng được chương trình đang chiếm cổng (không tìm thấy tiến trình hoặc không đủ quyền).");
+        loi.code = "EADDRINUSE";
+        throw loi;
+      }
+      const loi = new Error(thongBaoCongBiChiem());
+      loi.code = "EADDRINUSE";
+      throw loi;
+    }
+  }
+}
+
 async function startApp() {
   ensureEnvFile();
   chuyenMucTuChayCu();
@@ -1126,27 +1259,17 @@ async function startApp() {
   }
 
   try {
-    serverInfo = await server.start();
+    serverInfo = await khoiDongServer(server);
   } catch (err) {
     if (err && err.code === "EADDRINUSE") {
-      return failToStart(
-        "Cổng đang bị chiếm",
-        new Error(
-          "Cổng " +
-            (process.env.PORT || 4000) +
-            " đã có chương trình khác dùng.\n\n" +
-            "Thường là do một bản GumballZ Live (hoặc bản HTSLive cũ) vẫn đang chạy (kiểm tra khay " +
-            "hệ thống), hoặc một cửa sổ dòng lệnh còn mở. Đóng nó rồi mở lại app, " +
-            "hoặc đổi PORT trong file .env."
-        )
-      );
+      return failToStart("Cổng đang bị chiếm", new Error(thongBaoCongBiChiem()));
     }
     return failToStart("Không khởi động được server", err, { doMa: true });
   }
+  if (!serverInfo) return; // đã tự thoát êm vì có bản khác đang chạy
 
-  installHtsFxDesktopBridge();
-  installHtsFxDownloadBridge();
-  startHtsFxService();
+  installGumballzFxDesktopBridge();
+  installGumballzFxDownloadBridge();
 
   // Service worker của trang OBS (sw-overlay.js, scope "/") không có việc gì
   // trong phiên của chính app — nó chỉ để Browser Source trong OBS sống qua
@@ -1232,13 +1355,12 @@ function failToStart(title, err, { doMa = false } = {}) {
 app.on("window-all-closed", () => {});
 
 app.on("before-quit", (event) => {
-  if (htsFxExporting && !dangCapNhat) {
+  if (gumballzFxExporting && !dangCapNhat) {
     event.preventDefault();
-    dispatchHtsFxEvent("htsfx:quit-requested", { lyDo: "thoat" });
+    dispatchGumballzFxEvent("gumballz-fx:quit-requested", { lyDo: "thoat" });
     return;
   }
   isQuitting = true;
-  try { htsFxService?.kill(); } catch { /* service exits with the app if already stopped */ }
   // Thoát êm = gói vá đang dùng không làm app chết (xem va-ngam.js, chống đơ). Khởi động hỏng thì KHÔNG phải thoát êm.
   if (!khoiDongHong) kenhVa?.danhDauOn();
 });

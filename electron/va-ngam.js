@@ -1,7 +1,7 @@
 // Kênh vá ngầm (08-11-2026).
 //
 // Sửa một lỗi nhỏ mà không phải dựng cả bản cài 100MB, không hỏi người dùng.
-// App tải MỘT file JSON đã ký từ TODO-GumballZ-domain/tai-ve/va-ngam/<phiên bản>.json,
+// App tải MỘT file JSON đã ký từ <gốc kênh vá>/tai-ve/va-ngam/<phiên bản>.json,
 // kiểm chữ ký, cất vào hàng chờ, và ÁP Ở LẦN MỞ APP SAU — không bao giờ đụng vào
 // app đang chạy (đang live mà đổi mã dưới chân là tự bắn vào chân mình).
 //
@@ -39,7 +39,9 @@ const KHOA_CONG_KHAI = [
 
 // TODO (GumballZ rebrand): kênh vá ngầm trỏ về hạ tầng GumballZ (chưa có).
 // KHOA_CONG_KHAI bên trên vẫn là khoá của kênh vá cũ — cần cặp khoá ed25519 mới khi dựng kênh vá GumballZ.
-const GOC_MAC_DINH = "https://TODO-GumballZ-domain/tai-ve/va-ngam/";
+// Gốc mặc định là placeholder trung tính (.example không bao giờ phân giải) — đặt URL thật vào
+// env GUMBALLZ_VA_NGAM_GOC khi hạ tầng GumballZ sẵn sàng.
+const GOC_MAC_DINH = process.env.GUMBALLZ_VA_NGAM_GOC || "https://gumballz.example/tai-ve/va-ngam/";
 const DINH_DANG = 1;
 const CHO_ON_MS = 2 * 60 * 1000;
 const LAN_KIEM_DAU_MS = 60 * 1000;

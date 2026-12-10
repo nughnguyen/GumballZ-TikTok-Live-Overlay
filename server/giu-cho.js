@@ -27,6 +27,7 @@
 // Chỉ dùng module có sẵn của Node: tiến trình này phải chạy được một mình, kể
 // cả khi phần còn lại của app đang được cài đè.
 const http = require("http");
+const TUONG_THICH_CU = require("./tuong-thich-cu.js");
 
 const PORT = Number(process.env.PORT || 4000);
 const HOST = process.env.HOST || "127.0.0.1";
@@ -59,13 +60,21 @@ function xuLy(req, res) {
   const cat = req.url.indexOf("?");
   const duong = (cat === -1 ? req.url : req.url.slice(0, cat)).replace(/\.live$/, "");
 
-  if (duong === "/__gumballz/song") {
+  // Trả lời cả endpoint CŨ của bản trước (xem server/tuong-thich-cu.js — file
+  // duy nhất còn giữ các định danh cũ), để một bản cũ mở lên sau vẫn nhường
+  // được cổng từ tiến trình giữ chỗ này (nó chỉ biết dò endpoint cũ — xem
+  // nhuongCong() trong server/index.js).
+  // KHÔNG thêm endpoint cũ vào server chính: Studio dò đúng endpoint đó để
+  // nhận diện bản cũ, trả lời sai ở đó sẽ khiến Studio tưởng GumballZ Live
+  // là bản cũ. Ở đây trả {app:"giu-cho"} là đúng sự thật, và Studio chỉ
+  // nhận giá trị app của bản cũ nên không nhầm được.
+  if (duong === "/__gumballz/song" || duong === TUONG_THICH_CU.DUONG_SONG_CU) {
     res.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" });
-    return res.end(JSON.stringify({ app: "giu-cho" }));
+    return res.end(JSON.stringify({ app: TUONG_THICH_CU.APP_GIU_CHO }));
   }
 
   // App thật vừa mở lên và xin lại cổng. Chỉ nhận từ chính máy này.
-  if (duong === "/__gumballz/nhuong" && req.method === "POST") {
+  if ((duong === "/__gumballz/nhuong" || duong === TUONG_THICH_CU.DUONG_NHUONG_CU) && req.method === "POST") {
     const tu = String(req.socket.remoteAddress || "").replace("::ffff:", "");
     if (tu !== "127.0.0.1" && tu !== "::1") {
       res.writeHead(403);

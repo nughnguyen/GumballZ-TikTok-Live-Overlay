@@ -101,7 +101,7 @@ window.openControlPanel = async function () {
     // Khác nút #nav-studio bên dưới (cửa sổ web tạo video vinh danh, chỉ hiện khi máy chủ bật studio).
     // Nhãn "SẮP RA MẮT" tự bỏ khi trang /gumballz-studio đã thấy Studio trên máy này hoặc đã có bản để tải
     // (public/gumballz-studio/studio.js đặt khoá gumballz-studio-co).
-    { href: "/hts-studio", emoji: "🎨", label: "HTS FX Studio", nhan: "" },
+    { href: "/studio", emoji: "🎨", label: "GumballZ Studio", nhan: "" },
   ];
 
   if (!document.querySelector('link[href^="/shared/theme.css"]')) {
@@ -658,8 +658,8 @@ window.openControlPanel = async function () {
     }).join("")}
 
     <!-- Video vinh danh (16-10-2026; tới 10-11-2026 mang nhãn "GumballZ Studio" — tên đó nay thuộc về app thiết kế
-         hiệu ứng ở mục /gumballz-studio, nên nút này đổi nhãn; id và đường gọi giữ nguyên): mở trang web TODO-GumballZ-domain/studio trong một
-         cửa sổ riêng của app (xem moStudio trong electron/main.js). Chỉ có
+         hiệu ứng ở mục /gumballz-studio, nên nút này đổi nhãn; id và đường gọi giữ nguyên): mở trang Studio
+         in-process trong một cửa sổ riêng của app (xem moStudio trong electron/main.js). Chỉ có
          trong app — trình duyệt ngoài không có cửa sổ nào để mở. -->
     <button type="button" class="nav-item nav-studio" id="nav-studio" hidden title="Video vinh danh — tạo video vinh danh bằng AI, xuất webm trong suốt ngay trên máy này">
       <span class="nav-o">${icon("video-library", "gumballz-icon--sm")}</span>
@@ -681,10 +681,10 @@ window.openControlPanel = async function () {
       <span class="nav-acct-out" aria-hidden="true">${icon("logout", "gumballz-icon--xs")}</span>
     </button>
 
-    <!-- Báo lỗi (23-11-2026): mở TODO-GumballZ-domain/bao-loi bằng trình duyệt của máy (setWindowOpenHandler
-         đẩy link ngoài ra openExternal), kèm số bản — veBan() gắn phienBan khi biết. -->
+    <!-- Báo lỗi (23-11-2026): mở Zalo Admin bằng trình duyệt của máy (setWindowOpenHandler
+         đẩy link ngoài ra openExternal). -->
     <a class="nav-tln-nho" id="nav-tln-nho" href="/thiet-lap-nhanh/" hidden title="Cài sẵn đồ miễn phí cho máy mới cài — máy đã có cài đặt thì chỉ thêm phần còn thiếu, không đụng luật đang có">⚡ Thiết lập nhanh (máy mới)</a>
-    <a class="nav-bao-loi" id="nav-bao-loi" href="https://TODO-GumballZ-domain/bao-loi?nguon=gumballz-live" target="_blank" rel="noopener" title="Gặp lỗi? Gửi thẳng cho shop, kèm ảnh chụp màn hình">🛟 <span>Báo lỗi cho shop</span></a>
+    <a class="nav-bao-loi" id="nav-bao-loi" href="https://zalo.me/0388205003" target="_blank" rel="noopener" title="Gặp lỗi? Nhắn thẳng cho shop qua Zalo, kèm ảnh chụp màn hình">🛟 <span>Báo lỗi cho shop</span></a>
 
     <div class="nav-chan">
       <div><b>GumballZ Live</b>Công cụ cho buổi LIVE</div>
@@ -1046,8 +1046,6 @@ window.openControlPanel = async function () {
     if (!st) return;
     if (st.phienBanApp) {
       banSo.textContent = "v" + st.phienBanApp;
-      const bl = aside.querySelector("#nav-bao-loi");
-      if (bl) bl.href = "https://TODO-GumballZ-domain/bao-loi?nguon=gumballz-live&phienBan=" + encodeURIComponent(st.phienBanApp);
     }
     const moi = CO_BAN_MOI.has(st.giaiDoan) && st.phienBan;
     banNut.classList.toggle("co-moi", Boolean(moi));

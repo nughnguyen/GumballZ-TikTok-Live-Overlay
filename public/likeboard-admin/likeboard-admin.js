@@ -163,7 +163,7 @@ async function muaRong() {
   const st = goiRong ? null : await hoiGoiRong();
   if (!goiRong) {
     if (st && !st.dangNhap) return thongBao("Kích hoạt key GumballZ Live để dùng mẫu này", "loi");
-    return thongBao("Máy chủ TODO-GumballZ-domain chưa có mẫu Rồng Vàng (website chưa được cập nhật). Thử lại sau.", "loi");
+    return thongBao("Máy chủ GumballZ chưa có mẫu Rồng Vàng (website chưa được cập nhật). Thử lại sau.", "loi");
   }
   window.GumballZMuaTinhNang?.("bxh-rong-vang", goiRong.ngay);
 }

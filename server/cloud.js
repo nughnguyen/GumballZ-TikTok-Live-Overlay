@@ -1,4 +1,4 @@
-// Nói chuyện với GumballZ Cloud (TODO-GumballZ-domain).
+// Nói chuyện với GumballZ Cloud (mặc định: placeholder trung tính — đặt URL thật vào env CLOUD_URL).
 //
 // Đám mây ở đây là thứ CÓ THÌ TỐT, không phải thứ app cần để chạy. Máy chủ chết,
 // mạng nhà rớt, hay người dùng chưa từng đăng nhập — buổi live vẫn phải diễn ra
@@ -22,7 +22,7 @@ const path = require("path");
 const { settings } = require("./models");
 const quyenKhung = require("./quyen-khung");
 
-const DEFAULT_BASE_URL = process.env.CLOUD_URL || "https://TODO-GumballZ-domain";
+const DEFAULT_BASE_URL = process.env.CLOUD_URL || "https://gumballz.example"; // placeholder trung tính (.example không phân giải)
 
 // 15 giây: đủ cho một đường truyền tệ, mà vẫn ngắn hơn mức người dùng kịp nghĩ
 // là app treo. Không có hạn chờ thì một máy chủ không trả lời sẽ giữ nút "Sao
@@ -44,7 +44,7 @@ const KEYS = {
 const baseUrl = () => (settings.get(KEYS.baseUrl) || DEFAULT_BASE_URL).replace(/\/+$/, "");
 
 // Mọi đường của app đều nằm dưới /api/app — cả khi gọi thẳng website lẫn khi
-// gọi qua TODO-GumballZ-domain, vì lớp chuyển tiếp ở fx nhận cả hai dạng và luôn
+// gọi qua máy chủ GumballZ, vì lớp chuyển tiếp ở fx nhận cả hai dạng và luôn
 // đưa về đúng tiền tố này.
 //
 // Cố ý KHÔNG đoán theo tên miền: một quy tắc "nếu địa chỉ bắt đầu bằng fx thì…"

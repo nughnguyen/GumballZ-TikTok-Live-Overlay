@@ -1,6 +1,6 @@
 // Tính năng của app — nay mở hết cho máy đã kích hoạt key GumballZ vĩnh viễn.
 //
-// Trước đây quyền nằm ở MÁY CHỦ (TODO-GumballZ-domain, bảng AppFeature): dùng
+// Trước đây quyền nằm ở MÁY CHỦ (máy chủ GumballZ, bảng AppFeature): dùng
 // thử 30 ngày một lần cho mỗi tài khoản, rồi mua theo gói ngày, trả bằng KC.
 // Từ bản này: máy nào đã kích hoạt key vĩnh viễn thì dùng được TẤT CẢ tính
 // năng, không còn dùng thử, không còn mua gói, không còn trả KC.

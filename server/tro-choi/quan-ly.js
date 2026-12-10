@@ -5,7 +5,7 @@
 //   • quà          lấy thẳng từ luồng sự kiện của GumballZ Live (index.js gọi nhanComboBuoc / nhanSuKien):
 //                  tin giữa chuỗi combo cộng ngay từng cái, tin chót chỉ bù phần chênh (sổ daTinh)
 //   • hiệu ứng     OBS giữ một cảnh suốt màn (obs.js của GumballZ Live) + bộ FX của GumballZ Studio lúc mở màn /
-//                  chạy lặp trong lúc đếm / lúc hết giờ (POST 127.0.0.1:4100/api/chay — Studio tắt thì bỏ qua)
+//                  chạy lặp trong lúc đếm / lúc hết giờ (POST 127.0.0.1:<cổng Live>/api/chay — Studio tắt thì bỏ qua)
 // Phát cho lớp phủ + trang cài qua socket.io:
 //   "tro-choi"      trạng thái một trò          "tro-choi-ds"   danh sách gọn
 //   "tro-choi-doi"  một lần cộng / trừ          "tro-choi-het"  hết màn          "tro-choi-xoa"

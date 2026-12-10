@@ -729,7 +729,7 @@ class Chua extends EventEmitter {
   }
   top50View() {
     if (!this.top50) return null;
-    const goc = String(this.cloud.status?.()?.baseUrl || 'https://TODO-GumballZ-domain').replace(/\/+$/, '');
+    const goc = String(this.cloud.status?.()?.baseUrl || 'https://gumballz.example').replace(/\/+$/, '');
     // Chùa của chính Idol (10-11-2026, chủ: "highlight chùa của người đó"): theo slug trang donate; chưa biết slug
     // thì theo tên chùa, chỉ khi tên đó không trùng chùa nào khác trong dải.
     let toi = String(this.slugCuaToi?.() || '').toLowerCase();

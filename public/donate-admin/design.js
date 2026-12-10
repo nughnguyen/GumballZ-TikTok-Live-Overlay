@@ -34,7 +34,7 @@
   // Báo cho donate.js (màn Idol thấy + nút mua) mỗi khi bộ đang chọn đổi, kể cả lúc chưa lưu.
   const baoBo = () => window.dispatchEvent(new CustomEvent('gumballz-bo-doi', { detail: { bo: theme } }));
   let avatar = '', theme = 'gumballz-live', accent = '', minimums = {}, qrBusy = false, avatarBusy = false, decoderPromise = null;
-  let triedTiktokAvatar = false, lastIncoming = '', previewOrigin = 'https://TODO-GumballZ-domain', previewReady = false, previewScreen = 'choose', sendTimer = null, savedSignature = '';
+  let triedTiktokAvatar = false, lastIncoming = '', previewOrigin = 'https://gumballz.example', previewReady = false, previewScreen = 'choose', sendTimer = null, savedSignature = '';
 
   const normalizeSlug = value => String(value || '').trim().replace(/^@+/, '').toLowerCase();
   const templateOf = id => TEMPLATES.find(item => item.id === id) || TEMPLATES[0];

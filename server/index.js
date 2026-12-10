@@ -42,6 +42,7 @@ const VaoPhong = require("./vao-phong");
 const { createVaoPhongRouter, createAnhNgoaiRouter } = require("./routes/vao-phong");
 const chromeLauncher = require("./chrome-launcher");
 const { requireAuth, createAuthRouter } = require("./auth");
+const { mountStudio, laDuongStudio } = require("./studio"); // GumballZ Studio gộp in-process (10-12-2026)
 
 const app = express();
 const server = http.createServer(app);
@@ -114,7 +115,7 @@ let dsKhungVaoPhong = [];
 try {
   dsKhungVaoPhong = fs
     .readdirSync(THU_MUC_KHUNG)
-    // Bản cài chỉ có bản kín "abc.svga.hts" — xem server/tai-nguyen-kin.js.
+    // Bản cài chỉ có bản kín "abc.svga.gbz" — xem server/tai-nguyen-kin.js.
     .map(require("./tai-nguyen-kin").tenGoc)
     .filter((f) => f.endsWith(".svga"))
     .map((f) => f.slice(0, -5))
@@ -203,7 +204,12 @@ if (config.TRUST_PROXY) app.set("trust proxy", 1);
 // 1 MB (15-10-2026): ảnh mã QR ngân hàng của partner đi qua đây dạng data URL
 // (~100–400 KB) — mặc định 100 KB của express trả 413.
 app.use("/api/hu-qua-ai", express.json({ limit: "18mb" }));
-app.use(express.json({ limit: "1mb" }));
+// Đường của Studio (server/studio) do bộ đọc JSON 30 MB riêng của nó đọc —
+// bỏ qua ở đây để tệp dataURL tới 20 MB không bị chặn 413 bởi giới hạn 1 MB.
+app.use((req, res, next) => {
+  if (laDuongStudio(req.path)) return next();
+  express.json({ limit: "1mb" })(req, res, next);
+});
 
 // Đuôi ".live" ở cuối mọi URL dán vào OBS.
 //
@@ -366,6 +372,13 @@ app.get("/gumballz/vinhdanh", (_req, res) => res.sendFile(TRANG_VINH_DANH));
 // Đường chính thức để dán overlay vào OBS. Cũng nằm ngoài lớp đăng nhập, vì
 // Browser Source của OBS không đăng nhập được.
 app.use("/gumballz", overlayRouter.slugRouter);
+
+// GumballZ Studio (gộp in-process, 10-12-2026): màn dựng FX + lớp phủ /fx + API /api/bo… —
+// chạy cùng cổng Live, Socket.IO riêng "/fx-socket.io". Đứng TRƯỚC requireAuth như các
+// publicDir trên: OBS Browser Source không đăng nhập được, và Studio vốn không qua lớp
+// đăng nhập của Live; lớp kích hoạt (license) đứng TRƯỚC nên Studio chỉ mở khi Live đã kích hoạt.
+mountStudio({ app, server, port: config.PORT });
+
 app.use(createAuthRouter());
 
 // --- Yêu cầu đăng nhập ------------------------------------------------------
@@ -393,13 +406,9 @@ app.get("/preview-bg", (_req, res) => {
 
 app.use("/admin", publicDir("public", "admin"));
 app.use("/deck", publicDir("public", "deck"));
-// Trung tâm Partner (10-10-2026) — chỉ partner / chủ thấy mục này ở thanh bên.
-app.use("/partner", publicDir("public", "partner"));
 app.use("/likeboard-admin", publicDir("public", "likeboard-admin"));
 app.use("/donate-admin", publicDir("public", "donate-admin"));
 app.use("/chua-admin", publicDir("public", "chua-admin"));
-// HTS FX Studio: giao diện cầu nối dùng API của ứng dụng Studio đã cài trên máy.
-app.use("/hts-studio", publicDir("public", "hts-studio"));
 // GumballZ Studio (10-11-2026, chủ): trang giới thiệu app tự thiết kế hiệu ứng — chưa phát hành, nút tải "Sắp ra mắt".
 app.use("/gumballz-studio", publicDir("public", "gumballz-studio"));
 // Trang cài Vòng quay riêng của bản đầu đã gộp vào Tính năng nâng cao (04-10-2026):
@@ -442,7 +451,7 @@ app.use("/api/settings", createSettingsIoRouter(triggerEngine, io));
 // (Các đường sao lưu / cửa hàng trong này cần tài khoản đám mây — giờ không còn
 // đường đăng nhập nữa nên chúng báo chưa khả dụng cho tới khi có hệ tài khoản mới.)
 app.use("/api/cloud", createCloudRouter(io, { vaoPhong }));
-// Cửa GumballZ Studio (app riêng ở 127.0.0.1:4100) + chợ hiệu ứng FX. Sau requireAuth: tiêu KC và ghi tệp xuống đĩa.
+// Cửa GumballZ Studio (đã gộp in-process, cùng cổng Live) + chợ hiệu ứng FX. Sau requireAuth: tiêu KC và ghi tệp xuống đĩa.
 app.use("/api/studio-fx", require("./routes/studio-fx").createStudioFxRouter(io));
 app.use("/api/donate", require("./routes/donate")(donate, require("./tiktok-avatar").layAnhTiktok));
 app.use("/api/chua", require("./routes/chua")(chua));
@@ -974,17 +983,67 @@ obs.khiNoiDuoc(() => {
 // bảy ngày, nên nhịp này chỉ cần đảm bảo một máy có mạng thì gần như luôn ở
 // trạng thái vừa xác thực xong.
 
-// Cổng đang bị chiếm: nếu đó là tiến trình giữ chỗ của chính app này
-// (server/giu-cho.js — app lần trước thoát hẳn thì để lại nó), bảo nó nhường.
-// Trả true khi đã nhường; false khi là chương trình khác, để báo lỗi như cũ.
-async function nhuongCong() {
+// Cổng đang bị chiếm: hỏi xem AI đang giữ nó.
+//
+// Thứ tự dò theo khả năng (xem xacDinhChuCong):
+//   1. /__gumballz/song — endpoint mới. Trả {app:"giu-cho"} là tiến trình giữ
+//      chỗ của chính app này (server/giu-cho.js); {app:"gumballz-live"} là
+//      một bản GumballZ Live đang chạy thật.
+//   2. Endpoint CŨ của bản trước khi đổi tên (xem server/tuong-thich-cu.js —
+//      file duy nhất còn giữ các định danh cũ). Bản cũ trả giá trị app cũ ở
+//      đây. Tiến trình giữ chỗ CŨ (nếu còn) cũng trả {app:"giu-cho"} ở đây —
+//      dạng trả lời này chưa kiểm chứng trực tiếp (không còn mã nguồn giu-cho
+//      cũ trong repo), mà suy theo tính đối xứng với giu-cho mới: cùng một
+//      file, chỉ đổi tiền tố endpoint khi đổi tên. Vì vậy mọi HTTP 200 trên
+//      endpoint cũ mà KHÔNG phải giu-cho đều được coi là app cũ đang chạy.
+//
+// Trả {loai, duongNhuong?} với loai là một trong:
+//   "giu-cho"  — giữ chỗ (mới/cũ), nhường được qua POST duongNhuong
+//   "app-moi"  — GumballZ Live đang chạy thật
+//   "app-cu"   — bản cũ đang chạy thật
+//   "la"       — có chương trình lạ nghe cổng (trả lỗi / trả thứ khác)
+//   "khong-ai" — không ai trả lời (holder vừa chết, hoặc zombie chỉ giữ cổng)
+const TUONG_THICH_CU = require("./tuong-thich-cu.js");
+async function xacDinhChuCong() {
   const goc = `http://127.0.0.1:${config.PORT}`;
   try {
-    const hoi = await fetch(`${goc}/__gumballz/song`, { signal: AbortSignal.timeout(1500) });
-    const ai = await hoi.json().catch(() => null);
-    if (ai?.app !== "giu-cho") return false;
-    await fetch(`${goc}/__gumballz/nhuong`, { method: "POST", signal: AbortSignal.timeout(1500) });
-    return true;
+    const hoi = await fetch(`${goc}/__gumballz/song`, { signal: AbortSignal.timeout(1200) });
+    if (hoi.ok) {
+      const ai = await hoi.json().catch(() => null);
+      if (ai?.app === TUONG_THICH_CU.APP_GIU_CHO) return { loai: "giu-cho", duongNhuong: "/__gumballz/nhuong" };
+      // Mọi JSON 200 khác trên endpoint mới đều là app của mình đang chạy
+      // (bản đang chạy trả "gumballz-live"; giữ dạng này cho cả bản sau).
+      return { loai: "app-moi" };
+    }
+    // 404/503: không phải app mới — có thể là app cũ / giu-cho cũ, hỏi tiếp.
+  } catch {
+    // Không nối được (holder vừa chết...): vẫn hỏi endpoint cũ một lượt, vì
+    // holder có thể chỉ chậm trả lời trên endpoint mới.
+  }
+  try {
+    const hoi = await fetch(`${goc}${TUONG_THICH_CU.DUONG_SONG_CU}`, { signal: AbortSignal.timeout(1200) });
+    if (hoi.ok) {
+      const ai = await hoi.json().catch(() => null);
+      if (ai?.app === TUONG_THICH_CU.APP_GIU_CHO) return { loai: "giu-cho", duongNhuong: TUONG_THICH_CU.DUONG_NHUONG_CU };
+      return { loai: "app-cu" };
+    }
+    return { loai: "la" };
+  } catch {
+    return { loai: "khong-ai" };
+  }
+}
+
+// Cổng đang bị chiếm: nếu đó là tiến trình giữ chỗ của chính app này
+// (server/giu-cho.js — app lần trước thoát hẳn thì để lại nó — hoặc giu-cho
+// CŨ của bản trước, dò qua endpoint cũ), bảo nó nhường.
+// Trả true khi đã nhường; false khi là chương trình khác, để báo lỗi như cũ.
+async function nhuongCong() {
+  const chu = await xacDinhChuCong();
+  if (chu.loai !== "giu-cho") return false;
+  try {
+    const goc = `http://127.0.0.1:${config.PORT}`;
+    const tra = await fetch(`${goc}${chu.duongNhuong}`, { method: "POST", signal: AbortSignal.timeout(1500) });
+    return tra.ok;
   } catch {
     return false;
   }
@@ -1010,7 +1069,12 @@ async function moCong() {
   try {
     return await ngheCong();
   } catch (err) {
-    if (err?.code !== "EADDRINUSE" || !(await nhuongCong())) throw err;
+    if (err?.code !== "EADDRINUSE" || !(await nhuongCong())) {
+      // Để electron/main.js quyết định đúng: bản khác đang chạy thì tự thoát
+      // êm, chương trình lạ thì hiện hộp thoại — thay vì báo lỗi chung chung.
+      if (err?.code === "EADDRINUSE") err.holder = (await xacDinhChuCong().catch(() => ({ loai: "la" }))).loai;
+      throw err;
+    }
   }
   // Tiến trình giữ chỗ đã nhận lệnh; nó đóng cổng trong vài chục mili giây.
   for (let lan = 0; ; lan++) {
@@ -1018,7 +1082,10 @@ async function moCong() {
     try {
       return await ngheCong();
     } catch (err) {
-      if (err?.code !== "EADDRINUSE" || lan >= 40) throw err;
+      if (err?.code !== "EADDRINUSE" || lan >= 40) {
+        if (err?.code === "EADDRINUSE") err.holder = (await xacDinhChuCong().catch(() => ({ loai: "la" }))).loai;
+        throw err;
+      }
     }
   }
 }
@@ -1076,4 +1143,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, server, io, start };
+module.exports = { app, server, io, start, nhuongCong, xacDinhChuCong };

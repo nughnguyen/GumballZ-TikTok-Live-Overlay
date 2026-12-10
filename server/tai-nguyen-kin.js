@@ -3,8 +3,13 @@
 // Ảnh / video / SVGA đóng sẵn trong app (khung Tứ Linh, danh hiệu, khung vào
 // phòng, hủ 3D, khung top, vòng quay…) KHÔNG nằm nguyên dạng trong bộ cài nữa:
 // lúc đóng gói, buildResources/ma-hoa-tai-nguyen.cjs mã hoá chúng thành
-// "<tên>.hts" (AES-256-GCM) và bản gốc bị loại khỏi app.asar. Ai tải bộ cài về
+// "<tên>.gbz" (AES-256-GCM, magic GBZ1) và bản gốc bị loại khỏi app.asar. Ai tải bộ cài về
 // giải nén app.asar thì chỉ được tệp mã hoá.
+//
+// LƯU Ý: script đóng gói (không có trong repo) PHẢI dùng cùng khoá/magic/đuôi
+// với file này — đổi một trong ba mà không đổi hai cái còn lại là asset hỏng.
+// Toàn bộ asset đi kèm đã được mã hoá lại bằng khoá mới ngày 10-12-2026 (trước
+// đó chúng vẫn dùng khoá cũ nên loader mới không mở được — lỗi rebrand).
 //
 // Server giải mã ngay lúc phát, ĐÚNG đường dẫn cũ — /vao-phong/tu-linh/top-1.webm
 // vẫn là /vao-phong/tu-linh/top-1.webm — nên mọi URL đã dán vào OBS / TikTok
@@ -21,13 +26,13 @@ const crypto = require("node:crypto");
 const PUBLIC = path.join(__dirname, "..", "public");
 // Các thư mục được mã hoá — phải khớp DS_THU_MUC trong buildResources/ma-hoa-tai-nguyen.cjs.
 const TIEN_TO = ["/vao-phong/", "/likeboard/", "/vong-quay/"];
-const DUOI = ".hts";
-const DAU = Buffer.from("HTS1");
+const DUOI = ".gbz";
+const DAU = Buffer.from("GBZ1");
 
 // Khoá dựng từ vài mảnh, không để nguyên một chuỗi khoá trong mã.
 const khoa = crypto.scryptSync(
   ["GumballZ", "Live", "tai-nguyen", "2026-10-20"].join("␟"),
-  Buffer.from("6874732d6b696e2d73616c74", "hex"),
+  Buffer.from("67627a2d6b696e2d73616c74", "hex"), // "gbz-kin-salt"
   32
 );
 
@@ -52,7 +57,7 @@ function maHoa(buf) {
 
 // Bộ nhớ đệm bản đã giải mã: cả bộ chừng 40 MB, giới hạn 96 MB cho chắc.
 const TOI_DA = 96 * 1024 * 1024;
-const dem = new Map(); // tệp .hts -> { mtime, buf, etag }
+const dem = new Map(); // tệp .gbz -> { mtime, buf, etag }
 let tongDem = 0;
 
 function lay(tepKin) {
@@ -125,7 +130,7 @@ function middleware(req, res, next) {
   return req.method === "HEAD" ? res.end() : res.end(m.buf);
 }
 
-// Tên tệp khi liệt kê thư mục: "abc.svga.hts" -> "abc.svga".
+// Tên tệp khi liệt kê thư mục: "abc.svga.gbz" -> "abc.svga".
 const tenGoc = (ten) => (ten.endsWith(DUOI) ? ten.slice(0, -DUOI.length) : ten);
 
 module.exports = { middleware, maHoa, giaiMa, tenGoc, DUOI };

@@ -70,7 +70,7 @@
     loiEl.textContent = !loi
       ? ""
       : chuaCo
-        ? "Máy chủ TODO-GumballZ-domain chưa có tính năng này (website chưa được cập nhật). Dùng thử và mua gói sẽ mở ngay khi website cập nhật xong — không cần cài lại app."
+        ? "Máy chủ GumballZ chưa có tính năng này (website chưa được cập nhật). Dùng thử và mua gói sẽ mở ngay khi website cập nhật xong — không cần cài lại app."
         : `Chưa hỏi được máy chủ: ${loi}${quyen ? " — đang dùng trạng thái đã lưu." : ""}`;
 
     if (st && !st.dangNhap) {

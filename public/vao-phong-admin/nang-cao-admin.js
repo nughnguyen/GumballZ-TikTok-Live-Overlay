@@ -102,7 +102,7 @@
     loiEl.textContent = !loi
       ? ""
       : chuaCo
-        ? "Máy chủ TODO-GumballZ-domain chưa mở gói này (website chưa cập nhật). Dùng thử và mua sẽ mở ngay khi website cập nhật xong."
+        ? "Máy chủ GumballZ chưa mở gói này (website chưa cập nhật). Dùng thử và mua sẽ mở ngay khi website cập nhật xong."
         : `Chưa hỏi được máy chủ: ${loi}${quyen ? " — đang dùng trạng thái đã lưu." : ""}`;
     el.classList.toggle("nc-khoa", !duocDung());
     nutThu.hidden = true;

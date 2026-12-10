@@ -24,7 +24,7 @@ let hanhDong = {
   // Cửa sổ chính đang mở trước mặt người dùng (không ẩn dưới khay, không thu
   // nhỏ) — license.js dùng để biết máy này "đang dùng" (10-10-2026).
   dangHien: () => false,
-  // GumballZ Studio (16-10-2026): cửa sổ riêng mở trang web TODO-GumballZ-domain/studio.
+  // GumballZ Studio: cửa sổ riêng mở trang /studio/ in-process của chính server này.
   // duaStudioLen() — cửa sổ đã mở thì đưa lên trước, trả true; chưa có thì false.
   // moStudio(url) — mở cửa sổ mới vào `url` (một vé vào dùng một lần).
   duaStudioLen: () => false,

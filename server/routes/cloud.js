@@ -161,7 +161,7 @@ module.exports = function createCloudRouter(io, { vaoPhong = null } = {}) {
   // --- Kho hiệu ứng ---------------------------------------------------------
   //
   // Một cửa hàng, hai nguồn hàng: hiệu ứng miễn phí do GumballZ phát hành trên
-  // dịch vụ tài khoản, và hàng có giá bán trên TODO-GumballZ-domain. Máy chủ tài khoản
+  // dịch vụ tài khoản, và hàng có giá bán trên website GumballZ. Máy chủ tài khoản
   // gộp sẵn hai thứ đó rồi mới trả xuống, nên phía này không bao giờ phải biết
   // website tồn tại — và cũng không bao giờ cầm khoá của nó.
 

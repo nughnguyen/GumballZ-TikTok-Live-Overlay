@@ -262,16 +262,22 @@ async function moiCapNhat(info) {
 // duyệt mang cờ cách ly, Gatekeeper đòi chuyển app vào Thùng rác.
 //
 // Nên trên Mac, "Cập nhật" chạy ở nền đúng lệnh cài một dòng của trang tải
-// (TODO-GumballZ-domain/tai-ve/cai-mac.sh, nguồn ở trien-khai/cai-mac.sh bên web):
-// TODO (GumballZ rebrand): chưa có script cài Mac của GumballZ — cần viết cai-mac.sh
-// mới cho GumballZ Live trước khi bật cập nhật tự động trên Mac.
+// (script cài Mac, nguồn ở trien-khai/cai-mac.sh bên web).
+// CHƯA BẬT: chưa có script cài Mac của GumballZ — cần viết cai-mac.sh mới cho
+// GumballZ Live và đặt URL vào env GUMBALLZ_CAI_MAC_URL trước khi bật cập nhật
+// tự động trên Mac. Không chạy curl|bash từ một URL placeholder.
 // curl tải .zip (KHÔNG có cờ cách ly), CHỜ nếu đang live, tắt app, thay
 // /Applications/GumballZ Live.app rồi mở lại. Tiến trình bash tách hẳn khỏi app nên
 // app tắt nó vẫn chạy tiếp. Dữ liệu ở ~/Library/Application Support, không đụng.
 function capNhatMac() {
   const { spawn } = require("child_process");
+  const urlCaiMac = process.env.GUMBALLZ_CAI_MAC_URL || "";
+  if (!/^https:\/\/[^/]+\//.test(urlCaiMac)) {
+    capNhat.dat({ giaiDoan: "loi", loi: "Chưa có script cài Mac của GumballZ Live — cập nhật tự động trên Mac chưa bật." });
+    return;
+  }
   const nhatKy = require("path").join(require("os").tmpdir(), "gumballz-live-cap-nhat.log");
-  const lenh = `curl -fsSL https://TODO-GumballZ-domain/tai-ve/cai-mac.sh | bash > "${nhatKy}" 2>&1`;
+  const lenh = `curl -fsSL ${JSON.stringify(urlCaiMac)} | bash > "${nhatKy}" 2>&1`;
   try {
     spawn("/bin/bash", ["-c", lenh], { detached: true, stdio: "ignore" }).unref();
     // Không có phần trăm (curl chạy ngoài app): thanh tiến độ chạy kiểu "đang chờ".

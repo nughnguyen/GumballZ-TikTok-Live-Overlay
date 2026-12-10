@@ -1,17 +1,17 @@
-// FX Studio integration routes for the embedded GumballZ Live experience.
-// The original Express/Socket.IO runtime is bundled and started locally by Electron.
-// This router continues to provide the existing FX shop, download, import, and status APIs.
+// Route tích hợp GumballZ Studio: Studio chạy in-process trong server Live
+// (cùng cổng 4000), router này giữ cửa hàng FX, tải/xuất/nhập gói và trạng thái.
 const express = require("express");
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
 const cloud = require("../cloud");
+const config = require("../config");
 const { DATA_DIR, ensureDir } = require("../paths");
 const { laMayNay } = require("../mo-thu-muc");
 
-const STUDIO = "http://127.0.0.1:" + (Number(process.env.GUMBALLZ_STUDIO_PORT) || 4100);
-const MANIFEST = process.env.GUMBALLZ_STUDIO_MANIFEST || "https://TODO-GumballZ-domain/tai-ve/studio/latest.json";
-const TIEN_TO_CANH = "FX · "; // phải khớp TIEN_TO_FX (server/obs.js) và TIEN_TO_CANH (Studio: server/kich-hoat.js)
+// Studio đã gộp in-process vào Live (10-12-2026): cùng cổng Live, không còn cổng 4100 riêng,
+// không còn env GUMBALLZ_STUDIO_PORT.
+const STUDIO = `http://127.0.0.1:${config.PORT}`;
+const TIEN_TO_CANH = "FX · "; // phải khớp TIEN_TO_FX (server/obs.js) và TIEN_TO_CANH (Studio: server/studio/kich-hoat-hieu-ung.js)
 const THU_MUC = path.join(DATA_DIR, "fx-goi");
 const SO_GOI = path.join(THU_MUC, "da-tai.json");
 const GOI_TOI_DA = 120 * 1024 * 1024; // KHỚP trần nhập của Studio (POST /api/bo/nhap: 120 MB); chợ web giới hạn 60 MB
@@ -19,7 +19,7 @@ const GOI_TOI_DA = 120 * 1024 * 1024; // KHỚP trần nhập của Studio (POST
 const loi = (chu, status = 400, them = {}) => Object.assign(new Error(chu), { status, ...them });
 // Hai loại mã, hai cửa kiểm — phải khớp TỪNG CHỮ với bên nhận, đừng nới:
 //   - bộ trên chợ web: uuid 36 ký tự (web /api/app/fx/mua + /quyen-tai: ^[0-9a-f-]{36}$, sai là 404);
-//   - bộ trong Studio: ^[a-z0-9-]{1,60}$ (gumballz-fx-studio server/index.js).
+//   - bộ trong Studio: ^[a-z0-9-]{1,60}$ (server/studio/index.js).
 const idWebHopLe = (id) => /^[0-9a-f-]{36}$/.test(String(id || ""));
 const idStudioHopLe = (id) => /^[a-z0-9-]{1,60}$/.test(String(id || ""));
 // Khoá chống trừ hai lần: web chỉ nhận chữ-số-gạch ngang, 8..64 ký tự (cùng luật với Studio: server/cho-fx.js).
@@ -75,57 +75,16 @@ async function goiStudio(duong, { method = "GET", body, raw, han = 6000, them } 
   return d;
 }
 
-// Cổng 4100 có thể bị phần mềm khác chiếm: chỉ tin khi câu trả lời có dáng của Studio.
+// Chỉ tin khi câu trả lời có dáng của Studio (cùng cổng Live nên không còn chuyện cổng bị chiếm).
 async function doStudio() {
   try {
     const d = await goiStudio("/api/trang-thai", { han: 4000 });
-    const dung = d && typeof d === "object" && (["hts-studio", "gumballz-studio"].includes(d.app) || ("thietLap" in d && "obs" in d));
+    const dung = d && typeof d === "object" && (d.app === "gumballz-studio" || ("thietLap" in d && "obs" in d));
     if (!dung) return { dangChay: false };
     return { dangChay: true, phienBan: typeof d.phienBan === "string" ? d.phienBan : null, obsNoi: d.obs?.noi === true || d.obs?.daNoi === true };
   } catch {
     return { dangChay: false };
   }
-}
-
-// Chỗ cài mặc định của bản đã đóng gói. Tên sản phẩm có thể đổi từ "GumballZ FX Studio" sang "GumballZ Studio" khi phát hành
-// nên dò cả hai; không thấy thì thôi — trang chỉ mất nút "Mở", không hỏng gì.
-function timBanCai() {
-  const ten = ["HTS FX Studio", "GumballZ Studio", "GumballZ FX Studio"];
-  const ds = [];
-  if (process.platform === "darwin") {
-    for (const t of ten) ds.push(`/Applications/${t}.app`, path.join(os.homedir(), "Applications", `${t}.app`));
-  } else if (process.platform === "win32") {
-    const goc = [process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, "Programs"), process.env.ProgramFiles, process.env["ProgramFiles(x86)"]].filter(Boolean);
-    for (const g of goc) {
-      for (const t of ten) ds.push(path.join(g, t, `${t}.exe`));
-      ds.push(path.join(g, "hts-fx-studio", "HTS FX Studio.exe"), path.join(g, "gumballz-fx-studio", "GumballZ FX Studio.exe"), path.join(g, "gumballz-studio", "GumballZ Studio.exe"));
-    }
-  }
-  return ds.find((p) => { try { return fs.existsSync(p); } catch { return false; } }) || null;
-}
-
-// Số bản của Studio ĐÃ CÀI (lúc Studio không chạy) — 24-11-2026: trang mời "Cập nhật Studio" khi bản cài cũ hơn
-// latest.json. Server GumballZ Live chạy trong Electron nên fs đọc thẳng được package.json BÊN TRONG app.asar.
-function phienBanCai(exe) {
-  if (!exe) return null;
-  const goc = process.platform === "darwin" ? path.join(exe, "Contents", "Resources") : path.join(path.dirname(exe), "resources");
-  for (const p of [path.join(goc, "app.asar", "package.json"), path.join(goc, "app", "package.json")]) {
-    try {
-      const v = JSON.parse(fs.readFileSync(p, "utf8")).version;
-      if (typeof v === "string" && /^[0-9A-Za-z.+-]{1,40}$/.test(v)) return v;
-    } catch {}
-  }
-  return null;
-}
-
-// Môi trường cho Studio: bỏ những biến GumballZ Live tự đặt cho chính nó (.env, userData, chế độ Node
-// của Electron). Giữ phần còn lại (PATH, APPDATA, …) để Studio chạy như mở từ Start menu.
-const BIEN_RIENG_GUMBALLZ_LIVE = ["PORT", "HOST", "ADMIN_PASSWORD", "GUMBALLZ_LIVE_USER_DATA", "ELECTRON_RUN_AS_NODE", "NODE_OPTIONS", "GUMBALLZFX_DATA", "GUMBALLZFX_BO"];
-function moiTruongSach(goc = process.env) {
-  const ra = {};
-  const bo = new Set(BIEN_RIENG_GUMBALLZ_LIVE.map((k) => k.toUpperCase()));
-  for (const [k, v] of Object.entries(goc)) if (!bo.has(k.toUpperCase())) ra[k] = v;
-  return ra;
 }
 
 function shellElectron() {
@@ -137,78 +96,8 @@ function shellElectron() {
   }
 }
 
-// --- Bản cài để tải (manifest) ---------------------------------------------
-//
-// Hình dạng mong đợi (đặt tay trên VPS khi phát hành Studio):
-//   { "phienBan": "0.3.0", "ghiChu": "…",
-//     "win": { "url": "GumballZ-Studio-0.3.0-Windows-Setup.exe", "soByte": 123 },
-//     "mac": { "url": "GumballZ-Studio-0.3.0-mac.dmg", "soByte": 456 } }
-// url tương đối thì tính theo thư mục của manifest. Chỉ nhận https và CÙNG máy chủ với manifest —
-// một tệp manifest hỏng không được phép dẫn người dùng đi tải bộ cài ở nơi khác.
-let nhoManifest = { luc: 0, du: null };
-function docNenTang(goc, x) {
-  if (!x) return null;
-  const tho = typeof x === "string" ? x : x.url || x.tep || x.tenFile || x.path;
-  if (!tho) return null;
-  try {
-    const u = new URL(tho, goc);
-    if (u.protocol !== "https:" || u.host !== new URL(goc).host) return null;
-    const soByte = Number(x.soByte ?? x.size) || null;
-    return { url: u.href, soByte, tenFile: decodeURIComponent(u.pathname.split("/").pop() || "") };
-  } catch {
-    return null;
-  }
-}
-// Ba luật (12-11):
-//   - Lỗi MẠNG (không tới được máy chủ, 5xx, JSON hỏng) KHÔNG ghi đè bản tốt đang nhớ bằng null — rớt mạng một
-//     lúc không được làm nút tải biến mất. Chỉ câu trả lời rõ ràng (404, hay 200 mà không có bản nào) mới xoá.
-//   - Nhiều yêu cầu cùng lúc dùng chung MỘT lượt tải (dangDocManifest).
-//   - /trang-thai không chờ lượt tải quá MANIFEST_CHO_MS: trả bản đang nhớ, lượt tải chạy tiếp ở nền.
-const MANIFEST_CHO_MS = 1500;
-let dangDocManifest = null;
-function docManifest() {
-  const tuoi = Date.now() - nhoManifest.luc;
-  if (nhoManifest.luc && tuoi >= 0 && tuoi < (nhoManifest.du ? 10 : 2) * 60 * 1000) return Promise.resolve(nhoManifest.du);
-  if (!dangDocManifest) {
-    dangDocManifest = taiManifest()
-      .then((kq) => {
-        // kq.loiMang: giữ bản cũ, chỉ lùi hạn thử lại (2 phút — nhánh "không có" ở trên tính theo du, nên đặt
-        // luc sao cho bản tốt đang nhớ cũng hết hạn sau 2 phút chứ không phải 10).
-        if (kq.loiMang) nhoManifest = { luc: Date.now() - (nhoManifest.du ? 8 * 60 * 1000 : 0), du: nhoManifest.du };
-        else nhoManifest = { luc: Date.now(), du: kq.du };
-        return nhoManifest.du;
-      })
-      .finally(() => { dangDocManifest = null; });
-  }
-  return dangDocManifest;
-}
-// Cho /trang-thai: có bản còn hạn thì trả ngay; không thì chờ tối đa MANIFEST_CHO_MS rồi trả bản đang nhớ.
-function manifestNhanh() {
-  const dang = docManifest();
-  let hen;
-  const het = new Promise((ok) => { hen = setTimeout(() => ok(nhoManifest.du), MANIFEST_CHO_MS); });
-  return Promise.race([dang.catch(() => nhoManifest.du), het]).finally(() => clearTimeout(hen));
-}
-async function taiManifest() {
-  let du = null;
-  try {
-    const r = await fetch(MANIFEST, { signal: AbortSignal.timeout(5000), headers: { Accept: "application/json" } });
-    if (r.status >= 500) return { loiMang: true };
-    let d = null;
-    if (r.ok) {
-      try { d = await r.json(); } catch { return { loiMang: true }; } // trang lỗi của proxy / cổng wifi khách sạn
-    }
-    const phienBan = d && typeof d === "object" ? String(d.phienBan || d.version || "").trim() : "";
-    if (phienBan && /^[0-9A-Za-z.+-]{1,40}$/.test(phienBan)) {
-      const win = docNenTang(MANIFEST, d.win || d.windows);
-      const mac = docNenTang(MANIFEST, d.mac || d.macos || d.darwin);
-      if (win || mac) du = { phienBan, ghiChu: typeof d.ghiChu === "string" ? d.ghiChu.slice(0, 600) : "", win, mac };
-    }
-  } catch {
-    return { loiMang: true }; // mất mạng / quá hạn
-  }
-  return { du };
-}
+// Studio cập nhật cùng GumballZ Live (xem mục Cập nhật của Live) nên không
+// còn manifest tải bản Studio riêng nữa; /trang-thai trả banTai: null.
 
 // --- Gói .gumballzfx đã tải ------------------------------------------------------
 
@@ -380,16 +269,14 @@ function createStudioFxRouter(io) {
 
   // Trạng thái của "cửa": Studio đang chạy? đã cài? có bản để tải?
   r.get("/trang-thai", boc(async () => {
-    const [studio, banTai] = await Promise.all([doStudio(), manifestNhanh()]);
+    const studio = await doStudio();
     return {
-      studio: (() => {
-        const exe = timBanCai();
-        return { ...studio, daCai: Boolean(exe), phienBanCai: studio.dangChay ? studio.phienBan : phienBanCai(exe) };
-      })(),
-      banTai,
+      // Studio chạy in-process nên luôn "đã cài"; số bản là số bản đang chạy.
+      studio: { ...studio, daCai: true, phienBanCai: studio.phienBan },
+      banTai: null,
       nenTang: process.platform === "darwin" ? "mac" : process.platform === "win32" ? "win" : "khac",
       // App không còn tài khoản đám mây nữa (bản quyền là key local) nên không
-      // bao giờ "đang đăng nhập" — cửa sổ Studio trong app hiện chưa mở được.
+      // bao giờ "đang đăng nhập". Cửa sổ Studio mở bằng cửa sổ riêng của app.
       dangNhap: false,
     };
   }));
@@ -443,12 +330,10 @@ function createStudioFxRouter(io) {
     return { ok: true, canh: kq?.canhMoi || null };
   }));
 
-  // Mở Studio: bản đã cài thì chạy nó (đang chạy thì nó tự đưa cửa sổ lên — single instance);
-  // không thấy bản cài mà Studio đang chạy (máy dev) thì mở trang của nó.
-  // Open the embedded Studio runtime in the existing GumballZ Live window.
+  // Mở Studio in-process: Studio đang chạy thì mở cửa sổ Studio của app.
   r.post("/mo", boc(async () => {
     const { dangChay } = await doStudio();
-    if (!dangChay) throw loi("HTS FX Studio chưa sẵn sàng trong GumballZ Live.", 503);
+    if (!dangChay) throw loi("GumballZ Studio chưa sẵn sàng trong GumballZ Live.", 503);
     return { ok: true, cach: "nhung", url: STUDIO + "/studio/" };
   }));
 
@@ -557,4 +442,4 @@ function createStudioFxRouter(io) {
   return r;
 }
 
-module.exports = { createStudioFxRouter, TIEN_TO_CANH, _thu: { guiLoi, moiTruongSach, urlTaiHopLe, chuanBo, idWebHopLe, idStudioHopLe, khoaHopLe, tieuDeNhap, docManifest, manifestNhanh, GOI_TOI_DA, datNhoManifest: (x) => { nhoManifest = x; }, xemNhoManifest: () => nhoManifest } };
+module.exports = { createStudioFxRouter, TIEN_TO_CANH, _thu: { guiLoi, urlTaiHopLe, chuanBo, idWebHopLe, idStudioHopLe, khoaHopLe, tieuDeNhap, GOI_TOI_DA } };
