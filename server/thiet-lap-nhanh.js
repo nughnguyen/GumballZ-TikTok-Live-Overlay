@@ -56,8 +56,19 @@ async function chayThietLapNhanh({ cloud, taiVeSanPham, vaoPhong, io }) {
   const bao = (buoc, chu) => io?.emit("thiet-lap-nhanh", { buoc, chu });
 
   // 1) Hiệu ứng miễn phí trên cửa hàng.
+  // Cửa hàng đám mây cũ đã ngừng (app dùng key kích hoạt, không còn tài khoản
+  // đám mây) nên listCuaHang ném lỗi "cần đăng nhập" — KHÔNG bắt người dùng
+  // đăng nhập nữa. Lỗi ở đây chỉ bỏ qua bước tải: bước 2 vẫn gắn luật từ
+  // video đã có sẵn trong thư viện (khớp store_slug), mốc nào chưa có video
+  // thì báo rõ ở kq.loi thay vì chặn cả Thiết lập nhanh (10-12-2026).
   bao("hieu-ung", "Đang lấy danh sách hiệu ứng miễn phí…");
-  const { products = [] } = await cloud.listCuaHang();
+  let products = [];
+  try {
+    ({ products = [] } = await cloud.listCuaHang());
+  } catch (e) {
+    kq.loi.push("Không lấy được hiệu ứng miễn phí từ cửa hàng cũ (đã ngừng) — chỉ dùng video đã có sẵn trong thư viện.");
+    products = [];
+  }
   const mienPhi = products.filter((p) => p.mienPhi && !p.tinhNang);
   const daTai = new Map(); // slug → video (hiệu ứng thường)
   const videoUser = []; // video của bộ Video User (kho vào phòng)

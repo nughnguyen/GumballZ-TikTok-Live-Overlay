@@ -117,7 +117,7 @@
       dat("tim-doi", kq.timDoi ? "xong" : "bo", kq.timDoi?.canGoi ? "✓ Xong (cần gói)" : undefined);
     } catch (e) {
       dangCai = false;
-      dat("hieu-ung", "loi", e.status === 401 ? "⚠ Đăng nhập tài khoản trước" : "⚠ " + e.message);
+      dat("hieu-ung", "loi", e.status === 401 ? "⚠ Cửa hàng cũ đã ngừng" : "⚠ " + e.message);
       kq = { loi: [e.message] };
     }
     if (!mayMoi) {
