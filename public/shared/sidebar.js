@@ -97,11 +97,11 @@ window.openControlPanel = async function () {
         { muc: "vaophong", icon: "account", label: "User & Tim đội", moi: true, url: "vaophong" },
       ],
     },
-    // GumballZ Studio (10-11-2026, chủ): trang giới thiệu app tự thiết kế hiệu ứng, chưa phát hành → nhãn "SẮP RA MẮT".
-    // Khác nút #nav-studio bên dưới (cửa sổ web tạo video vinh danh, chỉ hiện khi máy chủ bật studio).
-    // Nhãn "SẮP RA MẮT" tự bỏ khi trang /gumballz-studio đã thấy Studio trên máy này hoặc đã có bản để tải
-    // (public/gumballz-studio/studio.js đặt khoá gumballz-studio-co).
-    { href: "/studio", emoji: "🎨", label: "GumballZ Studio", nhan: "" },
+    // GumballZ Studio: mở cửa sổ Studio riêng (moStudio) thay vì đổi trang
+    // chính sang /studio — trang Studio không có thanh bên nên đổi trang là
+    // kẹt luôn, không về được (10-12-2026). Cùng mở một cửa sổ Studio với
+    // nút #nav-studio ("Video vinh danh") bên dưới, khác nhau chỉ là nhãn.
+    { moStudio: true, khop: [], emoji: "🎨", label: "GumballZ Studio", nhan: "" },
   ];
 
   if (!document.querySelector('link[href^="/shared/theme.css"]')) {
@@ -650,6 +650,13 @@ window.openControlPanel = async function () {
           .join("");
       } else if (active && item.con) trong = item.con.map(dong).join("");
       const con = trong ? `<div class="nav-con">${trong}</div>` : "";
+      if (item.moStudio) {
+        return `
+        <button type="button" class="nav-item nav-studio" data-mo-studio title="Mở GumballZ Studio trong một cửa sổ riêng — cửa sổ quản trị vẫn mở">
+          <span class="nav-o"><span class="nav-emoji" aria-hidden="true">${item.emoji}</span></span>
+          <span>${item.label}</span>${item.nhan ? `<b class="nav-moi nav-sap">${item.nhan}</b>` : ""}
+        </button>`;
+      }
       return `
         <a href="${item.href}/" class="nav-item${active ? " is-active" : ""}">
           <span class="nav-o">${item.emoji ? `<span class="nav-emoji" aria-hidden="true">${item.emoji}</span>` : icon(item.icon, "gumballz-icon--sm")}</span>
@@ -962,13 +969,19 @@ window.openControlPanel = async function () {
       .then(s => { studioBtn.hidden = s?.studio !== true; })
       .catch(() => { studioBtn.hidden = true; });
   }
-  studioBtn.addEventListener("click", async () => {
-    if (studioBtn.disabled) return;
-    studioBtn.disabled = true;
+  // Mở Studio trong một cửa sổ riêng — dùng chung cho nút "GumballZ Studio"
+  // trên thanh bên và nút "Video vinh danh" bên dưới (10-12-2026: hai nút
+  // cùng mở cửa sổ Studio, khác nhau chỉ là nhãn). Ngoài trình duyệt (không
+  // có cửa sổ app, server trả 501) thì đổi tab này sang /studio — trình duyệt
+  // có nút Back nên không kẹt.
+  async function moCuaSoStudio(btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
     try {
       const res = await fetch("/api/cua-so/studio", { method: "POST" }).catch(() => null);
       if (!res) return thongBao("Không gọi được app. Thử lại.", "loi");
       if (res.ok) return;
+      if (res.status === 501 && !/Electron/i.test(navigator.userAgent)) { location.href = "/studio/"; return; }
       const body = await res.json().catch(() => ({}));
       if (res.status === 401 || body.needLogin) {
         const di = await hoiDialog(
@@ -983,9 +996,11 @@ window.openControlPanel = async function () {
       if (body.matMang) return thongBao("Chưa kết nối được máy chủ — kiểm tra mạng rồi bấm lại Video vinh danh.");
       thongBao(body.error || "Không mở được Video vinh danh.", "loi");
     } finally {
-      studioBtn.disabled = false;
+      btn.disabled = false;
     }
-  });
+  }
+  studioBtn.addEventListener("click", () => moCuaSoStudio(studioBtn));
+  aside.querySelector("[data-mo-studio]")?.addEventListener("click", (e) => moCuaSoStudio(e.currentTarget));
 
   // Đổi cả cửa sổ sang Bảng điều khiển (xem openControlPanel ở đầu file).
   aside.querySelector("#nav-control-panel").addEventListener("click", () => {

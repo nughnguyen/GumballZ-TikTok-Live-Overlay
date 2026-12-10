@@ -37,7 +37,7 @@ router.post("/studio", async (req, res) => {
   if (!laMayNay(req)) return res.status(403).json({ error: "Chỉ từ máy đang chạy app." });
   if (!cuaSo.coStudio()) return res.status(501).json({ error: "Bản này không có cửa sổ app." });
   if (cuaSo.duaStudioLen()) return res.json({ ok: true, daMo: true });
-  if (cuaSo.moStudio(`http://127.0.0.1:${config.PORT}/studio/`)) return res.json({ ok: true });
+  if (cuaSo.moStudio(`http://127.0.0.1:${config.PORT}/studio/?cua-so=studio`)) return res.json({ ok: true });
 
   return res.status(410).json({
     error: `Cửa sổ GumballZ Studio trong app hiện chưa mở được — mở thẳng http://127.0.0.1:${config.PORT}/studio/ trên trình duyệt để dùng.`,

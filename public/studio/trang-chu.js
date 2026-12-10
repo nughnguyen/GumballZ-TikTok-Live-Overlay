@@ -853,6 +853,20 @@
     napLuoi();
   }
   $("nut-trang-chu").onclick = () => (dangMo() ? dong() : mo());
+  // Nút "Về Live" (10-12-2026): thoát khỏi Studio, quay về GumballZ Live.
+  // Cửa sổ Studio riêng (mở bằng ?cua-so=studio) thì đóng cửa sổ — cửa sổ
+  // quản trị vẫn đang mở sẵn phía sau. Còn nếu đang ở cửa sổ chính đi lạc
+  // vào /studio (bấm link cũ) thì về lại /admin/ bằng điều hướng.
+  $("nut-ve-live").onclick = () => {
+    if (new URLSearchParams(location.search).get("cua-so") === "studio") {
+      window.close();
+      // Ngoài trình duyệt window.close() không có tác dụng với tab không do
+      // script mở — vẫn về được /admin/ bằng điều hướng.
+      setTimeout(() => { if (!window.closed) location.href = "/admin/"; }, 300);
+      return;
+    }
+    location.href = "/admin/";
+  };
   document.querySelector("#thanh-tren .logo").onclick = () => !dangMo() && mo();
 
   // tai-khoan.js gọi sau khi đăng nhập / đăng xuất / nạp xong.
